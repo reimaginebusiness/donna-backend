@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -97,7 +97,7 @@ export function DailyEntries() {
   const purchaseCategory = creditForm.watch("purchaseCategory");
 
   // Reset purchase-specific fields when credit type changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (creditType === "sale") {
       creditForm.setValue("purchaseCategory", undefined);
       creditForm.setValue("stockItemId", undefined);
@@ -106,7 +106,7 @@ export function DailyEntries() {
   }, [creditType]);
 
   // Reset stock item and quantity when purchase category changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (purchaseCategory !== "cogs") {
       creditForm.setValue("stockItemId", undefined);
       creditForm.setValue("quantity", "0");
@@ -114,7 +114,7 @@ export function DailyEntries() {
   }, [purchaseCategory]);
 
   // Update financial form type when entry type changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (entryType !== "credit") {
       financialForm.setValue("type", entryType);
     }
