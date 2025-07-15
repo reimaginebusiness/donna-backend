@@ -116,9 +116,15 @@ export const insertCreditEntrySchema = z.object({
   creditType: z.enum(["sale", "purchase"]),
   amount: z.string(),
   customerSupplier: z.string(),
-  dueDate: z.string().datetime().transform(val => new Date(val)),
+  dueDate: z.union([
+    z.date(),
+    z.string().transform(val => new Date(val))
+  ]),
   isSettled: z.boolean().default(false),
-  settlementDate: z.string().datetime().transform(val => new Date(val)).optional(),
+  settlementDate: z.union([
+    z.date(),
+    z.string().transform(val => new Date(val))
+  ]).optional(),
   settlementAmount: z.string().optional(),
   paymentMethod: z.string().optional(),
   description: z.string().optional(),

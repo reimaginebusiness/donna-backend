@@ -85,7 +85,7 @@ export function DailyEntries() {
       customerSupplier: "",
       amount: "0",
       description: "",
-      dueDate: new Date(),
+      dueDate: new Date().toISOString().split('T')[0],
     },
   });
 
@@ -654,7 +654,7 @@ export function DailyEntries() {
                               <Input
                                 type="date"
                                 {...field}
-                                value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : field.value}
+                                value={typeof field.value === 'string' ? field.value : field.value?.toISOString().split('T')[0] || ''}
                               />
                             </FormControl>
                             <FormMessage />
