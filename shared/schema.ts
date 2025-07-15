@@ -77,9 +77,16 @@ export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
   createdAt: true,
 });
 
-export const insertCreditEntrySchema = createInsertSchema(creditEntries).omit({
-  id: true,
-  createdAt: true,
+export const insertCreditEntrySchema = z.object({
+  creditType: z.enum(["sale", "purchase"]),
+  amount: z.string(),
+  customerSupplier: z.string(),
+  dueDate: z.string().datetime().transform(val => new Date(val)),
+  isSettled: z.boolean().default(false),
+  settlementDate: z.string().datetime().transform(val => new Date(val)).optional(),
+  settlementAmount: z.string().optional(),
+  paymentMethod: z.string().optional(),
+  description: z.string().optional(),
 });
 
 // Types
