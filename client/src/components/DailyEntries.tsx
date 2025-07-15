@@ -82,7 +82,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       amount: "0",
       category: "",
       description: "",
-      paymentMethod: "",
+      paymentMethod: "None",
       customerSupplier: "",
       tag: "",
       date: new Date(),
@@ -539,6 +539,30 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
+                {/* Payment Method - moved above Category */}
+                <FormField
+                  control={financialForm.control}
+                  name="paymentMethod"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Payment Method</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select payment method" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Cash">Cash</SelectItem>
+                          <SelectItem value="UPI/Bank">UPI/Bank</SelectItem>
+                          <SelectItem value="None">None</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
                 {/* Category */}
                 <FormField
                   control={financialForm.control}
@@ -599,32 +623,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
-                {/* Only show Payment Method for non-credit entries */}
-                {entryType !== "credit" && (
-                  <FormField
-                    control={financialForm.control}
-                    name="paymentMethod"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Payment Method</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select payment method" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="cash">Cash</SelectItem>
-                            <SelectItem value="upi">UPI/Bank</SelectItem>
-                            <SelectItem value="card">Card</SelectItem>
-                            <SelectItem value="cheque">Cheque</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+
                 
                 <Button 
                   type="submit" 
