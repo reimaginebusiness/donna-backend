@@ -159,7 +159,8 @@ const AGENT_INSIGHTS = {
 const priorityConfig = {
   "High": { variant: "destructive" as const, color: "text-red-600" },
   "Medium": { variant: "default" as const, color: "text-blue-600" },
-  "Low": { variant: "secondary" as const, color: "text-green-600" }
+  "Low": { variant: "secondary" as const, color: "text-green-600" },
+  "Info": { variant: "outline" as const, color: "text-slate-600" }
 };
 
 interface AIInsight {
@@ -203,7 +204,7 @@ export function AgentDashboard() {
         id: 1000 + index, // Use high IDs to avoid conflicts
         agentId,
         message: insight.message,
-        priority: insight.priority.replace(" Priority", ""),
+        priority: insight.priority === "Info" ? "Info" : insight.priority.replace(" Priority", ""),
         actionable: insight.recommendations.length > 0,
         completed: false,
         timestamp: new Date().toISOString(),
@@ -234,7 +235,7 @@ export function AgentDashboard() {
   const filteredInsights = useMemo(() => {
     if (selectedAgent === "all") {
       return Object.values(mergedInsights).flat().sort((a, b) => {
-        const priorityOrder = { "High": 3, "Medium": 2, "Low": 1 };
+        const priorityOrder = { "High": 4, "Medium": 3, "Low": 2, "Info": 1 };
         return priorityOrder[b.priority] - priorityOrder[a.priority];
       });
     }
