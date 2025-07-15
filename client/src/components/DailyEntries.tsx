@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/form";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
-import { CalendarIcon, Download } from "lucide-react";
+import { CalendarIcon, Download, Trash2, Filter } from "lucide-react";
 
 export function DailyEntries() {
   const { toast } = useToast();
@@ -32,10 +32,9 @@ export function DailyEntries() {
   const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
   const [entryType, setEntryType] = useState("inflow"); // "inflow", "outflow", "credit"
   
-  // Export functionality state
-  const [exportStartDate, setExportStartDate] = useState<Date>();
-  const [exportEndDate, setExportEndDate] = useState<Date>();
-  const [exportFormat, setExportFormat] = useState<"csv" | "json">("csv");
+  // Recent entries filtering state
+  const [filterDate, setFilterDate] = useState<Date>();
+  const [showDateFilter, setShowDateFilter] = useState(false);
 
   const { data: items = [] } = useQuery<InventoryItem[]>({
     queryKey: ["/api/inventory"],
@@ -200,90 +199,77 @@ export function DailyEntries() {
     createCreditEntryMutation.mutate(data);
   };
 
-  // Export functions
-  const handleExportFinancial = async () => {
-    if (!exportStartDate || !exportEndDate) {
+  // Delete mutations
+  const deleteCashEntryMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/cash-entries/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
       toast({
-        title: "Export Error",
-        description: "Please select both start and end dates for export",
-        variant: "destructive"
+        title: "Success",
+        description: "Cash entry deleted successfully",
       });
-      return;
-    }
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete cash entry",
+        variant: "destructive",
+      });
+    },
+  });
 
-    try {
-      const params = new URLSearchParams({
-        format: exportFormat,
-        startDate: exportStartDate.toISOString(),
-        endDate: exportEndDate.toISOString()
-      });
-      
-      const response = await fetch(`/api/export/cash-flow?${params}`);
-      if (!response.ok) throw new Error('Export failed');
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g, '') || `financial_export.${exportFormat}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
-      
+  const deleteTransactionMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/transactions/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
       toast({
-        title: "Export Successful",
-        description: "Financial data exported successfully"
+        title: "Success",
+        description: "Transaction deleted successfully",
       });
-    } catch (error) {
+    },
+    onError: (error) => {
       toast({
-        title: "Export Error",
-        description: "Failed to export financial data",
-        variant: "destructive"
+        title: "Error",
+        description: "Failed to delete transaction",
+        variant: "destructive",
       });
-    }
-  };
+    },
+  });
 
-  const handleExportStock = async () => {
-    if (!exportStartDate || !exportEndDate) {
+  const deleteCreditEntryMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/credit-entries/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
       toast({
-        title: "Export Error",
-        description: "Please select both start and end dates for export",
-        variant: "destructive"
+        title: "Success",
+        description: "Credit entry deleted successfully",
       });
-      return;
-    }
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete credit entry",
+        variant: "destructive",
+      });
+    },
+  });
 
-    try {
-      const params = new URLSearchParams({
-        format: exportFormat,
-        startDate: exportStartDate.toISOString(),
-        endDate: exportEndDate.toISOString()
-      });
-      
-      const response = await fetch(`/api/export/transactions?${params}`);
-      if (!response.ok) throw new Error('Export failed');
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g, '') || `stock_export.${exportFormat}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
-      
-      toast({
-        title: "Export Successful",
-        description: "Stock data exported successfully"
-      });
-    } catch (error) {
-      toast({
-        title: "Export Error",
-        description: "Failed to export stock data",
-        variant: "destructive"
-      });
+  // Delete handlers
+  const handleDeleteEntry = async (entry: any) => {
+    if (window.confirm("Are you sure you want to delete this entry?")) {
+      if (entry.entryType === "financial") {
+        deleteCashEntryMutation.mutate(entry.id);
+      } else if (entry.entryType === "stock") {
+        deleteTransactionMutation.mutate(entry.id);
+      } else if (entry.entryType === "credit") {
+        deleteCreditEntryMutation.mutate(entry.id);
+      }
     }
   };
 
@@ -297,93 +283,27 @@ export function DailyEntries() {
     ...transactions.slice(0, 5).map(tx => ({
       ...tx,
       entryType: "stock" as const,
-      date: tx.createdAt,
+      date: tx.date || tx.createdAt,
+    })),
+    ...creditEntries.slice(0, 5).map(entry => ({
+      ...entry,
+      entryType: "credit" as const,
+      date: entry.date,
     })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
 
   const selectedItem = items.find(item => item.id === stockForm.watch("itemId"));
 
-  // Export section component
-  const ExportSection = ({ onExport, title }: { onExport: () => void; title: string }) => (
-    <div className="border-t pt-6 mt-6">
-      <h4 className="text-lg font-semibold text-slate-900 mb-4">Export {title}</h4>
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Start Date
-            </label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start text-left font-normal"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {exportStartDate ? format(exportStartDate, "PPP") : "Select date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={exportStartDate}
-                  onSelect={setExportStartDate}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              End Date
-            </label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start text-left font-normal"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {exportEndDate ? format(exportEndDate, "PPP") : "Select date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={exportEndDate}
-                  onSelect={setExportEndDate}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-        
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Format
-            </label>
-            <Select value={exportFormat} onValueChange={(value: "csv" | "json") => setExportFormat(value)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="csv">CSV</SelectItem>
-                <SelectItem value="json">JSON</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-end">
-            <Button onClick={onExport} className="w-full" disabled={!exportStartDate || !exportEndDate}>
-              <Download className="mr-2 h-4 w-4" />
-              Export Data
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  // Filter entries based on date
+  const filteredEntries = recentEntries.filter(entry => {
+    if (!filterDate) return true;
+    const entryDate = new Date(entry.date);
+    const filterDateStart = new Date(filterDate);
+    filterDateStart.setHours(0, 0, 0, 0);
+    const filterDateEnd = new Date(filterDate);
+    filterDateEnd.setHours(23, 59, 59, 999);
+    return entryDate >= filterDateStart && entryDate <= filterDateEnd;
+  });
 
   return (
     <div className="p-6">
@@ -847,8 +767,7 @@ export function DailyEntries() {
               </Form>
             )}
             
-            {/* Export Section for Financial */}
-            <ExportSection onExport={handleExportFinancial} title="Financial Data" />
+
           </div>
         )}
 
@@ -987,14 +906,62 @@ export function DailyEntries() {
               </form>
             </Form>
             
-            {/* Export Section for Stock */}
-            <ExportSection onExport={handleExportStock} title="Stock Data" />
+
           </div>
         )}
 
         {/* Recent Entries */}
         <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Recent Entries</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-slate-900">Recent Entries</h3>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowDateFilter(!showDateFilter)}
+              >
+                <Filter className="h-4 w-4 mr-2" />
+                Filter by Date
+              </Button>
+              {filterDate && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setFilterDate(undefined)}
+                >
+                  Clear Filter
+                </Button>
+              )}
+            </div>
+          </div>
+          
+          {showDateFilter && (
+            <div className="mb-4 p-3 bg-slate-50 rounded-lg">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Filter by Date
+              </label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start text-left font-normal"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {filterDate ? format(filterDate, "PPP") : "Select date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={filterDate}
+                    onSelect={setFilterDate}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          )}
+          
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-slate-50">
@@ -1003,17 +970,21 @@ export function DailyEntries() {
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Description</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Amount</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-200">
-                {recentEntries.length === 0 ? (
+                {filteredEntries.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-6 py-8 text-center text-slate-500">
-                      No entries yet. Start by recording your first transaction above.
+                    <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
+                      {filterDate 
+                        ? "No entries found for the selected date."
+                        : "No entries yet. Start by recording your first transaction above."
+                      }
                     </td>
                   </tr>
                 ) : (
-                  recentEntries.map((entry, index) => (
+                  filteredEntries.map((entry, index) => (
                     <tr key={index}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
                         {format(new Date(entry.date), "MMM dd, yyyy")}
@@ -1024,25 +995,41 @@ export function DailyEntries() {
                             ? (entry as any).type === "inflow" 
                               ? "bg-green-100 text-green-800" 
                               : "bg-red-100 text-red-800"
-                            : "bg-blue-100 text-blue-800"
+                            : entry.entryType === "credit"
+                              ? "bg-purple-100 text-purple-800"
+                              : "bg-blue-100 text-blue-800"
                         }>
                           {entry.entryType === "financial" 
                             ? (entry as any).type === "inflow" ? "Cash Inflow" : "Cash Outflow"
-                            : `Stock ${(entry as any).type === "in" ? "In" : "Out"}`
+                            : entry.entryType === "credit"
+                              ? `Credit ${(entry as any).type === "sale" ? "Sale" : "Purchase"}`
+                              : `Stock ${(entry as any).type === "in" ? "In" : "Out"}`
                           }
                         </Badge>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
                         {entry.entryType === "financial" 
                           ? (entry as any).description || (entry as any).category
-                          : `${(entry as any).notes || "Stock transaction"} - ${(entry as any).quantity} units`
+                          : entry.entryType === "credit"
+                            ? (entry as any).description || (entry as any).category
+                            : `${(entry as any).notes || "Stock transaction"} - ${(entry as any).quantity} units`
                         }
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                        {entry.entryType === "financial" 
+                        {entry.entryType === "financial" || entry.entryType === "credit"
                           ? formatCurrency((entry as any).amount)
                           : "-"
                         }
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteEntry(entry)}
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </td>
                     </tr>
                   ))

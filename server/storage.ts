@@ -14,6 +14,7 @@ export interface IStorage {
   getTransactions(): Promise<Transaction[]>;
   getTransactionsByItem(itemId: number): Promise<Transaction[]>;
   createTransaction(transaction: InsertTransaction): Promise<Transaction>;
+  deleteTransaction(id: number): Promise<boolean>;
   
   // Cash Entries
   getCashEntries(): Promise<CashEntry[]>;
@@ -104,6 +105,33 @@ export class DatabaseStorage implements IStorage {
     }
     
     return newTransaction;
+  }
+
+  async deleteTransaction(id: number): Promise<boolean> {
+    // First get the transaction to reverse the stock update
+    const [transaction] = await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.id, id));
+    
+    if (transaction && transaction.itemId) {
+      const item = await this.getInventoryItem(transaction.itemId);
+      if (item) {
+        const currentStock = parseFloat(item.currentStock);
+        const quantity = parseFloat(transaction.quantity);
+        // Reverse the stock update
+        const newStock = transaction.type === 'in' 
+          ? currentStock - quantity 
+          : currentStock + quantity;
+        
+        await this.updateInventoryItem(transaction.itemId, {
+          currentStock: newStock.toString()
+        });
+      }
+    }
+    
+    const result = await db.delete(transactions).where(eq(transactions.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Cash Entries
