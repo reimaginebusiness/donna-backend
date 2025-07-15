@@ -418,7 +418,7 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
                     </div>
                   </div>
                   <Badge 
-                    variant={priorityConfig[insight.priority].variant}
+                    variant={priorityConfig[insight.priority]?.variant || "default"}
                     className="text-xs"
                   >
                     {insight.priority}

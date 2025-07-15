@@ -97,12 +97,10 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
     
-    // Try to get a valid date from either date or dueDate fields
+    // Use entry.date as the due date (simplified approach)
     let entryDate;
     try {
-      entryDate = entry.date ? new Date(entry.date) : 
-                 (entry as any).dueDate ? new Date((entry as any).dueDate) : 
-                 new Date();
+      entryDate = entry.date ? new Date(entry.date) : new Date();
       // Check if the date is valid
       if (isNaN(entryDate.getTime())) {
         entryDate = new Date();
@@ -128,12 +126,10 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
     
-    // Try to get a valid date from either date or dueDate fields
+    // Use entry.date as the due date (simplified approach)
     let entryDate;
     try {
-      entryDate = entry.date ? new Date(entry.date) : 
-                 (entry as any).dueDate ? new Date((entry as any).dueDate) : 
-                 new Date();
+      entryDate = entry.date ? new Date(entry.date) : new Date();
       // Check if the date is valid
       if (isNaN(entryDate.getTime())) {
         entryDate = new Date();
