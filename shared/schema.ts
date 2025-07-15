@@ -51,17 +51,17 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
 export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({
   id: true,
   createdAt: true,
-});
+} as const);
 
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
-});
+} as const);
 
 export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
   id: true,
   createdAt: true,
-});
+} as const);
 
 // Types
 export type InventoryItem = typeof inventoryItems.$inferSelect;

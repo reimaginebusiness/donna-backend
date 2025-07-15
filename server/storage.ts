@@ -36,7 +36,7 @@ export class DatabaseStorage implements IStorage {
   async createInventoryItem(item: InsertInventoryItem): Promise<InventoryItem> {
     const [newItem] = await db
       .insert(inventoryItems)
-      .values(item)
+      .values(item as any)
       .returning();
     return newItem;
   }
@@ -52,7 +52,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteInventoryItem(id: number): Promise<boolean> {
     const result = await db.delete(inventoryItems).where(eq(inventoryItems.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Transactions
@@ -71,20 +71,20 @@ export class DatabaseStorage implements IStorage {
   async createTransaction(transaction: InsertTransaction): Promise<Transaction> {
     const [newTransaction] = await db
       .insert(transactions)
-      .values(transaction)
+      .values(transaction as any)
       .returning();
     
     // Update item stock based on transaction type
-    if (transaction.itemId) {
-      const item = await this.getInventoryItem(transaction.itemId);
+    if (newTransaction.itemId) {
+      const item = await this.getInventoryItem(newTransaction.itemId);
       if (item) {
         const currentStock = parseFloat(item.currentStock);
-        const quantity = parseFloat(transaction.quantity);
-        const newStock = transaction.type === 'in' 
+        const quantity = parseFloat(newTransaction.quantity);
+        const newStock = newTransaction.type === 'in' 
           ? currentStock + quantity 
           : currentStock - quantity;
         
-        await this.updateInventoryItem(transaction.itemId, {
+        await this.updateInventoryItem(newTransaction.itemId, {
           currentStock: newStock.toString()
         });
       }
@@ -101,7 +101,7 @@ export class DatabaseStorage implements IStorage {
   async createCashEntry(entry: InsertCashEntry): Promise<CashEntry> {
     const [newEntry] = await db
       .insert(cashEntries)
-      .values(entry)
+      .values(entry as any)
       .returning();
     return newEntry;
   }
@@ -117,7 +117,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCashEntry(id: number): Promise<boolean> {
     const result = await db.delete(cashEntries).where(eq(cashEntries.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 }
 

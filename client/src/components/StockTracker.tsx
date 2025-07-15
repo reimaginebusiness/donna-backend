@@ -23,8 +23,8 @@ export function StockTracker() {
 
   const filteredItems = items.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !categoryFilter || item.category === categoryFilter;
-    const matchesStatus = !statusFilter || getItemStatus(item) === statusFilter;
+    const matchesCategory = !categoryFilter || categoryFilter === "all" || item.category === categoryFilter;
+    const matchesStatus = !statusFilter || statusFilter === "all" || getItemStatus(item) === statusFilter;
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
@@ -145,7 +145,7 @@ export function StockTracker() {
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Categories</SelectItem>
+            <SelectItem value="all">All Categories</SelectItem>
             {categories.map(category => (
               <SelectItem key={category} value={category}>{category}</SelectItem>
             ))}
@@ -156,7 +156,7 @@ export function StockTracker() {
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Status</SelectItem>
+            <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="In Stock">In Stock</SelectItem>
             <SelectItem value="Low Stock">Low Stock</SelectItem>
             <SelectItem value="Out of Stock">Out of Stock</SelectItem>
