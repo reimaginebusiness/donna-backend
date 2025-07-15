@@ -46,10 +46,14 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     // Calculate key metrics
     const lowStockItems = items.filter(item => parseFloat(item.currentStock) <= parseFloat(item.minStock));
     const outOfStockItems = items.filter(item => parseFloat(item.currentStock) === 0);
-    const overdueCredits = allCreditEntries.filter(entry => 
+    
+    // Filter overdue credits from the selected period only
+    const overdueCredits = creditEntries.filter(entry => 
       !entry.isSettled && new Date(entry.date) < new Date()
     );
-    const totalReceivables = allCreditEntries
+    
+    // Calculate receivables from the selected period only
+    const totalReceivables = creditEntries
       .filter(entry => entry.creditType === 'sale' && !entry.isSettled)
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
@@ -100,21 +104,47 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
           "Review credit terms for future sales"
         ]
       });
-    } else if (totalCashOnHand > 0) {
-      const receivableMessage = totalReceivables > 0 
-        ? `₹${totalReceivables.toFixed(0)} in receivables outstanding.` 
-        : "All credit accounts settled.";
+    } else if (totalReceivables > 0) {
+      insights.push({
+        agent: "Cash Flow Guardian",
+        priority: "Medium Priority" as const,
+        message: `💸 Active receivables: ₹${totalReceivables.toFixed(0)} outstanding from selected period. Net cash flow: ₹${netCashFlow.toFixed(0)}.`,
+        actionsTaken: creditEntries.filter(entry => entry.creditType === 'sale' && !entry.isSettled).length,
+        savingsGenerated: 0,
+        recommendations: [
+          "Monitor payment timelines for outstanding receivables",
+          "Follow up with customers for timely payments",
+          "Consider payment terms optimization"
+        ]
+      });
+    } else if (netCashFlow !== 0) {
+      const flowMessage = netCashFlow > 0 
+        ? `positive cash flow of ₹${netCashFlow.toFixed(0)}` 
+        : `negative cash flow of ₹${Math.abs(netCashFlow).toFixed(0)}`;
       
       insights.push({
         agent: "Cash Flow Guardian",
         priority: "Info" as const,
-        message: `💸 Excellent cash position! ₹${totalCashOnHand.toFixed(0)} on hand with ₹${netCashFlow.toFixed(0)} net flow in selected period. ${receivableMessage}`,
-        actionsTaken: 3,
+        message: `💸 Period Analysis: ${flowMessage} with no outstanding receivables from selected period. Total cash on hand: ₹${totalCashOnHand.toFixed(0)}.`,
+        actionsTaken: cashEntries.length,
         savingsGenerated: 0,
         recommendations: [
-          "Maintain healthy cash reserves for operations",
-          "Consider reinvesting surplus into growth opportunities",
-          "Monitor cash flow trends for seasonal planning"
+          "Maintain consistent cash flow monitoring",
+          "Plan for seasonal cash flow variations",
+          "Consider cash flow forecasting tools"
+        ]
+      });
+    } else {
+      insights.push({
+        agent: "Cash Flow Guardian",
+        priority: "Info" as const,
+        message: `💸 No cash or credit activity in selected period. Total cash on hand: ₹${totalCashOnHand.toFixed(0)}.`,
+        actionsTaken: 0,
+        savingsGenerated: 0,
+        recommendations: [
+          "Review business activity for selected period",
+          "Consider expanding date range for analysis",
+          "Plan for increased business activity"
         ]
       });
     }
@@ -144,14 +174,27 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
 
         insights.push({
           agent: "Profit Maximizer",
-          priority: "Medium Priority" as const,
-          message: `📈 Margin Opportunity: Your ${highMarginItems.length} high-margin products average ${avgMargin.toFixed(1)}% margins. Focus marketing on these profit drivers!`,
-          actionsTaken: highMarginItems.length,
-          savingsGenerated: avgMargin * 100,
+          priority: "Low Priority" as const,
+          message: `📈 No revenue in selected period. However, your ${highMarginItems.length} high-margin products average ${avgMargin.toFixed(1)}% margins. Focus on these when business activity resumes!`,
+          actionsTaken: 0,
+          savingsGenerated: 0,
           recommendations: [
             "Promote high-margin products more aggressively",
             "Review pricing strategy for similar products",
             "Consider bundling high-margin items"
+          ]
+        });
+      } else {
+        insights.push({
+          agent: "Profit Maximizer",
+          priority: "Info" as const,
+          message: `📈 No revenue in selected period. Consider expanding date range or review business activity for this timeframe.`,
+          actionsTaken: 0,
+          savingsGenerated: 0,
+          recommendations: [
+            "Review business activity for selected period",
+            "Analyze seasonal patterns",
+            "Consider promotional activities"
           ]
         });
       }
@@ -184,13 +227,26 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Sales Coach",
         priority: "Medium Priority" as const,
-        message: `🚀 Sales momentum building! You've processed ${transactions.length} orders with an average quantity of ${avgOrderValue.toFixed(0)} units. Time to capitalize!`,
+        message: `🚀 Activity detected! You've processed ${transactions.length} stock transactions with an average quantity of ${avgOrderValue.toFixed(0)} units in selected period.`,
         actionsTaken: transactions.length,
-        savingsGenerated: avgOrderValue * 10,
+        savingsGenerated: 0,
         recommendations: [
-          "Create targeted campaigns for repeat customers",
-          "Upsell complementary products",
-          "Implement customer loyalty programs"
+          "Convert stock movements to sales opportunities",
+          "Follow up on inventory management",
+          "Track conversion from stock to sales"
+        ]
+      });
+    } else {
+      insights.push({
+        agent: "Sales Coach",
+        priority: "Info" as const,
+        message: `🚀 No sales activity in selected period. Consider expanding date range or reviewing business activity for this timeframe.`,
+        actionsTaken: 0,
+        savingsGenerated: 0,
+        recommendations: [
+          "Review business activity for selected period",
+          "Analyze seasonal sales patterns",
+          "Consider promotional activities to boost sales"
         ]
       });
     }
