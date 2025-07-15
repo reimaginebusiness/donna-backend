@@ -327,13 +327,11 @@ export function DailyEntries() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="Sales Revenue">Sales Revenue</SelectItem>
-                            <SelectItem value="Equipment Purchase">Equipment Purchase</SelectItem>
-                            <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>
-                            <SelectItem value="Marketing">Marketing</SelectItem>
-                            <SelectItem value="Utilities">Utilities</SelectItem>
-                            <SelectItem value="Rent">Rent</SelectItem>
-                            <SelectItem value="Other">Other</SelectItem>
+                            <SelectItem value="Sales">Sales</SelectItem>
+                            <SelectItem value="COGS/COS">COGS/COS</SelectItem>
+                            <SelectItem value="Expenses">Expenses</SelectItem>
+                            <SelectItem value="Assets">Assets</SelectItem>
+                            <SelectItem value="Others">Others</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
