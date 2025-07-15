@@ -32,6 +32,7 @@ export const cashEntries = pgTable("cash_entries", {
   category: text("category").notNull(),
   description: text("description"),
   paymentMethod: text("payment_method").notNull(),
+  customerSupplier: text("customer_supplier"), // For party name (optional)
   date: timestamp("date").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -41,7 +42,8 @@ export const creditEntries = pgTable("credit_entries", {
   creditType: text("credit_type").notNull(), // 'sale' (receivable) or 'purchase' (payable)
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   customerSupplier: text("customer_supplier").notNull(),
-  dueDate: timestamp("due_date").notNull(),
+  category: text("category").notNull(),
+  date: timestamp("date").notNull(),
   isSettled: boolean("is_settled").notNull().default(false),
   settlementDate: timestamp("settlement_date"),
   settlementAmount: decimal("settlement_amount", { precision: 10, scale: 2 }).default("0"),
@@ -130,7 +132,8 @@ export const insertCreditEntrySchema = z.object({
   creditType: z.enum(["sale", "purchase"]),
   amount: z.string(),
   customerSupplier: z.string(),
-  dueDate: z.union([
+  category: z.string(),
+  date: z.union([
     z.date(),
     z.string().transform(val => new Date(val))
   ]),
