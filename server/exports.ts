@@ -61,14 +61,16 @@ export async function exportCashFlowReport(options: ExportOptions): Promise<Expo
   const timestamp = format(new Date(), 'yyyy-MM-dd_HH-mm-ss');
   
   if (options.format === 'csv') {
-    const headers = ['Date', 'Type', 'Amount', 'Category', 'Description', 'Payment Method'];
+    const headers = ['Date', 'Type', 'Amount', 'Category', 'Tag', 'Description', 'Payment Method', 'Party/Supplier'];
     const csvData = filteredEntries.map(entry => ({
       Date: format(new Date(entry.date), 'yyyy-MM-dd'),
       Type: entry.type,
       Amount: formatCurrency(entry.amount),
       Category: entry.category,
+      Tag: entry.tag || '',
       Description: entry.description,
-      'Payment Method': entry.paymentMethod
+      'Payment Method': entry.paymentMethod,
+      'Party/Supplier': entry.customerSupplier || ''
     }));
     
     return {

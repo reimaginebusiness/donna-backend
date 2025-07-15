@@ -33,6 +33,7 @@ export const cashEntries = pgTable("cash_entries", {
   description: text("description"),
   paymentMethod: text("payment_method").notNull(),
   customerSupplier: text("customer_supplier"), // For party name (optional)
+  tag: text("tag"), // For categorization/tagging
   date: timestamp("date").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });

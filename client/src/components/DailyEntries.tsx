@@ -79,6 +79,8 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       category: "",
       description: "",
       paymentMethod: "",
+      customerSupplier: "",
+      tag: "",
       date: new Date(),
     },
   });
@@ -425,48 +427,37 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
           <div className="bg-white border rounded-lg p-4 md:p-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Financial Entry</h3>
             
-            {/* Entry Type Selection (Inflow/Outflow/Credit) */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Entry Type
-              </label>
-              <div className="flex space-x-1 bg-slate-100 rounded-lg p-1">
-                <button
-                  onClick={() => setEntryType("inflow")}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    entryType === "inflow"
-                      ? "bg-green-100 text-green-800"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  ⬆️ Inflow
-                </button>
-                <button
-                  onClick={() => setEntryType("outflow")}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    entryType === "outflow"
-                      ? "bg-red-100 text-red-800"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  ⬇️ Outflow
-                </button>
-                <button
-                  onClick={() => setEntryType("credit")}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    entryType === "credit"
-                      ? "bg-blue-100 text-blue-800"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  🏦 Credit
-                </button>
-              </div>
-            </div>
-
             {/* Unified Entry Form */}
             <Form {...financialForm}>
               <form onSubmit={financialForm.handleSubmit(handleUnifiedSubmit)} className="space-y-4">
+                {/* Entry Type */}
+                <FormField
+                  control={financialForm.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Entry Type</FormLabel>
+                      <Select onValueChange={(value) => {
+                        field.onChange(value);
+                        setEntryType(value);
+                      }} value={entryType}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select entry type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="inflow">Cash Inflow</SelectItem>
+                          <SelectItem value="outflow">Cash Outflow</SelectItem>
+                          <SelectItem value="credit">Credit</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                {/* Date */}
                 <FormField
                   control={financialForm.control}
                   name="date"
@@ -503,51 +494,25 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
+                {/* Party or Supplier Name */}
                 <FormField
                   control={financialForm.control}
-                  name="type"
+                  name="customerSupplier"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Entry Type</FormLabel>
-                      <Select onValueChange={(value) => {
-                        field.onChange(value);
-                        setEntryType(value);
-                      }} value={entryType}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select entry type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="inflow">Cash Inflow</SelectItem>
-                          <SelectItem value="outflow">Cash Outflow</SelectItem>
-                          <SelectItem value="credit">Credit</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormLabel>Party or Supplier Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Customer/Supplier name (optional)"
+                          {...field}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 
-                {entryType === "credit" && (
-                  <FormField
-                    control={financialForm.control}
-                    name="customerSupplier"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Party Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Customer/Supplier name"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
-                
+                {/* Amount */}
                 <FormField
                   control={financialForm.control}
                   name="amount"
@@ -567,6 +532,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
+                {/* Category */}
                 <FormField
                   control={financialForm.control}
                   name="category"
@@ -581,6 +547,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="Revenue">Revenue</SelectItem>
+                          <SelectItem value="Sales">Sales</SelectItem>
                           <SelectItem value="COGS">COGS</SelectItem>
                           <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>
                           <SelectItem value="Assets">Assets</SelectItem>
@@ -592,35 +559,31 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
+                {/* Tag */}
                 <FormField
                   control={financialForm.control}
-                  name="paymentMethod"
+                  name="tag"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Method</FormLabel>
-                      <Select onValueChange={field.onChange} value={entryType === "credit" ? "None" : field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select payment method" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Cash">Cash</SelectItem>
-                          <SelectItem value="UPI/Bank">UPI/Bank</SelectItem>
-                          <SelectItem value="None">None</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormLabel>Tag</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Add tag for categorization (optional)"
+                          {...field}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 
+                {/* Notes/Description */}
                 <FormField
                   control={financialForm.control}
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>Notes/Description</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Enter description..." {...field} />
                       </FormControl>
@@ -628,6 +591,33 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     </FormItem>
                   )}
                 />
+                
+                {/* Only show Payment Method for non-credit entries */}
+                {entryType !== "credit" && (
+                  <FormField
+                    control={financialForm.control}
+                    name="paymentMethod"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Payment Method</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select payment method" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="cash">Cash</SelectItem>
+                            <SelectItem value="upi">UPI/Bank</SelectItem>
+                            <SelectItem value="card">Card</SelectItem>
+                            <SelectItem value="cheque">Cheque</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 
                 <Button 
                   type="submit" 
