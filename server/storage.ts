@@ -1,4 +1,4 @@
-import { inventoryItems, transactions, cashEntries, creditEntries, type InventoryItem, type Transaction, type CashEntry, type CreditEntry, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry, type InsertCreditEntry } from "@shared/schema";
+import { inventoryItems, transactions, cashEntries, creditEntries, businessDrivers, type InventoryItem, type Transaction, type CashEntry, type CreditEntry, type BusinessDriver, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry, type InsertCreditEntry, type InsertBusinessDriver } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc } from "drizzle-orm";
 
@@ -27,6 +27,12 @@ export interface IStorage {
   updateCreditEntry(id: number, entry: Partial<InsertCreditEntry>): Promise<CreditEntry | undefined>;
   settleCreditEntry(id: number, settlementData: { settlementDate: Date; settlementAmount: number; paymentMethod: string; }): Promise<CreditEntry | undefined>;
   deleteCreditEntry(id: number): Promise<boolean>;
+  
+  // Business Drivers
+  getBusinessDrivers(): Promise<BusinessDriver[]>;
+  createBusinessDriver(driver: InsertBusinessDriver): Promise<BusinessDriver>;
+  updateBusinessDriver(id: number, driver: Partial<InsertBusinessDriver>): Promise<BusinessDriver | undefined>;
+  deleteBusinessDriver(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -166,6 +172,50 @@ export class DatabaseStorage implements IStorage {
   async deleteCreditEntry(id: number): Promise<boolean> {
     const result = await db.delete(creditEntries).where(eq(creditEntries.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Business Drivers
+  async getBusinessDrivers(): Promise<BusinessDriver[]> {
+    try {
+      return await db.select().from(businessDrivers).orderBy(desc(businessDrivers.date));
+    } catch (error) {
+      console.error('Error fetching business drivers:', error);
+      return [];
+    }
+  }
+
+  async createBusinessDriver(driver: InsertBusinessDriver): Promise<BusinessDriver> {
+    try {
+      const [newDriver] = await db.insert(businessDrivers).values(driver as any).returning();
+      return newDriver;
+    } catch (error) {
+      console.error('Error creating business driver:', error);
+      throw error;
+    }
+  }
+
+  async updateBusinessDriver(id: number, driver: Partial<InsertBusinessDriver>): Promise<BusinessDriver | undefined> {
+    try {
+      const [updatedDriver] = await db
+        .update(businessDrivers)
+        .set({ ...driver, updatedAt: new Date() })
+        .where(eq(businessDrivers.id, id))
+        .returning();
+      return updatedDriver || undefined;
+    } catch (error) {
+      console.error('Error updating business driver:', error);
+      return undefined;
+    }
+  }
+
+  async deleteBusinessDriver(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(businessDrivers).where(eq(businessDrivers.id, id));
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error('Error deleting business driver:', error);
+      return false;
+    }
   }
 }
 

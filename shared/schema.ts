@@ -49,6 +49,35 @@ export const creditEntries = pgTable("credit_entries", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const businessDrivers = pgTable("business_drivers", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  date: timestamp("date").notNull(),
+  
+  // Customers
+  newCustomers: integer("new_customers").default(0),
+  returningCustomers: integer("returning_customers").default(0),
+  customerFeedback: text("customer_feedback"),
+  complaintsIssues: integer("complaints_issues").default(0),
+  
+  // Orders & Sales
+  totalOrders: integer("total_orders").default(0),
+  averageOrderValue: decimal("average_order_value", { precision: 10, scale: 2 }).default("0"),
+  cancelledOrders: integer("cancelled_orders").default(0),
+  bulkOrders: integer("bulk_orders").default(0),
+  
+  // Inquiries & Leads
+  totalInquiries: integer("total_inquiries").default(0),
+  inquirySource: text("inquiry_source"),
+  followUpsMade: integer("followups_made").default(0),
+  conversionRate: decimal("conversion_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Additional Notes
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
 // Relations
 export const inventoryItemsRelations = relations(inventoryItems, ({ many }) => ({
   transactions: many(transactions),
@@ -89,12 +118,32 @@ export const insertCreditEntrySchema = z.object({
   description: z.string().optional(),
 });
 
+export const insertBusinessDriverSchema = z.object({
+  date: z.string().transform(val => new Date(val)),
+  newCustomers: z.number().int().optional(),
+  returningCustomers: z.number().int().optional(),
+  customerFeedback: z.string().optional(),
+  complaintsIssues: z.number().int().optional(),
+  totalOrders: z.number().int().optional(),
+  averageOrderValue: z.string().optional(),
+  cancelledOrders: z.number().int().optional(),
+  bulkOrders: z.number().int().optional(),
+  totalInquiries: z.number().int().optional(),
+  inquirySource: z.string().optional(),
+  followUpsMade: z.number().int().optional(),
+  conversionRate: z.string().optional(),
+  notes: z.string().optional(),
+});
+
 // Types
 export type InventoryItem = typeof inventoryItems.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type CashEntry = typeof cashEntries.$inferSelect;
 export type CreditEntry = typeof creditEntries.$inferSelect;
+export type BusinessDriver = typeof businessDrivers.$inferSelect;
+
 export type InsertInventoryItem = z.infer<typeof insertInventoryItemSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type InsertCashEntry = z.infer<typeof insertCashEntrySchema>;
 export type InsertCreditEntry = z.infer<typeof insertCreditEntrySchema>;
+export type InsertBusinessDriver = z.infer<typeof insertBusinessDriverSchema>;

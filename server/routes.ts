@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
-import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema } from "@shared/schema";
+import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertBusinessDriverSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -294,6 +294,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error in AI chat:', error);
       res.status(500).json({ message: "Failed to generate chat response" });
+    }
+  });
+
+  // Business Drivers CRUD
+  app.get("/api/business-drivers", async (req, res) => {
+    try {
+      const drivers = await storage.getBusinessDrivers();
+      res.json(drivers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch business drivers" });
+    }
+  });
+
+  app.post("/api/business-drivers", async (req, res) => {
+    try {
+      const validatedData = insertBusinessDriverSchema.parse(req.body);
+      const driver = await storage.createBusinessDriver(validatedData);
+      res.status(201).json(driver);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid business driver data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create business driver" });
+      }
+    }
+  });
+
+  app.put("/api/business-drivers/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertBusinessDriverSchema.partial().parse(req.body);
+      const driver = await storage.updateBusinessDriver(id, validatedData);
+      if (!driver) {
+        res.status(404).json({ message: "Business driver not found" });
+      } else {
+        res.json(driver);
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid business driver data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update business driver" });
+      }
+    }
+  });
+
+  app.delete("/api/business-drivers/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteBusinessDriver(id);
+      if (success) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ message: "Business driver not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete business driver" });
     }
   });
 
