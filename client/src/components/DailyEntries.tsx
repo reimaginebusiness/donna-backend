@@ -29,6 +29,7 @@ export function DailyEntries() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [dailyEntriesType, setDailyEntriesType] = useState("financial");
+  const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
   const [entryType, setEntryType] = useState("inflow"); // "inflow", "outflow", "credit"
   
   // Export functionality state
