@@ -1,17 +1,52 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, ArrowDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { CashEntry, CreditEntry } from "@shared/schema";
 import { format } from "date-fns";
 
 export function CashPulse() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
     queryKey: ["/api/cash-entries"],
   });
 
   const { data: creditEntries = [] } = useQuery<CreditEntry[]>({
     queryKey: ["/api/credit-entries"],
+  });
+
+  // Mutation for settling credit entries
+  const settleCreditMutation = useMutation({
+    mutationFn: async (data: { creditId: number; amount: number }) => {
+      return await apiRequest(
+        `/api/credit-entries/${data.creditId}/settle`,
+        "POST",
+        {
+          settlementDate: new Date().toISOString(),
+          settlementAmount: data.amount,
+          paymentMethod: "cash"
+        }
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
+      toast({
+        title: "Credit Settled",
+        description: "The credit entry has been successfully settled and cash entry added."
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Settlement Failed",
+        description: "Failed to settle the credit entry. Please try again.",
+        variant: "destructive"
+      });
+    }
   });
 
   // Calculate cash flow metrics
@@ -37,6 +72,7 @@ export function CashPulse() {
   const receivables = creditEntries.filter(entry => 
     entry.creditType === "sale" && !entry.isSettled
   ).map(entry => ({
+    id: entry.id,
     company: entry.customerSupplier,
     invoice: `INV-${entry.id}`,
     amount: parseFloat(entry.amount),
@@ -47,12 +83,23 @@ export function CashPulse() {
   const payables = creditEntries.filter(entry => 
     entry.creditType === "purchase" && !entry.isSettled
   ).map(entry => ({
+    id: entry.id,
     company: entry.customerSupplier,
     bill: `BILL-${entry.id}`,
     amount: parseFloat(entry.amount),
     dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
     status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending"
   }));
+
+  // Handle marking receivable as paid
+  const handleMarkPaid = (creditId: number, amount: number) => {
+    settleCreditMutation.mutate({ creditId, amount });
+  };
+
+  // Handle paying payable
+  const handlePayNow = (creditId: number, amount: number) => {
+    settleCreditMutation.mutate({ creditId, amount });
+  };
 
   return (
     <div className="p-6">
@@ -131,13 +178,15 @@ export function CashPulse() {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => handleMarkPaid(item.id, item.amount)}
+                      disabled={settleCreditMutation.isPending}
                       className={`text-sm ${
                         item.status === "overdue" 
                           ? "text-red-600 hover:text-red-800" 
                           : "text-blue-600 hover:text-blue-800"
                       }`}
                     >
-                      {item.status === "overdue" ? "Send Reminder" : "Mark Paid"}
+                      {settleCreditMutation.isPending ? "Processing..." : (item.status === "overdue" ? "Send Reminder" : "Mark Paid")}
                     </Button>
                   </div>
                 </div>
@@ -168,9 +217,11 @@ export function CashPulse() {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => handlePayNow(item.id, item.amount)}
+                      disabled={settleCreditMutation.isPending}
                       className="text-sm text-green-600 hover:text-green-800"
                     >
-                      Pay Now
+                      {settleCreditMutation.isPending ? "Processing..." : "Pay Now"}
                     </Button>
                   </div>
                 </div>

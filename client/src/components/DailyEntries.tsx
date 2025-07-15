@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Form,
   FormControl,
@@ -21,6 +23,7 @@ import {
 } from "@/components/ui/form";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
+import { CalendarIcon, Download } from "lucide-react";
 
 export function DailyEntries() {
   const { toast } = useToast();
@@ -28,6 +31,11 @@ export function DailyEntries() {
   const [dailyEntriesType, setDailyEntriesType] = useState("financial");
   const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
   const [entryType, setEntryType] = useState("inflow");
+  
+  // Export functionality state
+  const [exportStartDate, setExportStartDate] = useState<Date>();
+  const [exportEndDate, setExportEndDate] = useState<Date>();
+  const [exportFormat, setExportFormat] = useState<"csv" | "json">("csv");
 
   const { data: items = [] } = useQuery<InventoryItem[]>({
     queryKey: ["/api/inventory"],
@@ -160,6 +168,93 @@ export function DailyEntries() {
     createCreditEntryMutation.mutate(data);
   };
 
+  // Export functions
+  const handleExportFinancial = async () => {
+    if (!exportStartDate || !exportEndDate) {
+      toast({
+        title: "Export Error",
+        description: "Please select both start and end dates for export",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        format: exportFormat,
+        startDate: exportStartDate.toISOString(),
+        endDate: exportEndDate.toISOString()
+      });
+      
+      const response = await fetch(`/api/export/cash-flow?${params}`);
+      if (!response.ok) throw new Error('Export failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g, '') || `financial_export.${exportFormat}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Export Successful",
+        description: "Financial data exported successfully"
+      });
+    } catch (error) {
+      toast({
+        title: "Export Error",
+        description: "Failed to export financial data",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleExportStock = async () => {
+    if (!exportStartDate || !exportEndDate) {
+      toast({
+        title: "Export Error",
+        description: "Please select both start and end dates for export",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        format: exportFormat,
+        startDate: exportStartDate.toISOString(),
+        endDate: exportEndDate.toISOString()
+      });
+      
+      const response = await fetch(`/api/export/transactions?${params}`);
+      if (!response.ok) throw new Error('Export failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g, '') || `stock_export.${exportFormat}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Export Successful",
+        description: "Stock data exported successfully"
+      });
+    } catch (error) {
+      toast({
+        title: "Export Error",
+        description: "Failed to export stock data",
+        variant: "destructive"
+      });
+    }
+  };
+
   // Combine entries for recent entries table
   const recentEntries = [
     ...cashEntries.slice(0, 5).map(entry => ({
@@ -175,6 +270,88 @@ export function DailyEntries() {
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
 
   const selectedItem = items.find(item => item.id === stockForm.watch("itemId"));
+
+  // Export section component
+  const ExportSection = ({ onExport, title }: { onExport: () => void; title: string }) => (
+    <div className="border-t pt-6 mt-6">
+      <h4 className="text-lg font-semibold text-slate-900 mb-4">Export {title}</h4>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Start Date
+            </label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal"
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {exportStartDate ? format(exportStartDate, "PPP") : "Select date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={exportStartDate}
+                  onSelect={setExportStartDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              End Date
+            </label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal"
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {exportEndDate ? format(exportEndDate, "PPP") : "Select date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={exportEndDate}
+                  onSelect={setExportEndDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Format
+            </label>
+            <Select value={exportFormat} onValueChange={(value: "csv" | "json") => setExportFormat(value)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="csv">CSV</SelectItem>
+                <SelectItem value="json">JSON</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-end">
+            <Button onClick={onExport} className="w-full" disabled={!exportStartDate || !exportEndDate}>
+              <Download className="mr-2 h-4 w-4" />
+              Export Data
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="p-6">
@@ -499,6 +676,9 @@ export function DailyEntries() {
                 </CardContent>
               </Card>
             )}
+            
+            {/* Export Section for Financial */}
+            <ExportSection onExport={handleExportFinancial} title="Financial Data" />
           </div>
         )}
 
@@ -598,6 +778,9 @@ export function DailyEntries() {
                 </Button>
               </form>
             </Form>
+            
+            {/* Export Section for Stock */}
+            <ExportSection onExport={handleExportStock} title="Stock Data" />
           </div>
         )}
 

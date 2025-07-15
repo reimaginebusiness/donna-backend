@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
+import { exportCashFlowReport, exportInventoryReport, exportCreditReport, exportBusinessReport } from "./exports";
 import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertBusinessDriverSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -351,6 +352,154 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       res.status(500).json({ message: "Failed to delete business driver" });
+    }
+  });
+
+  // Export routes
+  app.get("/api/export/cash-flow", async (req, res) => {
+    try {
+      const { format = "csv", startDate, endDate } = req.query;
+      
+      const options = {
+        format: format as "csv" | "json",
+        dateRange: startDate && endDate ? {
+          start: new Date(startDate as string),
+          end: new Date(endDate as string)
+        } : undefined
+      };
+      
+      const exportData = await exportCashFlowReport(options);
+      
+      res.setHeader('Content-Type', exportData.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${exportData.filename}"`);
+      res.send(exportData.data);
+    } catch (error) {
+      console.error('Export error:', error);
+      res.status(500).json({ message: "Failed to export cash flow report" });
+    }
+  });
+
+  app.get("/api/export/inventory", async (req, res) => {
+    try {
+      const { format = "csv" } = req.query;
+      
+      const options = {
+        format: format as "csv" | "json"
+      };
+      
+      const exportData = await exportInventoryReport(options);
+      
+      res.setHeader('Content-Type', exportData.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${exportData.filename}"`);
+      res.send(exportData.data);
+    } catch (error) {
+      console.error('Export error:', error);
+      res.status(500).json({ message: "Failed to export inventory report" });
+    }
+  });
+
+  app.get("/api/export/credit", async (req, res) => {
+    try {
+      const { format = "csv", startDate, endDate } = req.query;
+      
+      const options = {
+        format: format as "csv" | "json",
+        dateRange: startDate && endDate ? {
+          start: new Date(startDate as string),
+          end: new Date(endDate as string)
+        } : undefined
+      };
+      
+      const exportData = await exportCreditReport(options);
+      
+      res.setHeader('Content-Type', exportData.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${exportData.filename}"`);
+      res.send(exportData.data);
+    } catch (error) {
+      console.error('Export error:', error);
+      res.status(500).json({ message: "Failed to export credit report" });
+    }
+  });
+
+  app.get("/api/export/transactions", async (req, res) => {
+    try {
+      const { format = "csv", startDate, endDate } = req.query;
+      
+      // Get transactions and related data
+      const [transactions, items] = await Promise.all([
+        storage.getTransactions(),
+        storage.getInventoryItems()
+      ]);
+      
+      // Filter by date range if provided
+      let filteredTransactions = transactions;
+      if (startDate && endDate) {
+        const start = new Date(startDate as string);
+        const end = new Date(endDate as string);
+        filteredTransactions = transactions.filter(tx => {
+          const txDate = new Date(tx.createdAt);
+          return txDate >= start && txDate <= end;
+        });
+      }
+      
+      // Create item lookup for names
+      const itemLookup = items.reduce((acc, item) => {
+        acc[item.id] = item;
+        return acc;
+      }, {} as Record<number, any>);
+      
+      const timestamp = new Date().toISOString().split('T')[0];
+      
+      if (format === "csv") {
+        const headers = ['Date', 'Type', 'Item', 'Quantity', 'Unit', 'Notes'];
+        const csvData = filteredTransactions.map(tx => {
+          const item = itemLookup[tx.itemId];
+          return {
+            Date: new Date(tx.createdAt).toLocaleDateString(),
+            Type: tx.type === 'in' ? 'Stock In' : 'Stock Out',
+            Item: item ? item.name : 'Unknown Item',
+            Quantity: tx.quantity,
+            Unit: item ? item.unit : '',
+            Notes: tx.notes || ''
+          };
+        });
+        
+        const csvRows = [];
+        csvRows.push(headers.join(','));
+        
+        for (const row of csvData) {
+          const values = headers.map(header => {
+            const value = row[header];
+            if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+              return `"${value.replace(/"/g, '""')}"`;
+            }
+            return value || '';
+          });
+          csvRows.push(values.join(','));
+        }
+        
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="transactions_${timestamp}.csv"`);
+        res.send(csvRows.join('\n'));
+      } else {
+        const jsonData = {
+          reportType: 'Transactions Report',
+          generatedAt: new Date().toISOString(),
+          dateRange: startDate && endDate ? { start: startDate, end: endDate } : null,
+          totalTransactions: filteredTransactions.length,
+          transactions: filteredTransactions.map(tx => ({
+            ...tx,
+            itemName: itemLookup[tx.itemId]?.name || 'Unknown Item'
+          }))
+        };
+        
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Content-Disposition', `attachment; filename="transactions_${timestamp}.json"`);
+        res.send(JSON.stringify(jsonData, null, 2));
+      }
+    } catch (error) {
+      console.error('Export error:', error);
+      res.status(500).json({ message: "Failed to export transactions report" });
     }
   });
 
