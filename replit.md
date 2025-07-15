@@ -50,7 +50,7 @@ The application uses four main entities:
 - **Stock Tracker**: Inventory management with low stock alerts and export functionality
 - **Profit Lens**: Financial analysis and profitability metrics
 - **Business Drivers**: Key performance indicators across different business areas
-- **Daily Entries**: Comprehensive data entry with export functionality for financial and stock transactions
+- **Daily Entries**: Mobile-friendly data entry with date range filtering, export functionality, and responsive design
 - **Credit Settlement System**: Advanced partial payment tracking with remaining balance management
 
 ## Business Logic - Credit vs Cash Flow
