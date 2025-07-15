@@ -41,6 +41,19 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const [filterEndDate, setFilterEndDate] = useState<Date>();
   const [showDateFilter, setShowDateFilter] = useState(false);
 
+  // Initialize with current month for date filtering
+  const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
+  });
+
+  // Notify parent component when date range changes
+  useEffect(() => {
+    onDateRangeChange?.(dateRange);
+  }, [dateRange, onDateRangeChange]);
+
   const { data: items = [] } = useQuery<InventoryItem[]>({
     queryKey: ["/api/inventory"],
   });

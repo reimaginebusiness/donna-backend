@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, ArrowDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
+
+  // Notify parent component when date range changes
+  useEffect(() => {
+    onDateRangeChange?.(dateRange);
+  }, [dateRange, onDateRangeChange]);
   
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
     queryKey: ["/api/cash-entries"],

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Package, Plus, Minus, Edit, DollarSign, TrendingUp, AlertTriangle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,19 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
+
+  // Initialize with current month for date filtering
+  const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
+  });
+
+  // Notify parent component when date range changes
+  useEffect(() => {
+    onDateRangeChange?.(dateRange);
+  }, [dateRange, onDateRangeChange]);
 
   // API Queries as specified
   const { data: items = [], isLoading: itemsLoading } = useQuery<InventoryItem[]>({

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
@@ -21,6 +21,11 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     return { start, end };
   });
 
+  // Notify parent component when date range changes
+  useEffect(() => {
+    onDateRangeChange?.(dateRange);
+  }, [dateRange, onDateRangeChange]);
+
   // Filter entries based on selected date range
   const filteredEntries = cashEntries.filter(entry => {
     const entryDate = new Date(entry.date);
@@ -39,16 +44,16 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     .filter(entry => entry.type === "outflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  // Calculate actual COGS from entries
+  // Calculate actual COGS from entries (handle both COGS and COGS/COS categories)
   const cogs = filteredEntries
-    .filter(entry => entry.type === "outflow" && entry.category === "COGS")
+    .filter(entry => entry.type === "outflow" && (entry.category === "COGS" || entry.category === "COGS/COS"))
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
   
   const grossProfit = revenue - cogs;
   
-  // Calculate operating expenses (excluding COGS)
+  // Calculate operating expenses (excluding COGS and COGS/COS)
   const operatingExpenses = filteredEntries
-    .filter(entry => entry.type === "outflow" && entry.category !== "COGS")
+    .filter(entry => entry.type === "outflow" && entry.category !== "COGS" && entry.category !== "COGS/COS")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
   const netProfit = grossProfit - operatingExpenses;
 
