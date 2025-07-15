@@ -215,18 +215,11 @@ export function AgentDashboard() {
     return convertedInsights;
   };
 
-  // Merge AI insights with mock data
+  // Use AI insights when available, fallback to mock data when not
   const mergedInsights = useMemo(() => {
     if (aiInsights && aiInsights.length > 0) {
       const convertedAI = convertAIInsights(aiInsights);
-      const merged = { ...insights };
-      
-      // Replace or add AI insights
-      Object.keys(convertedAI).forEach(agentId => {
-        merged[agentId] = [...(convertedAI[agentId] || []), ...(insights[agentId] || [])];
-      });
-      
-      return merged;
+      return convertedAI;
     }
     return insights;
   }, [aiInsights, insights]);

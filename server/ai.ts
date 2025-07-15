@@ -88,10 +88,14 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
         ]
       });
     } else if (totalCashOnHand > 0) {
+      const receivableMessage = totalReceivables > 0 
+        ? `₹${totalReceivables.toFixed(0)} in receivables outstanding.` 
+        : "All credit accounts settled.";
+      
       insights.push({
         agent: "Cash Flow Guardian",
         priority: "Info" as const,
-        message: `💸 Excellent cash position! ₹${totalCashOnHand.toFixed(0)} on hand with ₹${netCashFlow.toFixed(0)} net flow this month. Your Café Mocha credit has been fully settled.`,
+        message: `💸 Excellent cash position! ₹${totalCashOnHand.toFixed(0)} on hand with ₹${netCashFlow.toFixed(0)} net flow this month. ${receivableMessage}`,
         actionsTaken: 3,
         savingsGenerated: 0,
         recommendations: [
@@ -145,14 +149,18 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
       const salesTransactionCount = thisMonthCash.filter(entry => entry.type === "inflow" && entry.category === "Sales").length;
       const avgSaleValue = monthlyRevenue / salesTransactionCount;
       
+      // Count all transactions (including credit sales)
+      const allSalesTransactions = transactions.filter(tx => tx.type === "out");
+      const totalSalesCount = allSalesTransactions.length + salesTransactionCount;
+      
       insights.push({
         agent: "Sales Coach",
         priority: "High Priority" as const,
-        message: `🚀 Excellent sales performance! ₹${monthlyRevenue.toFixed(0)} from ${salesTransactionCount} transactions (₹${avgSaleValue.toFixed(0)} average). Café Mocha shows strong B2B potential!`,
-        actionsTaken: salesTransactionCount,
+        message: `🚀 Excellent sales performance! ₹${monthlyRevenue.toFixed(0)} from ${totalSalesCount} transactions (₹${(monthlyRevenue / totalSalesCount).toFixed(0)} average). Strong B2B potential with diverse product range!`,
+        actionsTaken: totalSalesCount,
         savingsGenerated: monthlyRevenue * 0.05,
         recommendations: [
-          "Target similar café businesses for bulk orders",
+          "Target similar businesses for bulk orders",
           "Develop wholesale pricing tiers",
           "Create customer retention programs for repeat buyers"
         ]
