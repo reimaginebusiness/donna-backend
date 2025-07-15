@@ -47,6 +47,12 @@ export const creditEntries = pgTable("credit_entries", {
   remainingAmount: decimal("remaining_amount", { precision: 10, scale: 2 }),
   paymentMethod: text("payment_method"),
   description: text("description"),
+  
+  // New fields for purchase categorization
+  purchaseCategory: text("purchase_category"), // 'cogs', 'assets', 'others' - only for purchase type
+  stockItemId: integer("stock_item_id").references(() => inventoryItems.id), // for COGS purchases
+  quantity: decimal("quantity", { precision: 10, scale: 2 }), // for COGS purchases
+  
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -91,6 +97,13 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
   }),
 }));
 
+export const creditEntriesRelations = relations(creditEntries, ({ one }) => ({
+  stockItem: one(inventoryItems, {
+    fields: [creditEntries.stockItemId],
+    references: [inventoryItems.id],
+  }),
+}));
+
 // Insert schemas
 export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({
   id: true,
@@ -128,6 +141,11 @@ export const insertCreditEntrySchema = z.object({
   settlementAmount: z.string().optional(),
   paymentMethod: z.string().optional(),
   description: z.string().optional(),
+  
+  // New fields for purchase categorization
+  purchaseCategory: z.enum(["cogs", "assets", "others"]).optional(),
+  stockItemId: z.number().optional(),
+  quantity: z.string().optional(),
 });
 
 export const insertBusinessDriverSchema = z.object({
