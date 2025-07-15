@@ -21,6 +21,7 @@ export const transactions = pgTable("transactions", {
   type: text("type").notNull(), // 'in' or 'out'
   quantity: decimal("quantity", { precision: 10, scale: 2 }).notNull(),
   notes: text("notes"),
+  date: timestamp("date"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
