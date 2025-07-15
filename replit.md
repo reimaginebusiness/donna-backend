@@ -1,0 +1,118 @@
+# The Donna - Business Management Application
+
+## Overview
+
+The Donna is a comprehensive business management application built with modern full-stack technologies. It serves as a centralized platform for managing inventory, tracking cash flow, monitoring transactions, and providing business insights through an intelligent agent dashboard. The application is designed to help businesses make data-driven decisions by providing real-time visibility into key business metrics and operations.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **UI Library**: Shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with CSS custom properties for theming
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query for server state management
+- **Form Handling**: React Hook Form with Zod validation
+- **Build Tool**: Vite for fast development and production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL (configured for Neon serverless)
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Database Connection**: Neon serverless driver with WebSocket support
+- **API Design**: RESTful API with JSON responses
+- **Validation**: Zod schemas for request/response validation
+
+### Project Structure
+The application follows a monorepo structure with clear separation of concerns:
+- `client/` - Frontend React application
+- `server/` - Backend Express.js API
+- `shared/` - Shared TypeScript types and schemas
+- `migrations/` - Database migration files
+
+## Key Components
+
+### Database Schema
+The application uses three main entities:
+- **Inventory Items**: Product catalog with stock levels, pricing, and categorization
+- **Transactions**: Stock movements (inbound/outbound) with quantity tracking
+- **Cash Entries**: Financial transactions with categorization and payment method tracking
+
+### Business Intelligence Dashboard
+- **Agent Dashboard**: AI-powered insights and recommendations
+- **Cash Pulse**: Real-time cash flow monitoring with receivables/payables tracking
+- **Stock Tracker**: Inventory management with low stock alerts
+- **Profit Lens**: Financial analysis and profitability metrics
+- **Business Drivers**: Key performance indicators across different business areas
+
+### API Endpoints
+- `GET/POST /api/inventory` - Inventory management
+- `GET/POST /api/transactions` - Transaction tracking
+- `GET/POST /api/cash-entries` - Cash flow management
+- Full CRUD operations for all entities with proper error handling
+
+## Data Flow
+
+### Client-Server Communication
+1. Frontend makes API requests using a centralized query client
+2. Server processes requests with Express.js middleware
+3. Database operations handled through Drizzle ORM
+4. Responses validated with Zod schemas
+5. Real-time updates through TanStack Query invalidation
+
+### Data Validation
+- Client-side validation using React Hook Form + Zod
+- Server-side validation using Zod schemas
+- Database schema validation through Drizzle ORM
+- Shared validation schemas between client and server
+
+### Error Handling
+- Centralized error handling middleware in Express
+- Client-side error boundaries and toast notifications
+- Proper HTTP status codes and error messages
+- Database connection error handling
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: Serverless PostgreSQL driver
+- **@tanstack/react-query**: Server state management
+- **@radix-ui/react-***: Headless UI components
+- **drizzle-orm**: Type-safe database operations
+- **react-hook-form**: Form state management
+- **zod**: Schema validation
+- **tailwindcss**: Utility-first CSS framework
+
+### Development Dependencies
+- **vite**: Build tool and development server
+- **typescript**: Type checking
+- **tsx**: TypeScript execution
+- **esbuild**: Fast JavaScript bundler
+- **drizzle-kit**: Database migration tool
+
+## Deployment Strategy
+
+### Development
+- **Database**: Configured for Neon serverless PostgreSQL
+- **Frontend**: Vite development server with HMR
+- **Backend**: tsx for TypeScript execution in development
+- **Database Migrations**: Drizzle Kit for schema changes
+
+### Production Build
+- **Frontend**: Vite build targeting modern browsers
+- **Backend**: esbuild bundle for Node.js production
+- **Database**: PostgreSQL via DATABASE_URL environment variable
+- **Static Assets**: Served from Express.js in production
+
+### Environment Configuration
+- Development and production configurations
+- Environment-specific database connections
+- Proper asset serving in production
+- Error overlay and debugging tools in development
+
+The application is designed to be deployed on platforms supporting Node.js applications with PostgreSQL databases, with specific optimizations for serverless environments like Neon.

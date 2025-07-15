@@ -1,0 +1,162 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Inventory Items Routes
+  app.get("/api/inventory", async (req, res) => {
+    try {
+      const items = await storage.getInventoryItems();
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch inventory items" });
+    }
+  });
+
+  app.get("/api/inventory/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getInventoryItem(id);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch inventory item" });
+    }
+  });
+
+  app.post("/api/inventory", async (req, res) => {
+    try {
+      const item = insertInventoryItemSchema.parse(req.body);
+      const newItem = await storage.createInventoryItem(item);
+      res.status(201).json(newItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create inventory item" });
+    }
+  });
+
+  app.put("/api/inventory/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = insertInventoryItemSchema.partial().parse(req.body);
+      const updatedItem = await storage.updateInventoryItem(id, item);
+      if (!updatedItem) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      res.json(updatedItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update inventory item" });
+    }
+  });
+
+  app.delete("/api/inventory/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteInventoryItem(id);
+      if (!success) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete inventory item" });
+    }
+  });
+
+  // Transactions Routes
+  app.get("/api/transactions", async (req, res) => {
+    try {
+      const transactions = await storage.getTransactions();
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  app.get("/api/transactions/item/:itemId", async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      const transactions = await storage.getTransactionsByItem(itemId);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  app.post("/api/transactions", async (req, res) => {
+    try {
+      const transaction = insertTransactionSchema.parse(req.body);
+      const newTransaction = await storage.createTransaction(transaction);
+      res.status(201).json(newTransaction);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid transaction data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create transaction" });
+    }
+  });
+
+  // Cash Entries Routes
+  app.get("/api/cash-entries", async (req, res) => {
+    try {
+      const entries = await storage.getCashEntries();
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch cash entries" });
+    }
+  });
+
+  app.post("/api/cash-entries", async (req, res) => {
+    try {
+      const entry = insertCashEntrySchema.parse(req.body);
+      const newEntry = await storage.createCashEntry(entry);
+      res.status(201).json(newEntry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid cash entry data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create cash entry" });
+    }
+  });
+
+  app.put("/api/cash-entries/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const entry = insertCashEntrySchema.partial().parse(req.body);
+      const updatedEntry = await storage.updateCashEntry(id, entry);
+      if (!updatedEntry) {
+        return res.status(404).json({ message: "Cash entry not found" });
+      }
+      res.json(updatedEntry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid cash entry data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update cash entry" });
+    }
+  });
+
+  app.delete("/api/cash-entries/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteCashEntry(id);
+      if (!success) {
+        return res.status(404).json({ message: "Cash entry not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete cash entry" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

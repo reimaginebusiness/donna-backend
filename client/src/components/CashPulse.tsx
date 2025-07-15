@@ -1,0 +1,192 @@
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUp, ArrowDown, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { CashEntry } from "@shared/schema";
+
+export function CashPulse() {
+  const { data: cashEntries = [] } = useQuery<CashEntry[]>({
+    queryKey: ["/api/cash-entries"],
+  });
+
+  // Calculate cash flow metrics
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+  
+  const thisMonthEntries = cashEntries.filter(entry => {
+    const entryDate = new Date(entry.date);
+    return entryDate.getMonth() === currentMonth && entryDate.getFullYear() === currentYear;
+  });
+
+  const cashInflow = thisMonthEntries
+    .filter(entry => entry.type === "inflow")
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const cashOutflow = thisMonthEntries
+    .filter(entry => entry.type === "outflow")
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const netCashFlow = cashInflow - cashOutflow;
+
+  // Mock receivables and payables data for demonstration
+  const receivables = [
+    {
+      company: "ABC Corp",
+      invoice: "INV-001",
+      dueDate: "2024-12-20",
+      amount: 5500,
+      status: "pending",
+    },
+    {
+      company: "XYZ Ltd",
+      invoice: "INV-002", 
+      dueDate: "2024-12-10",
+      amount: 3200,
+      status: "overdue",
+    },
+  ];
+
+  const payables = [
+    {
+      company: "Office Supplies Co",
+      bill: "BILL-001",
+      dueDate: "2024-12-25",
+      amount: 850,
+      status: "pending",
+    },
+    {
+      company: "Tech Solutions",
+      bill: "BILL-002",
+      dueDate: "2024-12-30",
+      amount: 1200,
+      status: "pending",
+    },
+  ];
+
+  return (
+    <div className="p-6">
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-slate-900 mb-2">Cash Pulse</h2>
+        <p className="text-slate-600">Monitor your cash flow in real-time</p>
+      </div>
+
+      {/* Cash Flow Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="bg-green-50 rounded-lg p-6 border border-green-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-green-600 font-medium">Cash Inflow</p>
+              <p className="text-3xl font-bold text-green-900">${cashInflow.toLocaleString()}</p>
+              <p className="text-sm text-green-600">This month</p>
+            </div>
+            <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+              <ArrowUp className="w-6 h-6 text-white" />
+            </div>
+          </div>
+        </div>
+        <div className="bg-red-50 rounded-lg p-6 border border-red-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-red-600 font-medium">Cash Outflow</p>
+              <p className="text-3xl font-bold text-red-900">${cashOutflow.toLocaleString()}</p>
+              <p className="text-sm text-red-600">This month</p>
+            </div>
+            <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
+              <ArrowDown className="w-6 h-6 text-white" />
+            </div>
+          </div>
+        </div>
+        <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-blue-600 font-medium">Net Cash Flow</p>
+              <p className={`text-3xl font-bold ${netCashFlow >= 0 ? 'text-blue-900' : 'text-red-900'}`}>
+                {netCashFlow >= 0 ? '+' : ''}${netCashFlow.toLocaleString()}
+              </p>
+              <p className="text-sm text-blue-600">This month</p>
+            </div>
+            <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-white" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Receivables & Payables */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white border rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Accounts Receivable</h3>
+          <div className="space-y-3">
+            {receivables.length === 0 ? (
+              <p className="text-sm text-slate-500">No outstanding receivables</p>
+            ) : (
+              receivables.map((item, index) => (
+                <div
+                  key={index}
+                  className={`flex items-center justify-between p-3 rounded-lg border ${
+                    item.status === "overdue" 
+                      ? "bg-red-50 border-red-200" 
+                      : "bg-yellow-50 border-yellow-200"
+                  }`}
+                >
+                  <div>
+                    <p className="font-medium text-slate-900">{item.company}</p>
+                    <p className="text-sm text-slate-600">
+                      {item.invoice} • Due: {item.dueDate}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-slate-900">${item.amount.toLocaleString()}</p>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className={`text-sm ${
+                        item.status === "overdue" 
+                          ? "text-red-600 hover:text-red-800" 
+                          : "text-blue-600 hover:text-blue-800"
+                      }`}
+                    >
+                      {item.status === "overdue" ? "Send Reminder" : "Mark Paid"}
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white border rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Accounts Payable</h3>
+          <div className="space-y-3">
+            {payables.length === 0 ? (
+              <p className="text-sm text-slate-500">No outstanding payables</p>
+            ) : (
+              payables.map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200"
+                >
+                  <div>
+                    <p className="font-medium text-slate-900">{item.company}</p>
+                    <p className="text-sm text-slate-600">
+                      {item.bill} • Due: {item.dueDate}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-slate-900">${item.amount.toLocaleString()}</p>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="text-sm text-green-600 hover:text-green-800"
+                    >
+                      Pay Now
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
