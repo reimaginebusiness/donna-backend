@@ -52,13 +52,11 @@ export function ChatBot({ isOpen, onToggle, dateRange }: ChatBotProps) {
           end: dateRange.end.toISOString()
         };
       }
-      const response = await apiRequest("POST", "/api/ai/chat", payload);
+      const response = await apiRequest("/api/ai/chat", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
       const data = await response.json();
-      
-      // Check if the response is successful
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to get response');
-      }
       
       return data;
     },
