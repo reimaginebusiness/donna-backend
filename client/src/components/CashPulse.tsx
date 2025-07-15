@@ -2,11 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUp, ArrowDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
-import type { CashEntry } from "@shared/schema";
+import type { CashEntry, CreditEntry } from "@shared/schema";
+import { format } from "date-fns";
 
 export function CashPulse() {
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
     queryKey: ["/api/cash-entries"],
+  });
+
+  const { data: creditEntries = [] } = useQuery<CreditEntry[]>({
+    queryKey: ["/api/credit-entries"],
   });
 
   // Calculate cash flow metrics
@@ -28,9 +33,26 @@ export function CashPulse() {
 
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Empty arrays - data will come from credit entries
-  const receivables: any[] = [];
-  const payables: any[] = [];
+  // Calculate receivables and payables from credit entries
+  const receivables = creditEntries.filter(entry => 
+    entry.creditType === "sale" && !entry.isSettled
+  ).map(entry => ({
+    company: entry.customerSupplier,
+    invoice: `INV-${entry.id}`,
+    amount: parseFloat(entry.amount),
+    dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
+    status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending"
+  }));
+
+  const payables = creditEntries.filter(entry => 
+    entry.creditType === "purchase" && !entry.isSettled
+  ).map(entry => ({
+    company: entry.customerSupplier,
+    bill: `BILL-${entry.id}`,
+    amount: parseFloat(entry.amount),
+    dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
+    status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending"
+  }));
 
   return (
     <div className="p-6">

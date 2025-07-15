@@ -17,7 +17,7 @@ export function ProfitLens() {
   });
 
   const revenue = thisMonthEntries
-    .filter(entry => entry.type === "inflow" && entry.category === "Sales Revenue")
+    .filter(entry => entry.type === "inflow" && entry.category === "Sales")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
   const totalInflow = thisMonthEntries
@@ -28,10 +28,17 @@ export function ProfitLens() {
     .filter(entry => entry.type === "outflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  // Estimate COGS as 40% of revenue for demonstration
-  const cogs = revenue * 0.4;
+  // Calculate actual COGS from entries
+  const cogs = thisMonthEntries
+    .filter(entry => entry.type === "outflow" && entry.category === "COGS/COS")
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+  
   const grossProfit = revenue - cogs;
-  const operatingExpenses = totalOutflow - cogs;
+  
+  // Calculate operating expenses (excluding COGS)
+  const operatingExpenses = thisMonthEntries
+    .filter(entry => entry.type === "outflow" && entry.category !== "COGS/COS")
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
   const netProfit = grossProfit - operatingExpenses;
 
   // Calculate financial ratios
@@ -96,8 +103,8 @@ export function ProfitLens() {
       <div className="mt-6 p-4 bg-slate-50 rounded-lg">
         <p className="text-sm text-slate-600">
           <strong>Note:</strong> P&L calculations are based on cash entries recorded in the system. 
-          For demonstration purposes, COGS is estimated as 40% of revenue. 
-          In a production environment, this would be calculated from actual inventory and cost data.
+          COGS is calculated from actual entries categorized as "COGS/COS". 
+          Operating expenses include all outflow entries except COGS.
         </p>
       </div>
     </div>
