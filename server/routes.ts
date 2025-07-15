@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis } from "./ai";
 import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -228,6 +229,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete credit entry" });
+    }
+  });
+
+  // AI-powered insights endpoints
+  app.get("/api/ai/business-insights", async (req, res) => {
+    try {
+      const insights = await generateBusinessInsights();
+      res.json(insights);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate business insights" });
+    }
+  });
+
+  app.get("/api/ai/inventory-recommendations", async (req, res) => {
+    try {
+      const items = await storage.getInventoryItems();
+      const recommendations = await generateInventoryRecommendations(items);
+      res.json({ recommendations });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate inventory recommendations" });
+    }
+  });
+
+  app.get("/api/ai/cash-flow-analysis", async (req, res) => {
+    try {
+      const cashEntries = await storage.getCashEntries();
+      const analysis = await generateCashFlowAnalysis(cashEntries);
+      res.json({ analysis });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate cash flow analysis" });
     }
   });
 
