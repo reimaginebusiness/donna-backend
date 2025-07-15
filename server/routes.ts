@@ -249,7 +249,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI-powered insights endpoints
   app.get("/api/ai/business-insights", async (req, res) => {
     try {
-      const insights = await generateBusinessInsights();
+      // Parse date range from query parameters
+      let dateRange = undefined;
+      if (req.query.startDate && req.query.endDate) {
+        dateRange = {
+          start: new Date(req.query.startDate as string),
+          end: new Date(req.query.endDate as string)
+        };
+      }
+      
+      const insights = await generateBusinessInsights(dateRange);
       res.json(insights);
     } catch (error) {
       res.status(500).json({ message: "Failed to generate business insights" });

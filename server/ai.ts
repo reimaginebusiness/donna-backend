@@ -13,43 +13,56 @@ export interface BusinessInsight {
   recommendations: string[];
 }
 
-export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
+export async function generateBusinessInsights(dateRange?: { start: Date; end: Date }): Promise<BusinessInsight[]> {
   try {
     // Get current business data
-    const [items, transactions, cashEntries, creditEntries] = await Promise.all([
+    const [items, allTransactions, allCashEntries, allCreditEntries] = await Promise.all([
       storage.getInventoryItems(),
       storage.getTransactions(),
       storage.getCashEntries(),
       storage.getCreditEntries()
     ]);
 
+    // Default to current month if no date range provided
+    const startDate = dateRange?.start || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const endDate = dateRange?.end || new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
+
+    // Filter data based on date range
+    const cashEntries = allCashEntries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= startDate && entryDate <= endDate;
+    });
+
+    const transactions = allTransactions.filter(transaction => {
+      const transactionDate = new Date(transaction.date);
+      return transactionDate >= startDate && transactionDate <= endDate;
+    });
+
+    const creditEntries = allCreditEntries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= startDate && entryDate <= endDate;
+    });
+
     // Calculate key metrics
     const lowStockItems = items.filter(item => parseFloat(item.currentStock) <= parseFloat(item.minStock));
     const outOfStockItems = items.filter(item => parseFloat(item.currentStock) === 0);
-    const overdueCredits = creditEntries.filter(entry => 
-      !entry.isSettled && new Date(entry.dueDate) < new Date()
+    const overdueCredits = allCreditEntries.filter(entry => 
+      !entry.isSettled && new Date(entry.date) < new Date()
     );
-    const totalReceivables = creditEntries
+    const totalReceivables = allCreditEntries
       .filter(entry => entry.creditType === 'sale' && !entry.isSettled)
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const thisMonthCash = cashEntries.filter(entry => {
-      const entryDate = new Date(entry.date);
-      return entryDate.getMonth() === currentMonth && entryDate.getFullYear() === currentYear;
-    });
-
-    const monthlyInflow = thisMonthCash
+    const periodInflow = cashEntries
       .filter(entry => entry.type === "inflow")
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-    const monthlyOutflow = thisMonthCash
+    const periodOutflow = cashEntries
       .filter(entry => entry.type === "outflow")
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-    const netCashFlow = monthlyInflow - monthlyOutflow;
-    const totalCashOnHand = cashEntries.reduce((sum, entry) => {
+    const netCashFlow = periodInflow - periodOutflow;
+    const totalCashOnHand = allCashEntries.reduce((sum, entry) => {
       return entry.type === "inflow" ? sum + parseFloat(entry.amount) : sum - parseFloat(entry.amount);
     }, 0);
 
@@ -57,20 +70,20 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
     const insights: BusinessInsight[] = [];
     
     // Calculate revenue and costs for more accurate insights
-    const monthlyRevenue = thisMonthCash
-      .filter(entry => entry.type === "inflow" && entry.category === "Sales")
+    const periodRevenue = cashEntries
+      .filter(entry => entry.type === "inflow" && (entry.category === "Sales" || entry.category === "Revenue"))
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
-    const monthlyCOGS = thisMonthCash
-      .filter(entry => entry.type === "outflow" && entry.category === "COGS/COS")
+    const periodCOGS = cashEntries
+      .filter(entry => entry.type === "outflow" && entry.category === "COGS")
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
-    const monthlyExpenses = thisMonthCash
-      .filter(entry => entry.type === "outflow" && entry.category === "Expenses")
+    const periodExpenses = cashEntries
+      .filter(entry => entry.type === "outflow" && entry.category === "Others")
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
-    const grossProfit = monthlyRevenue - monthlyCOGS;
-    const netProfit = grossProfit - monthlyExpenses;
+    const grossProfit = periodRevenue - periodCOGS;
+    const netProfit = grossProfit - periodExpenses;
     
     // Cash Flow Guardian Insights
     if (overdueCredits.length > 0) {
@@ -95,7 +108,7 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
       insights.push({
         agent: "Cash Flow Guardian",
         priority: "Info" as const,
-        message: `💸 Excellent cash position! ₹${totalCashOnHand.toFixed(0)} on hand with ₹${netCashFlow.toFixed(0)} net flow this month. ${receivableMessage}`,
+        message: `💸 Excellent cash position! ₹${totalCashOnHand.toFixed(0)} on hand with ₹${netCashFlow.toFixed(0)} net flow in selected period. ${receivableMessage}`,
         actionsTaken: 3,
         savingsGenerated: 0,
         recommendations: [
@@ -107,12 +120,12 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
     }
 
     // Profit Maximizer Insights
-    if (monthlyRevenue > 0) {
-      const profitMargin = (netProfit / monthlyRevenue) * 100;
+    if (periodRevenue > 0) {
+      const profitMargin = (netProfit / periodRevenue) * 100;
       insights.push({
         agent: "Profit Maximizer",
         priority: "Medium Priority" as const,
-        message: `📈 Strong Performance! ₹${monthlyRevenue.toFixed(0)} revenue with ${profitMargin.toFixed(1)}% profit margin. Your coffee business is showing solid profitability fundamentals.`,
+        message: `📈 Strong Performance! ₹${periodRevenue.toFixed(0)} revenue with ${profitMargin.toFixed(1)}% profit margin. Your coffee business is showing solid profitability fundamentals.`,
         actionsTaken: 4,
         savingsGenerated: netProfit * 0.1,
         recommendations: [
@@ -145,9 +158,9 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
     }
 
     // Sales Coach Insights  
-    if (monthlyRevenue > 0) {
-      const salesTransactionCount = thisMonthCash.filter(entry => entry.type === "inflow" && entry.category === "Sales").length;
-      const avgSaleValue = monthlyRevenue / salesTransactionCount;
+    if (periodRevenue > 0) {
+      const salesTransactionCount = cashEntries.filter(entry => entry.type === "inflow" && (entry.category === "Sales" || entry.category === "Revenue")).length;
+      const avgSaleValue = salesTransactionCount > 0 ? periodRevenue / salesTransactionCount : 0;
       
       // Count all transactions (including credit sales)
       const allSalesTransactions = transactions.filter(tx => tx.type === "out");
@@ -156,9 +169,9 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
       insights.push({
         agent: "Sales Coach",
         priority: "High Priority" as const,
-        message: `🚀 Excellent sales performance! ₹${monthlyRevenue.toFixed(0)} from ${totalSalesCount} transactions (₹${(monthlyRevenue / totalSalesCount).toFixed(0)} average). Strong B2B potential with diverse product range!`,
+        message: `🚀 Excellent sales performance! ₹${periodRevenue.toFixed(0)} from ${totalSalesCount} transactions (₹${totalSalesCount > 0 ? (periodRevenue / totalSalesCount).toFixed(0) : '0'} average). Strong B2B potential with diverse product range!`,
         actionsTaken: totalSalesCount,
-        savingsGenerated: monthlyRevenue * 0.05,
+        savingsGenerated: periodRevenue * 0.05,
         recommendations: [
           "Target similar businesses for bulk orders",
           "Develop wholesale pricing tiers",
@@ -166,14 +179,13 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
         ]
       });
     } else if (transactions.length > 0) {
-      const recentTransactions = transactions.slice(-10);
-      const avgOrderValue = recentTransactions.reduce((sum, tx) => sum + parseFloat(tx.quantity), 0) / recentTransactions.length;
+      const avgOrderValue = transactions.reduce((sum, tx) => sum + parseFloat(tx.quantity), 0) / transactions.length;
       
       insights.push({
         agent: "Sales Coach",
         priority: "Medium Priority" as const,
-        message: `🚀 Sales momentum building! You've processed ${recentTransactions.length} recent orders with an average quantity of ${avgOrderValue.toFixed(0)} units. Time to capitalize!`,
-        actionsTaken: recentTransactions.length,
+        message: `🚀 Sales momentum building! You've processed ${transactions.length} orders with an average quantity of ${avgOrderValue.toFixed(0)} units. Time to capitalize!`,
+        actionsTaken: transactions.length,
         savingsGenerated: avgOrderValue * 10,
         recommendations: [
           "Create targeted campaigns for repeat customers",
@@ -197,8 +209,8 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
           "Implement just-in-time inventory management"
         ]
       });
-    } else if (monthlyCOGS > 0) {
-      const cogsPercentage = (monthlyCOGS / monthlyRevenue) * 100;
+    } else if (periodCOGS > 0) {
+      const cogsPercentage = (periodCOGS / periodRevenue) * 100;
       insights.push({
         agent: "Efficiency Orchestrator",
         priority: "Low Priority" as const,

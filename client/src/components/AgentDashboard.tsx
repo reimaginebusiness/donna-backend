@@ -188,9 +188,16 @@ export function AgentDashboard() {
     return { start, end };
   });
 
-  // Fetch AI insights from the server
+  // Fetch AI insights from the server with date range
   const { data: aiInsights, isLoading: aiLoading, refetch } = useQuery<AIInsight[]>({
-    queryKey: ["/api/ai/business-insights"],
+    queryKey: ["/api/ai/business-insights", dateRange.start.toISOString(), dateRange.end.toISOString()],
+    queryFn: async () => {
+      const response = await fetch(`/api/ai/business-insights?startDate=${dateRange.start.toISOString()}&endDate=${dateRange.end.toISOString()}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch business insights');
+      }
+      return response.json();
+    },
     refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
   });
 
