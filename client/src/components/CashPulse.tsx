@@ -1,15 +1,24 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, ArrowDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { SettlementDialog } from "./SettlementDialog";
 import type { CashEntry, CreditEntry } from "@shared/schema";
 import { format } from "date-fns";
 
 export function CashPulse() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [settlementDialog, setSettlementDialog] = useState<{
+    open: boolean;
+    creditEntry: CreditEntry | null;
+  }>({
+    open: false,
+    creditEntry: null,
+  });
   
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
     queryKey: ["/api/cash-entries"],
@@ -21,11 +30,11 @@ export function CashPulse() {
 
   // Mutation for settling credit entries
   const settleCreditMutation = useMutation({
-    mutationFn: async (data: { creditId: number; amount: number }) => {
+    mutationFn: async (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
       return await apiRequest("POST", `/api/credit-entries/${data.creditId}/settle`, {
-        settlementDate: new Date().toISOString(),
-        settlementAmount: data.amount,
-        paymentMethod: "Cash"
+        settlementDate: data.settlementDate.toISOString(),
+        settlementAmount: data.settlementAmount,
+        paymentMethod: data.paymentMethod
       });
     },
     onSuccess: () => {
@@ -67,34 +76,47 @@ export function CashPulse() {
   // Calculate receivables and payables from credit entries
   const receivables = creditEntries.filter(entry => 
     entry.creditType === "sale" && !entry.isSettled
-  ).map(entry => ({
-    id: entry.id,
-    company: entry.customerSupplier,
-    invoice: `INV-${entry.id}`,
-    amount: parseFloat(entry.amount),
-    dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
-    status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending"
-  }));
+  ).map(entry => {
+    const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+    return {
+      id: entry.id,
+      company: entry.customerSupplier,
+      invoice: `INV-${entry.id}`,
+      amount: remainingAmount,
+      originalAmount: parseFloat(entry.amount),
+      dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
+      status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending",
+      creditEntry: entry
+    };
+  });
 
   const payables = creditEntries.filter(entry => 
     entry.creditType === "purchase" && !entry.isSettled
-  ).map(entry => ({
-    id: entry.id,
-    company: entry.customerSupplier,
-    bill: `BILL-${entry.id}`,
-    amount: parseFloat(entry.amount),
-    dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
-    status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending"
-  }));
+  ).map(entry => {
+    const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+    return {
+      id: entry.id,
+      company: entry.customerSupplier,
+      bill: `BILL-${entry.id}`,
+      amount: remainingAmount,
+      originalAmount: parseFloat(entry.amount),
+      dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
+      status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending",
+      creditEntry: entry
+    };
+  });
 
-  // Handle marking receivable as paid
-  const handleMarkPaid = (creditId: number, amount: number) => {
-    settleCreditMutation.mutate({ creditId, amount });
+  // Handle opening settlement dialog
+  const handleOpenSettlement = (creditEntry: CreditEntry) => {
+    setSettlementDialog({
+      open: true,
+      creditEntry
+    });
   };
 
-  // Handle paying payable
-  const handlePayNow = (creditId: number, amount: number) => {
-    settleCreditMutation.mutate({ creditId, amount });
+  // Handle settlement from dialog
+  const handleSettlement = (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
+    settleCreditMutation.mutate(data);
   };
 
   return (
@@ -174,7 +196,7 @@ export function CashPulse() {
                     <Button 
                       variant="ghost" 
                       size="sm"
-                      onClick={() => handleMarkPaid(item.id, item.amount)}
+                      onClick={() => handleOpenSettlement(item.creditEntry)}
                       disabled={settleCreditMutation.isPending}
                       className={`text-sm ${
                         item.status === "overdue" 
@@ -182,7 +204,7 @@ export function CashPulse() {
                           : "text-blue-600 hover:text-blue-800"
                       }`}
                     >
-                      {settleCreditMutation.isPending ? "Processing..." : (item.status === "overdue" ? "Send Reminder" : "Mark Paid")}
+                      {settleCreditMutation.isPending ? "Processing..." : "Mark Paid"}
                     </Button>
                   </div>
                 </div>
@@ -213,7 +235,7 @@ export function CashPulse() {
                     <Button 
                       variant="ghost" 
                       size="sm"
-                      onClick={() => handlePayNow(item.id, item.amount)}
+                      onClick={() => handleOpenSettlement(item.creditEntry)}
                       disabled={settleCreditMutation.isPending}
                       className="text-sm text-green-600 hover:text-green-800"
                     >
@@ -226,6 +248,15 @@ export function CashPulse() {
           </div>
         </div>
       </div>
+      
+      {/* Settlement Dialog */}
+      <SettlementDialog
+        open={settlementDialog.open}
+        onOpenChange={(open) => setSettlementDialog({ open, creditEntry: null })}
+        creditEntry={settlementDialog.creditEntry}
+        onSettlement={handleSettlement}
+        isLoading={settleCreditMutation.isPending}
+      />
     </div>
   );
 }

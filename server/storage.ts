@@ -156,17 +156,50 @@ export class DatabaseStorage implements IStorage {
   }
 
   async settleCreditEntry(id: number, settlementData: { settlementDate: Date; settlementAmount: number; paymentMethod: string; }): Promise<CreditEntry | undefined> {
-    const [updatedEntry] = await db
+    // Get the current credit entry
+    const [currentEntry] = await db
+      .select()
+      .from(creditEntries)
+      .where(eq(creditEntries.id, id));
+
+    if (!currentEntry) return undefined;
+
+    const originalAmount = parseFloat(currentEntry.amount);
+    const previousSettlement = parseFloat(currentEntry.settlementAmount || "0");
+    const newSettlement = previousSettlement + settlementData.settlementAmount;
+    const remainingAmount = originalAmount - newSettlement;
+    const isFullySettled = remainingAmount <= 0;
+
+    // Update the credit entry
+    const [settledEntry] = await db
       .update(creditEntries)
       .set({
-        isSettled: true,
+        isSettled: isFullySettled,
         settlementDate: settlementData.settlementDate,
-        settlementAmount: settlementData.settlementAmount.toString(),
-        paymentMethod: settlementData.paymentMethod,
+        settlementAmount: newSettlement.toString(),
+        remainingAmount: remainingAmount.toString(),
+        paymentMethod: settlementData.paymentMethod
       })
       .where(eq(creditEntries.id, id))
       .returning();
-    return updatedEntry || undefined;
+
+    // Create a corresponding cash entry
+    const cashEntryType = currentEntry.creditType === "sale" ? "inflow" : "outflow";
+    const cashEntryCategory = currentEntry.creditType === "sale" ? "Credit Settlement - Receivable" : "Credit Settlement - Payable";
+    const cashEntryDescription = `Settlement from ${currentEntry.customerSupplier} - ${currentEntry.description || "Credit settlement"}`;
+
+    await db
+      .insert(cashEntries)
+      .values({
+        type: cashEntryType,
+        amount: settlementData.settlementAmount.toString(),
+        category: cashEntryCategory,
+        description: cashEntryDescription,
+        paymentMethod: settlementData.paymentMethod,
+        date: settlementData.settlementDate
+      });
+
+    return settledEntry || undefined;
   }
 
   async deleteCreditEntry(id: number): Promise<boolean> {
