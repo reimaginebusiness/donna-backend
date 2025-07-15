@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { formatCurrency } from "@/lib/utils";
 import type { CashEntry } from "@shared/schema";
 
 export function ProfitLens() {
@@ -74,7 +75,7 @@ export function ProfitLens() {
                 {item.label}
               </span>
               <span className={`font-bold ${item.isFinal ? 'text-lg' : ''} ${item.color}`}>
-                {item.value >= 0 ? '' : '('}${Math.abs(item.value).toLocaleString()}{item.value < 0 ? ')' : ''}
+                {item.value >= 0 ? '' : '('}{formatCurrency(Math.abs(item.value))}{item.value < 0 ? ')' : ''}
               </span>
             </div>
           ))}

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUp, ArrowDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatCurrency } from "@/lib/utils";
 import type { CashEntry } from "@shared/schema";
 
 export function CashPulse() {
@@ -75,7 +76,7 @@ export function CashPulse() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-green-600 font-medium">Cash Inflow</p>
-              <p className="text-3xl font-bold text-green-900">${cashInflow.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-green-900">{formatCurrency(cashInflow)}</p>
               <p className="text-sm text-green-600">This month</p>
             </div>
             <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
@@ -87,7 +88,7 @@ export function CashPulse() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-red-600 font-medium">Cash Outflow</p>
-              <p className="text-3xl font-bold text-red-900">${cashOutflow.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-red-900">{formatCurrency(cashOutflow)}</p>
               <p className="text-sm text-red-600">This month</p>
             </div>
             <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
@@ -100,7 +101,7 @@ export function CashPulse() {
             <div>
               <p className="text-sm text-blue-600 font-medium">Net Cash Flow</p>
               <p className={`text-3xl font-bold ${netCashFlow >= 0 ? 'text-blue-900' : 'text-red-900'}`}>
-                {netCashFlow >= 0 ? '+' : ''}${netCashFlow.toLocaleString()}
+                {netCashFlow >= 0 ? '+' : ''}{formatCurrency(netCashFlow)}
               </p>
               <p className="text-sm text-blue-600">This month</p>
             </div>
@@ -135,7 +136,7 @@ export function CashPulse() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-slate-900">${item.amount.toLocaleString()}</p>
+                    <p className="font-bold text-slate-900">{formatCurrency(item.amount)}</p>
                     <Button 
                       variant="ghost" 
                       size="sm"
@@ -172,7 +173,7 @@ export function CashPulse() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-slate-900">${item.amount.toLocaleString()}</p>
+                    <p className="font-bold text-slate-900">{formatCurrency(item.amount)}</p>
                     <Button 
                       variant="ghost" 
                       size="sm"

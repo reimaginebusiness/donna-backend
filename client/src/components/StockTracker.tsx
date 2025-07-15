@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { AddItemDialog } from "./AddItemDialog";
 import { EditItemDialog } from "./EditItemDialog";
+import { formatCurrency } from "@/lib/utils";
 import type { InventoryItem } from "@shared/schema";
 
 export function StockTracker() {
@@ -203,7 +204,7 @@ export function StockTracker() {
                         <div className="text-sm text-slate-500">{item.unit}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">{item.minStock}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${item.unitPrice}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">{formatCurrency(item.unitPrice)}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <Badge className={getStatusColor(status)}>
                           {status}

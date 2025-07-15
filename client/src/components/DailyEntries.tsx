@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { format } from "date-fns";
+import { formatCurrency } from "@/lib/utils";
 
 export function DailyEntries() {
   const { toast } = useToast();
@@ -168,7 +169,7 @@ export function DailyEntries() {
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount</FormLabel>
+                    <FormLabel>Amount (₹)</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" placeholder="0.00" {...field} />
                     </FormControl>
@@ -396,7 +397,7 @@ export function DailyEntries() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
                         {entry.entryType === "financial" 
-                          ? `$${(entry as any).amount}`
+                          ? formatCurrency((entry as any).amount)
                           : "-"
                         }
                       </td>
