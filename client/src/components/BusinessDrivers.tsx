@@ -49,9 +49,9 @@ export function BusinessDrivers() {
       borderColor: "border-blue-200",
       textColor: "text-blue-900",
       metrics: [
-        { label: "Monthly Revenue", value: `$${revenue.toLocaleString()}` },
+        { label: "Monthly Revenue", value: `₹${revenue.toLocaleString()}` },
         { label: "Net Profit Margin", value: `${netProfitMargin.toFixed(1)}%` },
-        { label: "Cash Flow", value: `${netCashFlow >= 0 ? '+' : ''}$${netCashFlow.toLocaleString()}`, color: netCashFlow >= 0 ? "text-green-600" : "text-red-600" },
+        { label: "Cash Flow", value: `${netCashFlow >= 0 ? '+' : ''}₹${netCashFlow.toLocaleString()}`, color: netCashFlow >= 0 ? "text-green-600" : "text-red-600" },
       ],
     },
     {
@@ -62,9 +62,9 @@ export function BusinessDrivers() {
       borderColor: "border-green-200",
       textColor: "text-green-900",
       metrics: [
-        { label: "Active Customers", value: "1,247" },
-        { label: "Customer Satisfaction", value: "4.8/5" },
-        { label: "Retention Rate", value: "89%" },
+        { label: "Active Customers", value: "0" },
+        { label: "Customer Satisfaction", value: "0/5" },
+        { label: "Retention Rate", value: "0%" },
       ],
     },
     {
@@ -75,9 +75,9 @@ export function BusinessDrivers() {
       borderColor: "border-orange-200",
       textColor: "text-orange-900",
       metrics: [
-        { label: "Inventory Value", value: `$${totalInventoryValue.toLocaleString()}` },
-        { label: "Order Fulfillment", value: "98.5%" },
-        { label: "Average Delivery Time", value: "2.1 days" },
+        { label: "Inventory Value", value: `₹${totalInventoryValue.toLocaleString()}` },
+        { label: "Order Fulfillment", value: "0%" },
+        { label: "Average Delivery Time", value: "0 days" },
       ],
     },
     {
@@ -88,9 +88,9 @@ export function BusinessDrivers() {
       borderColor: "border-purple-200",
       textColor: "text-purple-900",
       metrics: [
-        { label: "Team Members", value: "24" },
-        { label: "Employee Satisfaction", value: "4.6/5" },
-        { label: "Productivity Index", value: "94%" },
+        { label: "Team Members", value: "0" },
+        { label: "Employee Satisfaction", value: "0/5" },
+        { label: "Productivity Index", value: "0%" },
       ],
     },
   ];

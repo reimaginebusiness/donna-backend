@@ -13,7 +13,7 @@ export function AgentDashboard() {
       bgColor: "from-blue-50 to-blue-100",
       borderColor: "border-blue-200",
       iconColor: "bg-blue-500",
-      message: "Warning: Account receivables overdue by $12,450. Recommend immediate follow-up on 3 clients.",
+      message: "No receivables data available. Add credit entries to monitor overdue accounts.",
       actions: [
         { label: "View Details", variant: "default" as const, color: "bg-blue-500 hover:bg-blue-600" },
         { label: "Send Reminders", variant: "outline" as const, color: "border-blue-200 text-blue-600" },
@@ -28,7 +28,7 @@ export function AgentDashboard() {
       bgColor: "from-green-50 to-green-100",
       borderColor: "border-green-200",
       iconColor: "bg-green-500",
-      message: "Opportunity: Product X shows 35% higher margins. Recommend promoting to existing customers.",
+      message: "No inventory data available. Add products to analyze margin opportunities.",
       actions: [
         { label: "Create Campaign", variant: "default" as const, color: "bg-green-500 hover:bg-green-600" },
         { label: "View Analytics", variant: "outline" as const, color: "border-green-200 text-green-600" },
@@ -43,7 +43,7 @@ export function AgentDashboard() {
       bgColor: "from-purple-50 to-purple-100",
       borderColor: "border-purple-200",
       iconColor: "bg-purple-500",
-      message: "Insight: Adjusting pricing on Service Y could increase monthly profits by $2,340.",
+      message: "No financial data available. Add cash entries to analyze profit optimization.",
       actions: [
         { label: "Review Pricing", variant: "default" as const, color: "bg-purple-500 hover:bg-purple-600" },
         { label: "Simulate Impact", variant: "outline" as const, color: "border-purple-200 text-purple-600" },
@@ -58,7 +58,7 @@ export function AgentDashboard() {
       bgColor: "from-orange-50 to-orange-100",
       borderColor: "border-orange-200",
       iconColor: "bg-orange-500",
-      message: "Recommendation: Automate inventory reordering for 5 items to save 3 hours weekly.",
+      message: "No inventory data available. Add products to analyze process optimization opportunities.",
       actions: [
         { label: "Setup Automation", variant: "default" as const, color: "bg-orange-500 hover:bg-orange-600" },
         { label: "View Items", variant: "outline" as const, color: "border-orange-200 text-orange-600" },
@@ -67,10 +67,10 @@ export function AgentDashboard() {
   ];
 
   const metrics = [
-    { label: "Actions Taken", value: "127", color: "text-slate-900" },
-    { label: "Savings Generated", value: "$45,670", color: "text-green-600" },
-    { label: "Avg Response Time", value: "2.3m", color: "text-blue-600" },
-    { label: "Efficiency Score", value: "94%", color: "text-purple-600" },
+    { label: "Actions Taken", value: "0", color: "text-slate-900" },
+    { label: "Savings Generated", value: "₹0", color: "text-green-600" },
+    { label: "Avg Response Time", value: "0m", color: "text-blue-600" },
+    { label: "Efficiency Score", value: "0%", color: "text-purple-600" },
   ];
 
   return (
