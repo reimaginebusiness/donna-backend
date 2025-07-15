@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Brain, CheckCircle, AlertTriangle, Clock, TrendingUp, DollarSign, Users, Zap, Star, RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 const AI_AGENTS = [
   {
@@ -254,8 +255,17 @@ export function AgentDashboard() {
     });
   };
 
-  const handleRefresh = () => {
-    refetch();
+  const handleRefresh = async () => {
+    console.log("Refreshing AI insights...");
+    try {
+      // Invalidate the cache to force a fresh fetch
+      await queryClient.invalidateQueries({ queryKey: ["/api/ai/business-insights"] });
+      // Also trigger a manual refetch
+      const result = await refetch();
+      console.log("Refresh completed:", result);
+    } catch (error) {
+      console.error("Refresh failed:", error);
+    }
   };
 
   return (
