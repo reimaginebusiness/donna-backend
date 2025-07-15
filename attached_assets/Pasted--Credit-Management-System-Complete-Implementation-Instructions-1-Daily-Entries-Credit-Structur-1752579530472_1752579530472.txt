@@ -1,0 +1,458 @@
+💳 Credit Management System - Complete Implementation Instructions
+1. Daily Entries Credit Structure
+The Daily Entries tab has Financial Entries with Credit functionality:
+
+// Daily Entries Financial Type Navigation
+const [dailyEntriesType, setDailyEntriesType] = useState("financial");
+const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
+const [entryType, setEntryType] = useState("inflow");
+// Financial Entries Sub-Navigation
+<div className="flex space-x-1 bg-slate-100 rounded-lg p-1">
+  <button
+    onClick={() => setFinancialEntriesType("non-gst")}
+    className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+      financialEntriesType === "non-gst"
+        ? "bg-white text-slate-900 shadow-sm"
+        : "text-slate-600 hover:text-slate-900"
+    }`}
+  >
+    💰 Non-GST
+  </button>
+  <button
+    onClick={() => setFinancialEntriesType("gst")}
+    className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+      financialEntriesType === "gst"
+        ? "bg-white text-slate-900 shadow-sm"
+        : "text-slate-600 hover:text-slate-900"
+    }`}
+  >
+    🧾 GST
+  </button>
+</div>
+2. Credit Entry Types
+// Entry Type Selection (Inflow/Outflow/Credit)
+<div className="mb-6">
+  <label className="block text-sm font-medium text-slate-700 mb-2">
+    Entry Type
+  </label>
+  <div className="flex space-x-1 bg-slate-100 rounded-lg p-1">
+    <button
+      onClick={() => setEntryType("inflow")}
+      className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+        entryType === "inflow"
+          ? "bg-green-100 text-green-800"
+          : "text-slate-600 hover:text-slate-900"
+      }`}
+    >
+      ⬆️ Inflow
+    </button>
+    <button
+      onClick={() => setEntryType("outflow")}
+      className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+        entryType === "outflow"
+          ? "bg-red-100 text-red-800"
+          : "text-slate-600 hover:text-slate-900"
+      }`}
+    >
+      ⬇️ Outflow
+    </button>
+    <button
+      onClick={() => setEntryType("credit")}
+      className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+        entryType === "credit"
+          ? "bg-blue-100 text-blue-800"
+          : "text-slate-600 hover:text-slate-900"
+      }`}
+    >
+      🏦 Credit
+    </button>
+  </div>
+</div>
+3. Credit Entry Form
+// Credit Entry Form (appears when entryType === "credit")
+{entryType === "credit" && (
+  <Card>
+    <CardHeader>
+      <CardTitle>Credit Entry</CardTitle>
+      <CardDescription>Record credit sales or purchases</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Credit Type
+          </label>
+          <Select value={creditType} onValueChange={setCreditType}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select credit type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="sale">Credit Sale (Customer owes you)</SelectItem>
+              <SelectItem value="purchase">Credit Purchase (You owe supplier)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Party Name
+          </label>
+          <Input
+            placeholder="Customer/Supplier name"
+            value={partyName}
+            onChange={(e) => setPartyName(e.target.value)}
+          />
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Amount
+          </label>
+          <Input
+            type="number"
+            placeholder="0.00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Description
+          </label>
+          <Input
+            placeholder="What was sold/purchased"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Due Date
+          </label>
+          <Input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+          />
+        </div>
+        
+        <Button onClick={handleCreditSubmit} className="w-full">
+          Record Credit Entry
+        </Button>
+      </div>
+    </CardContent>
+  </Card>
+)}
+4. Credit Impact Logic
+// Credit Entry Impact on Financial Statements
+const handleCreditSubmit = async (creditData) => {
+  const creditEntry = {
+    type: creditData.creditType, // 'sale' or 'purchase'
+    partyName: creditData.partyName,
+    amount: parseFloat(creditData.amount),
+    description: creditData.description,
+    dueDate: creditData.dueDate,
+    date: new Date(),
+    settled: false,
+    settledAmount: 0,
+    remainingAmount: parseFloat(creditData.amount)
+  };
+  
+  // Credit entries impact P&L immediately but NOT Cash Flow
+  // Cash Flow only affected when settlement occurs
+  
+  if (creditData.creditType === 'sale') {
+    // Credit Sale: Increases Revenue in P&L, Creates Receivable
+    // P&L Impact: Revenue +₹amount
+    // Cash Flow Impact: None (until settlement)
+    // Creates: Accounts Receivable entry
+  } else {
+    // Credit Purchase: Increases Expense in P&L, Creates Payable  
+    // P&L Impact: Expense +₹amount
+    // Cash Flow Impact: None (until settlement)
+    // Creates: Accounts Payable entry
+  }
+};
+5. Receivables and Payables Management
+// Cash Pulse Tab - Receivables Section
+<Card>
+  <CardHeader>
+    <CardTitle className="flex items-center gap-2">
+      <ArrowDownLeft className="h-5 w-5 text-green-600" />
+      Receivables (Money Coming In)
+    </CardTitle>
+    <CardDescription>Customers who owe you money</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <Input
+          placeholder="Search receivables..."
+          value={receivablesSearch}
+          onChange={(e) => setReceivablesSearch(e.target.value)}
+          className="flex-1"
+        />
+        <Select value={receivablesFilter} onValueChange={setReceivablesFilter}>
+          <SelectTrigger className="w-32">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="overdue">Overdue</SelectItem>
+            <SelectItem value="due-soon">Due Soon</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      
+      {filteredReceivables.length === 0 ? (
+        <div className="text-center py-8">
+          <Users className="h-12 w-12 mx-auto text-slate-400 mb-3" />
+          <p className="text-slate-500">No receivables found</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredReceivables.map((receivable) => (
+            <div key={receivable.id} className="flex items-center justify-between p-3 border rounded-lg">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="font-medium">{receivable.partyName}</p>
+                  <Badge variant={receivable.isOverdue ? "destructive" : "secondary"}>
+                    {receivable.isOverdue ? "Overdue" : "Pending"}
+                  </Badge>
+                </div>
+                <p className="text-sm text-slate-600">{receivable.description}</p>
+                <p className="text-xs text-slate-500">
+                  Due: {new Date(receivable.dueDate).toLocaleDateString()}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-semibold text-green-600">
+                  ₹{receivable.remainingAmount.toFixed(2)}
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setSelectedCreditEntry(receivable);
+                    setSettlementDialogOpen(true);
+                  }}
+                  className="mt-1"
+                >
+                  Settle
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </CardContent>
+</Card>
+// Payables Section (similar structure)
+<Card>
+  <CardHeader>
+    <CardTitle className="flex items-center gap-2">
+      <ArrowUpRight className="h-5 w-5 text-red-600" />
+      Payables (Money Going Out)
+    </CardTitle>
+    <CardDescription>Suppliers you owe money to</CardDescription>
+  </CardHeader>
+  <CardContent>
+    {/* Similar structure to receivables but for payables */}
+  </CardContent>
+</Card>
+6. Settlement Dialog System
+// Settlement Dialog Component
+<Dialog open={settlementDialogOpen} onOpenChange={setSettlementDialogOpen}>
+  <DialogContent className="sm:max-w-md">
+    <DialogHeader>
+      <DialogTitle>Settle Credit Entry</DialogTitle>
+    </DialogHeader>
+    
+    {selectedCreditEntry && (
+      <div className="space-y-4">
+        <div className="p-4 bg-slate-50 rounded-lg">
+          <p className="font-medium">{selectedCreditEntry.partyName}</p>
+          <p className="text-sm text-slate-600">{selectedCreditEntry.description}</p>
+          <p className="text-sm">
+            Total Amount: <span className="font-medium">₹{selectedCreditEntry.amount}</span>
+          </p>
+          <p className="text-sm">
+            Remaining: <span className="font-medium text-red-600">₹{selectedCreditEntry.remainingAmount}</span>
+          </p>
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Settlement Date
+          </label>
+          <Input
+            type="date"
+            value={settlementDate}
+            onChange={(e) => setSettlementDate(e.target.value)}
+            defaultValue={new Date().toISOString().split('T')[0]}
+          />
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Settlement Amount
+          </label>
+          <Input
+            type="number"
+            placeholder="0.00"
+            value={settlementAmount}
+            onChange={(e) => setSettlementAmount(e.target.value)}
+            max={selectedCreditEntry.remainingAmount}
+          />
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Payment Method
+          </label>
+          <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select payment method" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cash">Cash</SelectItem>
+              <SelectItem value="upi">UPI</SelectItem>
+              <SelectItem value="bank-transfer">Bank Transfer</SelectItem>
+              <SelectItem value="cheque">Cheque</SelectItem>
+              <SelectItem value="card">Card</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Notes (Optional)
+          </label>
+          <Input
+            placeholder="Settlement notes..."
+            value={settlementNotes}
+            onChange={(e) => setSettlementNotes(e.target.value)}
+          />
+        </div>
+        
+        <div className="flex gap-2">
+          <Button
+            onClick={handlePartialSettlement}
+            variant="outline"
+            className="flex-1"
+          >
+            Partial Settlement
+          </Button>
+          <Button
+            onClick={handleFullSettlement}
+            className="flex-1"
+          >
+            Full Settlement
+          </Button>
+        </div>
+      </div>
+    )}
+  </DialogContent>
+</Dialog>
+7. Settlement Logic
+// Settlement Processing Logic
+const handlePartialSettlement = async () => {
+  const settlement = {
+    creditEntryId: selectedCreditEntry.id,
+    settlementDate: new Date(settlementDate),
+    settlementAmount: parseFloat(settlementAmount),
+    paymentMethod: paymentMethod,
+    notes: settlementNotes,
+    isFullSettlement: false
+  };
+  
+  // Settlement impacts Cash Flow immediately
+  // P&L was already impacted when credit was created
+  
+  if (selectedCreditEntry.type === 'sale') {
+    // Receivable Settlement: Cash Flow +₹amount
+    // Creates: Cash inflow entry
+    // Updates: Reduces receivable balance
+  } else {
+    // Payable Settlement: Cash Flow -₹amount  
+    // Creates: Cash outflow entry
+    // Updates: Reduces payable balance
+  }
+  
+  // Update credit entry
+  const newRemainingAmount = selectedCreditEntry.remainingAmount - settlement.settlementAmount;
+  const isFullySettled = newRemainingAmount <= 0;
+  
+  // Update credit entry status
+  await updateCreditEntry(selectedCreditEntry.id, {
+    settledAmount: selectedCreditEntry.settledAmount + settlement.settlementAmount,
+    remainingAmount: newRemainingAmount,
+    settled: isFullySettled
+  });
+  
+  // Create cash flow entry
+  await createCashEntry({
+    type: selectedCreditEntry.type === 'sale' ? 'inflow' : 'outflow',
+    amount: settlement.settlementAmount,
+    description: `Settlement: ${selectedCreditEntry.partyName}`,
+    category: 'Settlement',
+    paymentMethod: settlement.paymentMethod,
+    date: settlement.settlementDate,
+    creditEntryId: selectedCreditEntry.id
+  });
+};
+const handleFullSettlement = async () => {
+  // Same logic but settlementAmount = remainingAmount
+  setSettlementAmount(selectedCreditEntry.remainingAmount.toString());
+  handlePartialSettlement();
+};
+8. Financial Statement Impact
+// Impact Summary:
+// CREDIT CREATION (P&L Impact Only):
+// Credit Sale: Revenue +₹amount (P&L), No Cash Flow impact
+// Credit Purchase: Expense +₹amount (P&L), No Cash Flow impact
+// SETTLEMENT (Cash Flow Impact Only):
+// Receivable Settlement: Cash Flow +₹amount, No P&L impact
+// Payable Settlement: Cash Flow -₹amount, No P&L impact
+// SEPARATION LOGIC:
+// - Credit creation affects P&L immediately
+// - Settlement affects Cash Flow immediately
+// - This provides accurate accrual vs cash accounting
+9. Database Schema
+// Credit Entries Table
+export const creditEntries = pgTable("credit_entries", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(), // 'sale' or 'purchase'
+  partyName: text("party_name").notNull(),
+  amount: real("amount").notNull(),
+  description: text("description").notNull(),
+  dueDate: timestamp("due_date").notNull(),
+  date: timestamp("date").notNull(),
+  settled: boolean("settled").default(false),
+  settledAmount: real("settled_amount").default(0),
+  remainingAmount: real("remaining_amount").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+// Settlement Entries Table
+export const settlementEntries = pgTable("settlement_entries", {
+  id: serial("id").primaryKey(),
+  creditEntryId: integer("credit_entry_id").references(() => creditEntries.id),
+  settlementDate: timestamp("settlement_date").notNull(),
+  settlementAmount: real("settlement_amount").notNull(),
+  paymentMethod: text("payment_method").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+10. Key Features Summary
+Credit Creation: Affects P&L immediately, creates receivable/payable
+Settlement System: Affects Cash Flow only, supports partial payments
+Separation Logic: Clear distinction between accrual (P&L) and cash accounting
+Multiple Settlements: Same credit can be settled in multiple partial payments
+Payment Methods: Cash, UPI, Bank Transfer, Cheque, Card support
+Overdue Tracking: Automatic overdue detection based on due dates
+Search & Filter: Easy management of receivables and payables
+Settlement History: Complete audit trail of all settlements
+This system ensures accurate financial reporting with proper separation between when transactions are recognized (P&L) versus when cash actually changes hands (Cash Flow).

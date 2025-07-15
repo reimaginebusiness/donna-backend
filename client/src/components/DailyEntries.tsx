@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertCashEntrySchema, insertTransactionSchema, type InsertCashEntry, type InsertTransaction, type CashEntry, type Transaction, type InventoryItem } from "@shared/schema";
+import { insertCashEntrySchema, insertTransactionSchema, insertCreditEntrySchema, type InsertCashEntry, type InsertTransaction, type InsertCreditEntry, type CashEntry, type Transaction, type CreditEntry, type InventoryItem } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -24,6 +25,9 @@ import { formatCurrency } from "@/lib/utils";
 export function DailyEntries() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [dailyEntriesType, setDailyEntriesType] = useState("financial");
+  const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
+  const [entryType, setEntryType] = useState("inflow");
 
   const { data: items = [] } = useQuery<InventoryItem[]>({
     queryKey: ["/api/inventory"],
@@ -35,6 +39,10 @@ export function DailyEntries() {
 
   const { data: transactions = [] } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
+  });
+
+  const { data: creditEntries = [] } = useQuery<CreditEntry[]>({
+    queryKey: ["/api/credit-entries"],
   });
 
   // Financial Entry Form
@@ -58,6 +66,18 @@ export function DailyEntries() {
       type: "in",
       quantity: "0",
       notes: "",
+    },
+  });
+
+  // Credit Entry Form
+  const creditForm = useForm<InsertCreditEntry>({
+    resolver: zodResolver(insertCreditEntrySchema),
+    defaultValues: {
+      creditType: "sale",
+      customerSupplier: "",
+      amount: "0",
+      description: "",
+      dueDate: new Date(),
     },
   });
 
@@ -106,12 +126,38 @@ export function DailyEntries() {
     },
   });
 
+  const createCreditEntryMutation = useMutation({
+    mutationFn: async (data: InsertCreditEntry) => {
+      const response = await apiRequest("POST", "/api/credit-entries", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
+      toast({
+        title: "Success",
+        description: "Credit entry recorded successfully",
+      });
+      creditForm.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to record credit entry",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onFinancialSubmit = (data: InsertCashEntry) => {
     createCashEntryMutation.mutate(data);
   };
 
   const onStockSubmit = (data: InsertTransaction) => {
     createTransactionMutation.mutate(data);
+  };
+
+  const onCreditSubmit = (data: InsertCreditEntry) => {
+    createCreditEntryMutation.mutate(data);
   };
 
   // Combine entries for recent entries table
@@ -137,221 +183,429 @@ export function DailyEntries() {
         <p className="text-slate-600">Record your daily financial and inventory transactions</p>
       </div>
 
+      {/* Main Navigation */}
+      <div className="flex space-x-1 bg-slate-100 rounded-lg p-1 mb-6">
+        <button
+          onClick={() => setDailyEntriesType("financial")}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            dailyEntriesType === "financial"
+              ? "bg-white text-slate-900 shadow-sm"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          💰 Financial
+        </button>
+        <button
+          onClick={() => setDailyEntriesType("stock")}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            dailyEntriesType === "stock"
+              ? "bg-white text-slate-900 shadow-sm"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          📦 Stock
+        </button>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Financial Entry Form */}
-        <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Financial Entry</h3>
-          <Form {...financialForm}>
-            <form onSubmit={financialForm.handleSubmit(onFinancialSubmit)} className="space-y-4">
-              <FormField
-                control={financialForm.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Entry Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select entry type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="inflow">Cash Inflow</SelectItem>
-                        <SelectItem value="outflow">Cash Outflow</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={financialForm.control}
-                name="amount"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Amount (₹)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" placeholder="0.00" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={financialForm.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Sales Revenue">Sales Revenue</SelectItem>
-                        <SelectItem value="Equipment Purchase">Equipment Purchase</SelectItem>
-                        <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>
-                        <SelectItem value="Marketing">Marketing</SelectItem>
-                        <SelectItem value="Utilities">Utilities</SelectItem>
-                        <SelectItem value="Rent">Rent</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={financialForm.control}
-                name="paymentMethod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Payment Method</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select payment method" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Cash">Cash</SelectItem>
-                        <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
-                        <SelectItem value="Credit Card">Credit Card</SelectItem>
-                        <SelectItem value="Check">Check</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={financialForm.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter description..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button 
-                type="submit" 
-                className="w-full bg-blue-600 hover:bg-blue-700"
-                disabled={createCashEntryMutation.isPending}
+        {dailyEntriesType === "financial" && (
+          <div className="bg-white border rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">Financial Entry</h3>
+            
+            {/* Financial Entries Sub-Navigation */}
+            <div className="flex space-x-1 bg-slate-100 rounded-lg p-1 mb-4">
+              <button
+                onClick={() => setFinancialEntriesType("non-gst")}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  financialEntriesType === "non-gst"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
               >
-                {createCashEntryMutation.isPending ? "Recording..." : "Record Entry"}
-              </Button>
-            </form>
-          </Form>
-        </div>
+                💰 Non-GST
+              </button>
+              <button
+                onClick={() => setFinancialEntriesType("gst")}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  financialEntriesType === "gst"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                🧾 GST
+              </button>
+            </div>
+
+            {/* Entry Type Selection (Inflow/Outflow/Credit) */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Entry Type
+              </label>
+              <div className="flex space-x-1 bg-slate-100 rounded-lg p-1">
+                <button
+                  onClick={() => setEntryType("inflow")}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    entryType === "inflow"
+                      ? "bg-green-100 text-green-800"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  ⬆️ Inflow
+                </button>
+                <button
+                  onClick={() => setEntryType("outflow")}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    entryType === "outflow"
+                      ? "bg-red-100 text-red-800"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  ⬇️ Outflow
+                </button>
+                <button
+                  onClick={() => setEntryType("credit")}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    entryType === "credit"
+                      ? "bg-blue-100 text-blue-800"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  🏦 Credit
+                </button>
+              </div>
+            </div>
+
+            {/* Cash Entry Form (Inflow/Outflow) */}
+            {entryType !== "credit" && (
+              <Form {...financialForm}>
+                <form onSubmit={financialForm.handleSubmit(onFinancialSubmit)} className="space-y-4">
+                  <FormField
+                    control={financialForm.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Entry Type</FormLabel>
+                        <Select onValueChange={field.onChange} value={entryType}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select entry type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="inflow">Cash Inflow</SelectItem>
+                            <SelectItem value="outflow">Cash Outflow</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={financialForm.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Amount (₹)</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={financialForm.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Sales Revenue">Sales Revenue</SelectItem>
+                            <SelectItem value="Equipment Purchase">Equipment Purchase</SelectItem>
+                            <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>
+                            <SelectItem value="Marketing">Marketing</SelectItem>
+                            <SelectItem value="Utilities">Utilities</SelectItem>
+                            <SelectItem value="Rent">Rent</SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={financialForm.control}
+                    name="paymentMethod"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Payment Method</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select payment method" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Cash">Cash</SelectItem>
+                            <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
+                            <SelectItem value="Credit Card">Credit Card</SelectItem>
+                            <SelectItem value="Check">Check</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={financialForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Enter description..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                    disabled={createCashEntryMutation.isPending}
+                  >
+                    {createCashEntryMutation.isPending ? "Recording..." : "Record Entry"}
+                  </Button>
+                </form>
+              </Form>
+            )}
+
+            {/* Credit Entry Form */}
+            {entryType === "credit" && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Credit Entry</CardTitle>
+                  <CardDescription>Record credit sales or purchases</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...creditForm}>
+                    <form onSubmit={creditForm.handleSubmit(onCreditSubmit)} className="space-y-4">
+                      <FormField
+                        control={creditForm.control}
+                        name="creditType"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Credit Type</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select credit type" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="sale">Credit Sale (Customer owes you)</SelectItem>
+                                <SelectItem value="purchase">Credit Purchase (You owe supplier)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={creditForm.control}
+                        name="customerSupplier"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Party Name</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Customer/Supplier name"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={creditForm.control}
+                        name="amount"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Amount</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="0.00"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={creditForm.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="What was sold/purchased"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={creditForm.control}
+                        name="dueDate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Due Date</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="date"
+                                {...field}
+                                value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : field.value}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <Button 
+                        type="submit"
+                        className="w-full"
+                        disabled={createCreditEntryMutation.isPending}
+                      >
+                        {createCreditEntryMutation.isPending ? "Recording..." : "Record Credit Entry"}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        )}
 
         {/* Stock Entry Form */}
-        <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Stock Entry</h3>
-          <Form {...stockForm}>
-            <form onSubmit={stockForm.handleSubmit(onStockSubmit)} className="space-y-4">
-              <FormField
-                control={stockForm.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Transaction Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+        {dailyEntriesType === "stock" && (
+          <div className="bg-white border rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">Stock Entry</h3>
+            <Form {...stockForm}>
+              <form onSubmit={stockForm.handleSubmit(onStockSubmit)} className="space-y-4">
+                <FormField
+                  control={stockForm.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Transaction Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select transaction type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="in">Stock In</SelectItem>
+                          <SelectItem value="out">Stock Out</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={stockForm.control}
+                  name="itemId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Item</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select item" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {items.map(item => (
+                            <SelectItem key={item.id} value={item.id.toString()}>
+                              {item.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={stockForm.control}
+                  name="quantity"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Quantity</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select transaction type" />
-                        </SelectTrigger>
+                        <Input type="number" step="0.01" placeholder="0" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="in">Stock In</SelectItem>
-                        <SelectItem value="out">Stock Out</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={stockForm.control}
-                name="itemId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Item</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select item" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {items.map(item => (
-                          <SelectItem key={item.id} value={item.id.toString()}>
-                            {item.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={stockForm.control}
-                name="quantity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Quantity</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" placeholder="0" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {selectedItem && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">Current Stock</label>
-                  <Input
-                    value={`${selectedItem.currentStock} ${selectedItem.unit}`}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {selectedItem && (
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-2">Current Stock</label>
+                    <Input
+                      value={`${selectedItem.currentStock} ${selectedItem.unit}`}
                     readOnly
                     className="bg-slate-50 text-slate-500"
                   />
-                </div>
-              )}
-              <FormField
-                control={stockForm.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Notes</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter notes..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                  </div>
                 )}
-              />
-              <Button 
-                type="submit" 
-                className="w-full bg-green-600 hover:bg-green-700"
-                disabled={createTransactionMutation.isPending}
-              >
-                {createTransactionMutation.isPending ? "Recording..." : "Record Transaction"}
-              </Button>
-            </form>
-          </Form>
-        </div>
-      </div>
+                <FormField
+                  control={stockForm.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notes</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter notes..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button 
+                  type="submit" 
+                  className="w-full bg-green-600 hover:bg-green-700"
+                  disabled={createTransactionMutation.isPending}
+                >
+                  {createTransactionMutation.isPending ? "Recording..." : "Record Transaction"}
+                </Button>
+              </form>
+            </Form>
+          </div>
+        )}
 
-      {/* Recent Entries */}
-      <div className="mt-8">
-        <h3 className="text-lg font-semibold text-slate-900 mb-4">Recent Entries</h3>
-        <div className="bg-white border rounded-lg overflow-hidden">
+        {/* Recent Entries */}
+        <div className="bg-white border rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Recent Entries</h3>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-slate-50">
