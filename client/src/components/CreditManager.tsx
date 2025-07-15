@@ -22,10 +22,10 @@ export function CreditManager() {
 
   const settleCreditMutation = useMutation({
     mutationFn: async (data: { id: number; settlementDate: string; settlementAmount: number; paymentMethod: string }) => {
-      const response = await apiRequest(`/api/credit-entries/${data.id}/settle`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+      const response = await apiRequest("POST", `/api/credit-entries/${data.id}/settle`, {
+        settlementDate: data.settlementDate,
+        settlementAmount: data.settlementAmount,
+        paymentMethod: data.paymentMethod,
       });
       return response.json();
     },

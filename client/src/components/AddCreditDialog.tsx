@@ -47,13 +47,9 @@ export function AddCreditDialog({ open, onOpenChange }: AddCreditDialogProps) {
 
   const createCreditMutation = useMutation({
     mutationFn: async (data: CreditFormData) => {
-      const response = await apiRequest("/api/credit-entries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          dueDate: data.dueDate.toISOString(),
-        }),
+      const response = await apiRequest("POST", "/api/credit-entries", {
+        ...data,
+        dueDate: data.dueDate.toISOString(),
       });
       return response.json();
     },
