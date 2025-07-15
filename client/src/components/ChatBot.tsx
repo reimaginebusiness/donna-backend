@@ -53,7 +53,14 @@ export function ChatBot({ isOpen, onToggle, dateRange }: ChatBotProps) {
         };
       }
       const response = await apiRequest("POST", "/api/ai/chat", payload);
-      return response.json();
+      const data = await response.json();
+      
+      // Check if the response is successful
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to get response');
+      }
+      
+      return data;
     },
     onSuccess: (data) => {
       const assistantMessage: ChatMessage = {
@@ -65,6 +72,7 @@ export function ChatBot({ isOpen, onToggle, dateRange }: ChatBotProps) {
       setMessages(prev => [...prev, assistantMessage]);
     },
     onError: (error) => {
+      console.error('Chat API error:', error);
       const errorMessage: ChatMessage = {
         id: Date.now().toString(),
         role: "assistant", 
