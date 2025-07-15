@@ -22,15 +22,11 @@ export function CashPulse() {
   // Mutation for settling credit entries
   const settleCreditMutation = useMutation({
     mutationFn: async (data: { creditId: number; amount: number }) => {
-      return await apiRequest(
-        `/api/credit-entries/${data.creditId}/settle`,
-        "POST",
-        {
-          settlementDate: new Date().toISOString(),
-          settlementAmount: data.amount,
-          paymentMethod: "cash"
-        }
-      );
+      return await apiRequest("POST", `/api/credit-entries/${data.creditId}/settle`, {
+        settlementDate: new Date().toISOString(),
+        settlementAmount: data.amount,
+        paymentMethod: "Cash"
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });

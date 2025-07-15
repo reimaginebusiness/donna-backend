@@ -529,9 +529,7 @@ export function DailyEntries() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="Cash">Cash</SelectItem>
-                            <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
-                            <SelectItem value="Credit Card">Credit Card</SelectItem>
-                            <SelectItem value="Check">Check</SelectItem>
+                            <SelectItem value="UPI/Bank">UPI/Bank</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
