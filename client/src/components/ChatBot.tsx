@@ -41,11 +41,7 @@ export function ChatBot({ isOpen, onToggle }: ChatBotProps) {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
-      const response = await apiRequest("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
-      });
+      const response = await apiRequest("POST", "/api/ai/chat", { message });
       return response.json();
     },
     onSuccess: (data) => {
