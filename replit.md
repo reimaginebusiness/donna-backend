@@ -53,6 +53,12 @@ The application uses four main entities:
 - **Daily Entries**: Comprehensive data entry with export functionality for financial and stock transactions
 - **Credit Settlement System**: Advanced partial payment tracking with remaining balance management
 
+## Business Logic - Credit vs Cash Flow
+- **Credit Transactions**: Impact P&L (Profit & Loss) but not cash flow when created
+- **Credit Settlements**: Impact cash flow when payments are received/made
+- **Purchase Categorization**: COGS, Assets, Others with stock item tracking for inventory-related purchases
+- **Automatic Cash Entry Creation**: Settlement automatically creates corresponding cash entries
+
 ### API Endpoints
 - `GET/POST /api/inventory` - Inventory management
 - `GET/POST /api/transactions` - Transaction tracking
