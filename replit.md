@@ -4,6 +4,15 @@
 
 The Donna is a comprehensive business management application built with modern full-stack technologies. It serves as a centralized platform for managing inventory, tracking cash flow, monitoring transactions, and providing business insights through an intelligent agent dashboard. The application is designed to help businesses make data-driven decisions by providing real-time visibility into key business metrics and operations.
 
+## Recent Changes
+
+### July 15, 2025 - Date-Aware Chatbot & P&L Fixes
+- **Date-Aware Chatbot**: Successfully implemented period-specific AI insights that filter business data by selected date range
+- **P&L COGS Fix**: Fixed Profit & Loss statement to properly recognize both "COGS" and "COGS/COS" categories
+- **Component Integration**: Updated all tab components to notify parent when date ranges change for unified chatbot context
+- **API Request Fix**: Resolved chatbot API connection issue by correcting request format in ChatBot component
+- **Enhanced Error Handling**: Improved error handling and debugging for better user experience
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
