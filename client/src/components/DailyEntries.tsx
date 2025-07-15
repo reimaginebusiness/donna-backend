@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/form";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
-import { CalendarIcon, Download, Trash2, Filter } from "lucide-react";
+import { CalendarIcon, Download, Trash2, Filter, FileText } from "lucide-react";
 
 export function DailyEntries() {
   const { toast } = useToast();
@@ -33,7 +33,8 @@ export function DailyEntries() {
   const [entryType, setEntryType] = useState("inflow"); // "inflow", "outflow", "credit"
   
   // Recent entries filtering state
-  const [filterDate, setFilterDate] = useState<Date>();
+  const [filterStartDate, setFilterStartDate] = useState<Date>();
+  const [filterEndDate, setFilterEndDate] = useState<Date>();
   const [showDateFilter, setShowDateFilter] = useState(false);
 
   const { data: items = [] } = useQuery<InventoryItem[]>({
@@ -273,12 +274,59 @@ export function DailyEntries() {
     }
   };
 
+  // Export functionality
+  const handleExport = async () => {
+    try {
+      const startDate = filterStartDate ? filterStartDate.toISOString() : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const endDate = filterEndDate ? filterEndDate.toISOString() : new Date().toISOString();
+      
+      const params = new URLSearchParams({
+        format: "csv",
+        startDate: startDate,
+        endDate: endDate
+      });
+      
+      // Export based on current tab
+      let endpoint = "/api/export/cash-flow";
+      let filename = "financial_entries_export.csv";
+      
+      if (dailyEntriesType === "stock") {
+        endpoint = "/api/export/transactions";
+        filename = "stock_entries_export.csv";
+      }
+      
+      const response = await fetch(`${endpoint}?${params}`);
+      if (!response.ok) throw new Error('Export failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g, '') || filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Export Successful",
+        description: `${dailyEntriesType === "stock" ? "Stock" : "Financial"} entries exported successfully`
+      });
+    } catch (error) {
+      toast({
+        title: "Export Error",
+        description: "Failed to export entries",
+        variant: "destructive"
+      });
+    }
+  };
+
   // Combine entries for recent entries table
   const recentEntries = [
     ...cashEntries.slice(0, 5).map(entry => ({
       ...entry,
       entryType: "financial" as const,
-      date: entry.date,
+      date: entry.date || entry.createdAt,
     })),
     ...transactions.slice(0, 5).map(tx => ({
       ...tx,
@@ -288,21 +336,33 @@ export function DailyEntries() {
     ...creditEntries.slice(0, 5).map(entry => ({
       ...entry,
       entryType: "credit" as const,
-      date: entry.date,
+      date: entry.date || entry.createdAt,
     })),
-  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+  ].filter(entry => entry.date).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
 
   const selectedItem = items.find(item => item.id === stockForm.watch("itemId"));
 
-  // Filter entries based on date
+  // Filter entries based on date range
   const filteredEntries = recentEntries.filter(entry => {
-    if (!filterDate) return true;
+    if (!filterStartDate && !filterEndDate) return true;
     const entryDate = new Date(entry.date);
-    const filterDateStart = new Date(filterDate);
-    filterDateStart.setHours(0, 0, 0, 0);
-    const filterDateEnd = new Date(filterDate);
-    filterDateEnd.setHours(23, 59, 59, 999);
-    return entryDate >= filterDateStart && entryDate <= filterDateEnd;
+    
+    if (filterStartDate && filterEndDate) {
+      const startDate = new Date(filterStartDate);
+      startDate.setHours(0, 0, 0, 0);
+      const endDate = new Date(filterEndDate);
+      endDate.setHours(23, 59, 59, 999);
+      return entryDate >= startDate && entryDate <= endDate;
+    } else if (filterStartDate) {
+      const startDate = new Date(filterStartDate);
+      startDate.setHours(0, 0, 0, 0);
+      return entryDate >= startDate;
+    } else if (filterEndDate) {
+      const endDate = new Date(filterEndDate);
+      endDate.setHours(23, 59, 59, 999);
+      return entryDate <= endDate;
+    }
+    return true;
   });
 
   return (
@@ -336,10 +396,10 @@ export function DailyEntries() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="space-y-6">
         {/* Financial Entry Form */}
         {dailyEntriesType === "financial" && (
-          <div className="bg-white border rounded-lg p-6">
+          <div className="bg-white border rounded-lg p-4 md:p-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Financial Entry</h3>
             
             {/* Financial Entries Sub-Navigation */}
@@ -773,7 +833,7 @@ export function DailyEntries() {
 
         {/* Stock Entry Form */}
         {dailyEntriesType === "stock" && (
-          <div className="bg-white border rounded-lg p-6">
+          <div className="bg-white border rounded-lg p-4 md:p-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Stock Entry</h3>
             <Form {...stockForm}>
               <form onSubmit={stockForm.handleSubmit(onStockSubmit)} className="space-y-4">
@@ -911,59 +971,105 @@ export function DailyEntries() {
         )}
 
         {/* Recent Entries */}
-        <div className="bg-white border rounded-lg p-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white border rounded-lg p-4 md:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <h3 className="text-lg font-semibold text-slate-900">Recent Entries</h3>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShowDateFilter(!showDateFilter)}
+                className="flex-1 sm:flex-none"
               >
                 <Filter className="h-4 w-4 mr-2" />
                 Filter by Date
               </Button>
-              {filterDate && (
+              {(filterStartDate || filterEndDate) && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setFilterDate(undefined)}
+                  onClick={() => {
+                    setFilterStartDate(undefined);
+                    setFilterEndDate(undefined);
+                  }}
+                  className="flex-1 sm:flex-none"
                 >
                   Clear Filter
                 </Button>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExport}
+                className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200 flex-1 sm:flex-none"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Export
+              </Button>
             </div>
           </div>
           
           {showDateFilter && (
             <div className="mb-4 p-3 bg-slate-50 rounded-lg">
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Filter by Date
+                Filter by Date Range
               </label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start text-left font-normal"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {filterDate ? format(filterDate, "PPP") : "Select date"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={filterDate}
-                    onSelect={setFilterDate}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    From Date
+                  </label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {filterStartDate ? format(filterStartDate, "PPP") : "Select start date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={filterStartDate}
+                        onSelect={setFilterStartDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    To Date
+                  </label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {filterEndDate ? format(filterEndDate, "PPP") : "Select end date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={filterEndDate}
+                        onSelect={setFilterEndDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
             </div>
           )}
           
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-full">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
@@ -977,8 +1083,8 @@ export function DailyEntries() {
                 {filteredEntries.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
-                      {filterDate 
-                        ? "No entries found for the selected date."
+                      {(filterStartDate || filterEndDate)
+                        ? "No entries found for the selected date range."
                         : "No entries yet. Start by recording your first transaction above."
                       }
                     </td>
@@ -1036,6 +1142,68 @@ export function DailyEntries() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="md:hidden space-y-3">
+            {filteredEntries.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                {(filterStartDate || filterEndDate)
+                  ? "No entries found for the selected date range."
+                  : "No entries yet. Start by recording your first transaction above."
+                }
+              </div>
+            ) : (
+              filteredEntries.map((entry, index) => (
+                <div key={index} className="bg-slate-50 rounded-lg p-4 border">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex items-center gap-2">
+                      <Badge className={
+                        entry.entryType === "financial" 
+                          ? (entry as any).type === "inflow" 
+                            ? "bg-green-100 text-green-800" 
+                            : "bg-red-100 text-red-800"
+                          : entry.entryType === "credit"
+                            ? "bg-purple-100 text-purple-800"
+                            : "bg-blue-100 text-blue-800"
+                      }>
+                        {entry.entryType === "financial" 
+                          ? (entry as any).type === "inflow" ? "Cash Inflow" : "Cash Outflow"
+                          : entry.entryType === "credit"
+                            ? `Credit ${(entry as any).type === "sale" ? "Sale" : "Purchase"}`
+                            : `Stock ${(entry as any).type === "in" ? "In" : "Out"}`
+                        }
+                      </Badge>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDeleteEntry(entry)}
+                      className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="text-sm text-slate-900 mb-1">
+                    {entry.entryType === "financial" 
+                      ? (entry as any).description || (entry as any).category
+                      : entry.entryType === "credit"
+                        ? (entry as any).description || (entry as any).category
+                        : `${(entry as any).notes || "Stock transaction"} - ${(entry as any).quantity} units`
+                    }
+                  </div>
+                  <div className="flex justify-between items-center text-xs text-slate-600">
+                    <span>{format(new Date(entry.date), "MMM dd, yyyy")}</span>
+                    <span className="font-medium">
+                      {entry.entryType === "financial" || entry.entryType === "credit"
+                        ? formatCurrency((entry as any).amount)
+                        : "-"
+                      }
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
