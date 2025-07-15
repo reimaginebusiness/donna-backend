@@ -1,4 +1,4 @@
-import { inventoryItems, transactions, cashEntries, type InventoryItem, type Transaction, type CashEntry, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry } from "@shared/schema";
+import { inventoryItems, transactions, cashEntries, creditEntries, type InventoryItem, type Transaction, type CashEntry, type CreditEntry, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry, type InsertCreditEntry } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc } from "drizzle-orm";
 
@@ -20,6 +20,13 @@ export interface IStorage {
   createCashEntry(entry: InsertCashEntry): Promise<CashEntry>;
   updateCashEntry(id: number, entry: Partial<InsertCashEntry>): Promise<CashEntry | undefined>;
   deleteCashEntry(id: number): Promise<boolean>;
+  
+  // Credit Entries
+  getCreditEntries(): Promise<CreditEntry[]>;
+  createCreditEntry(entry: InsertCreditEntry): Promise<CreditEntry>;
+  updateCreditEntry(id: number, entry: Partial<InsertCreditEntry>): Promise<CreditEntry | undefined>;
+  settleCreditEntry(id: number, settlementData: { settlementDate: Date; settlementAmount: number; paymentMethod: string; }): Promise<CreditEntry | undefined>;
+  deleteCreditEntry(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -117,6 +124,47 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCashEntry(id: number): Promise<boolean> {
     const result = await db.delete(cashEntries).where(eq(cashEntries.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Credit Entries
+  async getCreditEntries(): Promise<CreditEntry[]> {
+    return await db.select().from(creditEntries).orderBy(desc(creditEntries.createdAt));
+  }
+
+  async createCreditEntry(entry: InsertCreditEntry): Promise<CreditEntry> {
+    const [newEntry] = await db
+      .insert(creditEntries)
+      .values(entry as any)
+      .returning();
+    return newEntry;
+  }
+
+  async updateCreditEntry(id: number, entry: Partial<InsertCreditEntry>): Promise<CreditEntry | undefined> {
+    const [updatedEntry] = await db
+      .update(creditEntries)
+      .set(entry)
+      .where(eq(creditEntries.id, id))
+      .returning();
+    return updatedEntry || undefined;
+  }
+
+  async settleCreditEntry(id: number, settlementData: { settlementDate: Date; settlementAmount: number; paymentMethod: string; }): Promise<CreditEntry | undefined> {
+    const [updatedEntry] = await db
+      .update(creditEntries)
+      .set({
+        isSettled: true,
+        settlementDate: settlementData.settlementDate,
+        settlementAmount: settlementData.settlementAmount.toString(),
+        paymentMethod: settlementData.paymentMethod,
+      })
+      .where(eq(creditEntries.id, id))
+      .returning();
+    return updatedEntry || undefined;
+  }
+
+  async deleteCreditEntry(id: number): Promise<boolean> {
+    const result = await db.delete(creditEntries).where(eq(creditEntries.id, id));
     return (result.rowCount ?? 0) > 0;
   }
 }

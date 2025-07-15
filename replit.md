@@ -38,10 +38,11 @@ The application follows a monorepo structure with clear separation of concerns:
 ## Key Components
 
 ### Database Schema
-The application uses three main entities:
+The application uses four main entities:
 - **Inventory Items**: Product catalog with stock levels, pricing, and categorization
 - **Transactions**: Stock movements (inbound/outbound) with quantity tracking
 - **Cash Entries**: Financial transactions with categorization and payment method tracking
+- **Credit Entries**: Credit sales/purchases with settlement tracking and payment due dates
 
 ### Business Intelligence Dashboard
 - **Agent Dashboard**: AI-powered insights and recommendations
@@ -49,11 +50,14 @@ The application uses three main entities:
 - **Stock Tracker**: Inventory management with low stock alerts
 - **Profit Lens**: Financial analysis and profitability metrics
 - **Business Drivers**: Key performance indicators across different business areas
+- **Credit Manager**: Credit settlement system with receivables/payables tracking
 
 ### API Endpoints
 - `GET/POST /api/inventory` - Inventory management
 - `GET/POST /api/transactions` - Transaction tracking
 - `GET/POST /api/cash-entries` - Cash flow management
+- `GET/POST /api/credit-entries` - Credit settlement system
+- `POST /api/credit-entries/:id/settle` - Credit settlement operations
 - Full CRUD operations for all entities with proper error handling
 
 ## Data Flow

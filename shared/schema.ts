@@ -35,6 +35,20 @@ export const cashEntries = pgTable("cash_entries", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const creditEntries = pgTable("credit_entries", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  creditType: text("credit_type").notNull(), // 'sale' (receivable) or 'purchase' (payable)
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  customerSupplier: text("customer_supplier").notNull(),
+  dueDate: timestamp("due_date").notNull(),
+  isSettled: boolean("is_settled").notNull().default(false),
+  settlementDate: timestamp("settlement_date"),
+  settlementAmount: decimal("settlement_amount", { precision: 10, scale: 2 }),
+  paymentMethod: text("payment_method"),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const inventoryItemsRelations = relations(inventoryItems, ({ many }) => ({
   transactions: many(transactions),
@@ -51,22 +65,29 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
 export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({
   id: true,
   createdAt: true,
-} as const);
+});
 
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
-} as const);
+});
 
 export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
   id: true,
   createdAt: true,
-} as const);
+});
+
+export const insertCreditEntrySchema = createInsertSchema(creditEntries).omit({
+  id: true,
+  createdAt: true,
+});
 
 // Types
 export type InventoryItem = typeof inventoryItems.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type CashEntry = typeof cashEntries.$inferSelect;
+export type CreditEntry = typeof creditEntries.$inferSelect;
 export type InsertInventoryItem = z.infer<typeof insertInventoryItemSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type InsertCashEntry = z.infer<typeof insertCashEntrySchema>;
+export type InsertCreditEntry = z.infer<typeof insertCreditEntrySchema>;

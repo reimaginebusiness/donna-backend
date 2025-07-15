@@ -5,10 +5,11 @@ import { StockTracker } from "./StockTracker";
 import { CashPulse } from "./CashPulse";
 import { ProfitLens } from "./ProfitLens";
 import { BusinessDrivers } from "./BusinessDrivers";
+import { CreditManager } from "./CreditManager";
 import { Button } from "@/components/ui/button";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge } from "lucide-react";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, CreditCard } from "lucide-react";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "credit-manager";
 
 export function DonnaApp() {
   const [activeTab, setActiveTab] = useState<TabType>("agent");
@@ -20,6 +21,7 @@ export function DonnaApp() {
     { id: "cash-pulse", label: "Cash Pulse", icon: TrendingUp },
     { id: "profit-lens", label: "Profit Lens", icon: BarChart3 },
     { id: "business-drivers", label: "Business Drivers", icon: Gauge },
+    { id: "credit-manager", label: "Credit Manager", icon: CreditCard },
   ] as const;
 
   return (
@@ -59,6 +61,7 @@ export function DonnaApp() {
           {activeTab === "cash-pulse" && <CashPulse />}
           {activeTab === "profit-lens" && <ProfitLens />}
           {activeTab === "business-drivers" && <BusinessDrivers />}
+          {activeTab === "credit-manager" && <CreditManager />}
         </div>
       </div>
     </div>

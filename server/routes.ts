@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema } from "@shared/schema";
+import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -154,6 +154,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete cash entry" });
+    }
+  });
+
+  // Credit Entries Routes
+  app.get("/api/credit-entries", async (req, res) => {
+    try {
+      const entries = await storage.getCreditEntries();
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch credit entries" });
+    }
+  });
+
+  app.post("/api/credit-entries", async (req, res) => {
+    try {
+      const entry = insertCreditEntrySchema.parse(req.body);
+      const newEntry = await storage.createCreditEntry(entry);
+      res.status(201).json(newEntry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid credit entry data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create credit entry" });
+    }
+  });
+
+  app.put("/api/credit-entries/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const entry = insertCreditEntrySchema.partial().parse(req.body);
+      const updatedEntry = await storage.updateCreditEntry(id, entry);
+      if (!updatedEntry) {
+        return res.status(404).json({ message: "Credit entry not found" });
+      }
+      res.json(updatedEntry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid credit entry data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update credit entry" });
+    }
+  });
+
+  app.post("/api/credit-entries/:id/settle", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { settlementDate, settlementAmount, paymentMethod } = req.body;
+      
+      const settlementData = {
+        settlementDate: new Date(settlementDate),
+        settlementAmount: parseFloat(settlementAmount),
+        paymentMethod: paymentMethod
+      };
+      
+      const settledEntry = await storage.settleCreditEntry(id, settlementData);
+      if (!settledEntry) {
+        return res.status(404).json({ message: "Credit entry not found" });
+      }
+      res.json(settledEntry);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to settle credit entry" });
+    }
+  });
+
+  app.delete("/api/credit-entries/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteCreditEntry(id);
+      if (!success) {
+        return res.status(404).json({ message: "Credit entry not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete credit entry" });
     }
   });
 
