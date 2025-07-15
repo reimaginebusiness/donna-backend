@@ -6,6 +6,7 @@ import { CashPulse } from "./CashPulse";
 import { ProfitLens } from "./ProfitLens";
 import { BusinessDrivers } from "./BusinessDrivers";
 import { CreditManager } from "./CreditManager";
+import { ChatBotToggle } from "./ChatBot";
 import { Button } from "@/components/ui/button";
 import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, CreditCard } from "lucide-react";
 
@@ -64,6 +65,9 @@ export function DonnaApp() {
           {activeTab === "credit-manager" && <CreditManager />}
         </div>
       </div>
+      
+      {/* ChatGPT Chat Bot */}
+      <ChatBotToggle />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis } from "./ai";
+import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
 import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -259,6 +259,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ analysis });
     } catch (error) {
       res.status(500).json({ message: "Failed to generate cash flow analysis" });
+    }
+  });
+
+  // AI Chat endpoint
+  app.post("/api/ai/chat", async (req, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      // Get business context for AI
+      const [items, transactions, cashEntries, creditEntries] = await Promise.all([
+        storage.getInventoryItems(),
+        storage.getTransactions(),
+        storage.getCashEntries(),
+        storage.getCreditEntries()
+      ]);
+
+      const businessContext = {
+        inventory: items.length,
+        transactions: transactions.length,
+        cashEntries: cashEntries.length,
+        creditEntries: creditEntries.length,
+        totalCash: cashEntries.reduce((sum, entry) => {
+          return entry.type === "inflow" ? sum + parseFloat(entry.amount) : sum - parseFloat(entry.amount);
+        }, 0)
+      };
+
+      const response = await generateChatResponse(message, businessContext);
+      res.json({ response });
+    } catch (error) {
+      console.error('Error in AI chat:', error);
+      res.status(500).json({ message: "Failed to generate chat response" });
     }
   });
 

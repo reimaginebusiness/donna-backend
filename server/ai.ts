@@ -259,3 +259,44 @@ export async function generateCashFlowAnalysis(cashEntries: any[]): Promise<stri
     return "AI analysis temporarily unavailable";
   }
 }
+
+export async function generateChatResponse(message: string, businessContext: any): Promise<string> {
+  try {
+    const prompt = `
+    You are Donna, an AI business assistant integrated into a comprehensive business management application called "The Donna". 
+
+    Current business context:
+    ${JSON.stringify(businessContext, null, 2)}
+
+    User question: "${message}"
+
+    You have access to the user's business data including:
+    - Inventory items and stock levels
+    - Cash flow entries (inflows and outflows)
+    - Credit entries (receivables and payables)
+    - Transaction history
+    - Business insights and recommendations
+
+    Provide a helpful, conversational response that:
+    1. Directly addresses the user's question
+    2. Uses their actual business data when relevant
+    3. Offers actionable advice or insights
+    4. Maintains a friendly, supportive tone
+    5. Suggests specific features in The Donna that could help
+
+    Keep responses concise but informative. Use Indian Rupees (₹) for monetary values.
+    `;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.7,
+      max_tokens: 500,
+    });
+
+    return response.choices[0].message.content || "I apologize, but I'm having trouble processing your request right now. Please try again.";
+  } catch (error) {
+    console.error('Error generating chat response:', error);
+    return "I'm temporarily unavailable. Please try again in a moment or check your connection.";
+  }
+}
