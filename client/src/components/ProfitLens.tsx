@@ -49,8 +49,8 @@ export function ProfitLens() {
   const metrics = [
     { label: "Net Profit Margin", value: `${netProfitMargin.toFixed(1)}%`, color: "text-blue-900" },
     { label: "Gross Margin", value: `${grossMargin.toFixed(1)}%`, color: "text-green-900" },
-    { label: "Current Ratio", value: "2.3", color: "text-purple-900" },
-    { label: "ROI", value: "15.2%", color: "text-orange-900" },
+    { label: "Current Ratio", value: "0.0", color: "text-purple-900" },
+    { label: "ROI", value: "0.0%", color: "text-orange-900" },
   ];
 
   return (

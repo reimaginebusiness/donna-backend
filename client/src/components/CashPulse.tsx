@@ -28,40 +28,9 @@ export function CashPulse() {
 
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Mock receivables and payables data for demonstration
-  const receivables = [
-    {
-      company: "ABC Corp",
-      invoice: "INV-001",
-      dueDate: "2024-12-20",
-      amount: 5500,
-      status: "pending",
-    },
-    {
-      company: "XYZ Ltd",
-      invoice: "INV-002", 
-      dueDate: "2024-12-10",
-      amount: 3200,
-      status: "overdue",
-    },
-  ];
-
-  const payables = [
-    {
-      company: "Office Supplies Co",
-      bill: "BILL-001",
-      dueDate: "2024-12-25",
-      amount: 850,
-      status: "pending",
-    },
-    {
-      company: "Tech Solutions",
-      bill: "BILL-002",
-      dueDate: "2024-12-30",
-      amount: 1200,
-      status: "pending",
-    },
-  ];
+  // Empty arrays - data will come from credit entries
+  const receivables: any[] = [];
+  const payables: any[] = [];
 
   return (
     <div className="p-6">
