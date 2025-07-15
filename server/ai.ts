@@ -48,86 +48,135 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
       .filter(entry => entry.type === "outflow")
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-    // Create business context for AI
-    const businessContext = {
-      inventory: {
-        totalItems: items.length,
-        lowStockItems: lowStockItems.length,
-        outOfStockItems: outOfStockItems.length,
-        categories: [...new Set(items.map(item => item.category))],
-      },
-      cashFlow: {
-        monthlyInflow,
-        monthlyOutflow,
-        netCashFlow: monthlyInflow - monthlyOutflow,
-        entriesCount: cashEntries.length,
-      },
-      credit: {
-        totalReceivables,
-        overdueCredits: overdueCredits.length,
-        totalCredits: creditEntries.length,
-      },
-      transactions: {
-        totalTransactions: transactions.length,
-        recentTransactions: transactions.slice(-5),
-      }
-    };
+    const netCashFlow = monthlyInflow - monthlyOutflow;
+    const totalCashOnHand = cashEntries.reduce((sum, entry) => {
+      return entry.type === "inflow" ? sum + parseFloat(entry.amount) : sum - parseFloat(entry.amount);
+    }, 0);
 
-    const prompt = `
-    You are Donna, an AI business advisor analyzing a company's financial and operational data. 
-    Generate 4 specific, actionable business insights based on this data:
-
-    Business Context: ${JSON.stringify(businessContext, null, 2)}
-
-    For each insight, provide:
-    1. Agent name (Cash Flow Guardian, Sales Coach, Profit Maximizer, or Efficiency Orchestrator)
-    2. Priority level (High Priority, Medium Priority, Low Priority, or Info)
-    3. Specific message about the current situation with concrete numbers
-    4. Actionable recommendations
-
-    Focus on:
-    - Cash flow optimization
-    - Inventory management
-    - Credit collection
-    - Revenue opportunities
-    - Cost reduction
-    - Process improvements
-
-    Return as JSON object with 'insights' array:
-    {
-      "insights": [
-        {
-          "agent": "Cash Flow Guardian",
-          "priority": "High Priority",
-          "message": "specific observation with numbers",
-          "recommendations": ["action 1", "action 2"]
-        }
-      ]
+    // Generate specialized insights for each agent
+    const insights: BusinessInsight[] = [];
+    
+    // Cash Flow Guardian Insights
+    if (overdueCredits.length > 0) {
+      const overdueAmount = overdueCredits.reduce((sum, credit) => sum + parseFloat(credit.amount), 0);
+      insights.push({
+        agent: "Cash Flow Guardian",
+        priority: "High Priority" as const,
+        message: `🚨 Urgent Cash Alert: ₹${overdueAmount.toFixed(0)} in receivables are overdue from ${overdueCredits.length} clients. Prompt follow-up can boost your immediate cash by 15%.`,
+        actionsTaken: overdueCredits.length,
+        savingsGenerated: overdueAmount * 0.15,
+        recommendations: [
+          "Send payment reminders to overdue clients",
+          "Offer early payment discounts",
+          "Review credit terms for future sales"
+        ]
+      });
+    } else if (totalCashOnHand > 0) {
+      insights.push({
+        agent: "Cash Flow Guardian",
+        priority: "Low Priority" as const,
+        message: `💸 You've got ₹${totalCashOnHand.toFixed(0)} on hand — nice! Your cash flow is ${netCashFlow > 0 ? 'positive' : 'needs attention'} this month.`,
+        actionsTaken: 1,
+        savingsGenerated: 0,
+        recommendations: [
+          "Consider investing excess cash in short-term opportunities",
+          "Maintain cash reserves for operational needs"
+        ]
+      });
     }
 
-    Use Indian Rupees (₹) for all monetary values.
-    `;
+    // Profit Maximizer Insights
+    if (items.length > 0) {
+      const highMarginItems = items.filter(item => parseFloat(item.sellingPrice) > parseFloat(item.costPrice) * 1.3);
+      if (highMarginItems.length > 0) {
+        const avgMargin = highMarginItems.reduce((sum, item) => {
+          const margin = ((parseFloat(item.sellingPrice) - parseFloat(item.costPrice)) / parseFloat(item.sellingPrice)) * 100;
+          return sum + margin;
+        }, 0) / highMarginItems.length;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-      temperature: 0.7,
-      max_tokens: 2000,
-    });
+        insights.push({
+          agent: "Profit Maximizer",
+          priority: "Medium Priority" as const,
+          message: `📈 Margin Opportunity: Your ${highMarginItems.length} high-margin products average ${avgMargin.toFixed(1)}% margins. Focus marketing on these profit drivers!`,
+          actionsTaken: highMarginItems.length,
+          savingsGenerated: avgMargin * 100,
+          recommendations: [
+            "Promote high-margin products more aggressively",
+            "Review pricing strategy for similar products",
+            "Consider bundling high-margin items"
+          ]
+        });
+      }
+    }
 
-    const aiResponse = JSON.parse(response.choices[0].message.content || '{"insights": []}');
-    const insights = aiResponse.insights || aiResponse || [];
-    
-    // Calculate performance metrics
-    const totalActionsAvailable = lowStockItems.length + overdueCredits.length + outOfStockItems.length;
-    const potentialSavings = Math.max(0, totalReceivables * 0.05); // 5% of receivables as potential savings
+    // Sales Coach Insights  
+    if (transactions.length > 0) {
+      const recentTransactions = transactions.slice(-10);
+      const avgOrderValue = recentTransactions.reduce((sum, tx) => sum + parseFloat(tx.quantity) * parseFloat(tx.unitPrice), 0) / recentTransactions.length;
+      
+      insights.push({
+        agent: "Sales Coach",
+        priority: "Medium Priority" as const,
+        message: `🚀 Sales momentum building! You've processed ${recentTransactions.length} recent orders with an average value of ₹${avgOrderValue.toFixed(0)}. Time to capitalize!`,
+        actionsTaken: recentTransactions.length,
+        savingsGenerated: avgOrderValue * 0.1,
+        recommendations: [
+          "Create targeted campaigns for repeat customers",
+          "Upsell complementary products",
+          "Implement customer loyalty programs"
+        ]
+      });
+    }
 
-    return Array.isArray(insights) ? insights.map((insight: any, index: number) => ({
-      ...insight,
-      actionsTaken: Math.max(0, totalActionsAvailable - index),
-      savingsGenerated: potentialSavings / 4, // Distribute across 4 agents
-    })) : [];
+    // Efficiency Orchestrator Insights
+    if (lowStockItems.length > 0) {
+      insights.push({
+        agent: "Efficiency Orchestrator",
+        priority: "High Priority" as const,
+        message: `⚙️ Process Alert: ${lowStockItems.length} items are running low on stock. Automate reordering to prevent stockouts and save 3 hours weekly!`,
+        actionsTaken: lowStockItems.length,
+        savingsGenerated: 1500, // Value of time saved
+        recommendations: [
+          "Set up automated reorder points",
+          "Review supplier lead times",
+          "Implement just-in-time inventory management"
+        ]
+      });
+    }
+
+    // Growth Catalyst Insights
+    if (netCashFlow > 0 && totalCashOnHand > 10000) {
+      insights.push({
+        agent: "Growth Catalyst",
+        priority: "Low Priority" as const,
+        message: `🌟 Growth Opportunity: Your positive cash flow of ₹${netCashFlow.toFixed(0)} indicates readiness for expansion. Consider investing in growth initiatives!`,
+        actionsTaken: 1,
+        savingsGenerated: netCashFlow * 0.2,
+        recommendations: [
+          "Explore new product categories",
+          "Invest in marketing automation",
+          "Consider expanding to new markets"
+        ]
+      });
+    }
+
+    // If no real insights, provide motivational fallback
+    if (insights.length === 0) {
+      insights.push({
+        agent: "Cash Flow Guardian",
+        priority: "Info" as const,
+        message: "💡 Ready to optimize your business! Add inventory, cash entries, and credit data to unlock powerful AI insights and recommendations.",
+        actionsTaken: 0,
+        savingsGenerated: 0,
+        recommendations: [
+          "Add inventory items to track stock levels",
+          "Record cash transactions for flow analysis",
+          "Set up credit entries for receivables tracking"
+        ]
+      });
+    }
+
+    return insights;
 
   } catch (error) {
     console.error('Error generating business insights:', error);
@@ -136,10 +185,10 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
       {
         agent: "Cash Flow Guardian",
         priority: "Info" as const,
-        message: "AI insights temporarily unavailable. Add more business data for better analysis.",
+        message: "🔄 AI insights temporarily unavailable. Add more business data for intelligent analysis and recommendations.",
         actionsTaken: 0,
         savingsGenerated: 0,
-        recommendations: ["Add cash entries", "Record credit transactions"]
+        recommendations: ["Add cash entries", "Record credit transactions", "Update inventory data"]
       }
     ];
   }

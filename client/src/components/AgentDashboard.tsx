@@ -2,7 +2,8 @@ import { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Brain, CheckCircle, AlertTriangle, Clock, TrendingUp, DollarSign, Users, Zap, Star } from "lucide-react";
+import { Brain, CheckCircle, AlertTriangle, Clock, TrendingUp, DollarSign, Users, Zap, Star, RefreshCw } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 const AI_AGENTS = [
   {
@@ -161,23 +162,87 @@ const priorityConfig = {
   "Low": { variant: "secondary" as const, color: "text-green-600" }
 };
 
+interface AIInsight {
+  agent: string;
+  priority: "High Priority" | "Medium Priority" | "Low Priority" | "Info";
+  message: string;
+  actionsTaken: number;
+  savingsGenerated: number;
+  recommendations: string[];
+}
+
 export function AgentDashboard() {
   const [selectedAgent, setSelectedAgent] = useState("all");
   const [insights, setInsights] = useState(AGENT_INSIGHTS);
 
+  // Fetch AI insights from the server
+  const { data: aiInsights, isLoading: aiLoading, refetch } = useQuery<AIInsight[]>({
+    queryKey: ["/api/ai/business-insights"],
+    refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
+  });
+
+  // Convert AI insights to the format expected by the dashboard
+  const convertAIInsights = (insights: AIInsight[]) => {
+    const agentMapping = {
+      "Cash Flow Guardian": "cash-flow-guardian",
+      "Profit Maximizer": "profit-maximizer", 
+      "Sales Coach": "sales-coach",
+      "Efficiency Orchestrator": "efficiency-orchestrator",
+      "Growth Catalyst": "growth-catalyst"
+    };
+
+    const convertedInsights = {};
+    
+    insights.forEach((insight, index) => {
+      const agentId = agentMapping[insight.agent] || "cash-flow-guardian";
+      if (!convertedInsights[agentId]) {
+        convertedInsights[agentId] = [];
+      }
+      
+      convertedInsights[agentId].push({
+        id: 1000 + index, // Use high IDs to avoid conflicts
+        agentId,
+        message: insight.message,
+        priority: insight.priority.replace(" Priority", ""),
+        actionable: insight.recommendations.length > 0,
+        completed: false,
+        timestamp: new Date().toISOString(),
+        aiGenerated: true
+      });
+    });
+
+    return convertedInsights;
+  };
+
+  // Merge AI insights with mock data
+  const mergedInsights = useMemo(() => {
+    if (aiInsights && aiInsights.length > 0) {
+      const convertedAI = convertAIInsights(aiInsights);
+      const merged = { ...insights };
+      
+      // Replace or add AI insights
+      Object.keys(convertedAI).forEach(agentId => {
+        merged[agentId] = [...(convertedAI[agentId] || []), ...(insights[agentId] || [])];
+      });
+      
+      return merged;
+    }
+    return insights;
+  }, [aiInsights, insights]);
+
   // Filter insights based on selected agent
   const filteredInsights = useMemo(() => {
     if (selectedAgent === "all") {
-      return Object.values(insights).flat().sort((a, b) => {
+      return Object.values(mergedInsights).flat().sort((a, b) => {
         const priorityOrder = { "High": 3, "Medium": 2, "Low": 1 };
         return priorityOrder[b.priority] - priorityOrder[a.priority];
       });
     }
-    return insights[selectedAgent] || [];
-  }, [selectedAgent, insights]);
+    return mergedInsights[selectedAgent] || [];
+  }, [selectedAgent, mergedInsights]);
 
   // Calculate metrics
-  const allInsights = Object.values(insights).flat();
+  const allInsights = Object.values(mergedInsights).flat();
   const activeInsights = allInsights.length;
   const completedActions = allInsights.filter(insight => insight.completed).length;
   const highPriorityCount = allInsights.filter(insight => insight.priority === "High").length;
@@ -195,11 +260,26 @@ export function AgentDashboard() {
     });
   };
 
+  const handleRefresh = () => {
+    refetch();
+  };
+
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-slate-900 mb-2">Agent Dashboard</h2>
-        <p className="text-slate-600 text-lg">Your AI-powered business intelligence team</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">Agent Dashboard</h2>
+            <p className="text-slate-600 text-lg">Your AI-powered business intelligence team</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {aiLoading && <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />}
+            <Button onClick={handleRefresh} variant="outline" size="sm">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh AI Insights
+            </Button>
+          </div>
+        </div>
       </div>
 
       {/* Agent Performance Summary */}
@@ -305,9 +385,16 @@ export function AgentDashboard() {
                   </Badge>
                 </div>
                 
-                <p className="text-slate-700 mb-4 leading-relaxed">
+                <div className="text-slate-700 mb-4 leading-relaxed">
                   {insight.message}
-                </p>
+                  {insight.aiGenerated && (
+                    <div className="mt-2">
+                      <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                        AI Generated
+                      </Badge>
+                    </div>
+                  )}
+                </div>
                 
                 {insight.actionable && (
                   <div className="flex space-x-2">

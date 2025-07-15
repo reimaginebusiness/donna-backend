@@ -1,0 +1,97 @@
+Purpose: The goal of Donna's AI insights is to transform complex financial and operational data into clear, concise, and actionable advice that any small business owner can immediately understand and act upon. We aim to be their intelligent business advisor, not just a data provider.
+
+Core Principles for Every Insight:
+Plain Language, Zero Jargon:
+
+Rule: Avoid financial acronyms, technical terms, or complex economic vocabulary. If a term must be used, briefly explain it.
+
+Instead of: "Optimize your AR turnover ratio to improve working capital."
+
+Use: "Your customer payments are taking too long, tying up cash you could use."
+
+Action-Oriented & Prescriptive:
+
+Rule: Every insight must directly suggest a clear, immediate next step the user can take. Don't just state a problem; offer a solution.
+
+Instead of: "Your expenses are high."
+
+Use: "Your marketing expenses are 15% higher than last quarter. Review your ad spend on Platform X to find savings."
+
+Impactful & Benefit-Driven:
+
+Rule: Explain why this insight matters to the business owner, what benefit they gain, or what problem they avoid by taking action.
+
+Instead of: "You received payment."
+
+Use: "A ₹5,000 payment just arrived, boosting your cash reserves and confirming a healthy inflow!"
+
+Concise & Scannable:
+
+Rule: Get to the point quickly. Most insights should be 1-2 sentences. Use bolding or visual cues for key numbers/actions. Users should be able to grasp the core message at a glance.
+
+Avoid: Long paragraphs or multiple unrelated points within a single insight.
+
+Quantifiable (Where Possible):
+
+Rule: Use specific numbers, percentages, and dates to add credibility and clarity to the insight.
+
+Example: "Account receivables overdue by ₹12,450. Recommend immediate follow-up on 3 clients."
+
+Contextual & Personalized:
+
+Rule: Insights should directly refer to the user's specific data, services, or clients where applicable.
+
+Example: "Adjusting pricing on Service Y could increase monthly profits by ₹2,340."
+
+Empathetic & Supportive Tone:
+
+Rule: Even for warnings, maintain a helpful, supportive tone. Avoid sounding accusatory or overly technical. Celebrate successes.
+
+For Warnings: "Heads up," "Important update," "Action required."
+
+For Opportunities: "Opportunity detected," "Great news," "Consider this."
+
+Anatomy of a Perfect Donna Insight:
+Most insights should ideally follow a structure like this:
+
+[1. Problem/Opportunity + (Optional) Urgency Indicator] : [2. Specific Insight/Finding] + [3. Quantified Impact/Benefit] + [4. Clear Call to Action]
+
+Examples based on existing agents:
+
+Cash Flow Guardian:
+
+Original: "Warning: Account receivables overdue by $12,450. Recommend immediate follow-up on 3 clients."
+
+Refined Example: "🚨 Urgent Cash Alert: ₹12,450 in receivables are overdue. Prompt follow-up on 3 key clients can boost your immediate cash by 15%."
+
+Breakdown: [Urgency Indicator + Problem] : [Specific Finding] + [Quantified Impact/Benefit] + [Call to Action (implied by "follow-up")]
+
+Profit Maximizer:
+
+Original: "Insight: Adjusting pricing on Service Y could increase monthly profits by $2,340."
+
+Refined Example: "💰 Margin Opportunity: Adjusting pricing on Service Y could increase monthly profits by ₹2,340. Review this pricing strategy now."
+
+Breakdown: [Opportunity] : [Specific Finding] + [Quantified Benefit] + [Clear Call to Action]
+
+Sales Coach:
+
+Original: "Opportunity: Product X shows 35% higher margins. Recommend promoting to existing customers."
+
+Refined Example: "📈 Sales Boost Detected: Your Product X generates 35% higher margins. Consider a targeted campaign to promote it to your existing customers."
+
+Breakdown: [Opportunity] : [Specific Finding] + [Quantified Benefit] + [Clear Call to Action]
+
+Efficiency Orchestrator:
+
+Original: "Recommendation: Automate inventory reordering for 5 items to save 3 hours weekly."
+
+Refined Example: "⚙️ Time Saver Alert: Automating inventory reordering for 5 key items can save your team 3 hours every week. Set this automation up today!"
+
+Breakdown: [Benefit/Opportunity] : [Specific Finding] + [Quantified Impact] + [Clear Call to Action]
+
+Compliance Compass (New Example):
+
+Example: "📅 Upcoming Tax Deadline: Your GST payable is estimated at ₹18,500, due by July 20th. Pay now to avoid last-minute rush & penalties. We recommend paying before your cash dips next week."
+
+Breakdown: [Urgency + Problem] : [Specific Finding + Quantified Amount + Deadline] + [Benefit of Action] + [Strategic Suggestion]
