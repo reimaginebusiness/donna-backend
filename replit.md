@@ -42,15 +42,16 @@ The application uses four main entities:
 - **Inventory Items**: Product catalog with stock levels, pricing, and categorization
 - **Transactions**: Stock movements (inbound/outbound) with quantity tracking
 - **Cash Entries**: Financial transactions with categorization and payment method tracking
-- **Credit Entries**: Credit sales/purchases with settlement tracking and payment due dates
+- **Credit Entries**: Credit sales/purchases with partial payment support, settlement tracking, and remaining balance management
 
 ### Business Intelligence Dashboard
 - **Agent Dashboard**: AI-powered insights and recommendations
-- **Cash Pulse**: Real-time cash flow monitoring with receivables/payables tracking
-- **Stock Tracker**: Inventory management with low stock alerts
+- **Cash Pulse**: Real-time cash flow monitoring with partial payment settlement dialogs
+- **Stock Tracker**: Inventory management with low stock alerts and export functionality
 - **Profit Lens**: Financial analysis and profitability metrics
 - **Business Drivers**: Key performance indicators across different business areas
-- **Credit Manager**: Credit settlement system with receivables/payables tracking
+- **Daily Entries**: Comprehensive data entry with export functionality for financial and stock transactions
+- **Credit Settlement System**: Advanced partial payment tracking with remaining balance management
 
 ### API Endpoints
 - `GET/POST /api/inventory` - Inventory management
