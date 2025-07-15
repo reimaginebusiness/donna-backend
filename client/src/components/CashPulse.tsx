@@ -160,18 +160,18 @@ export function CashPulse() {
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">Cash Pulse</h2>
-        <p className="text-slate-600">Monitor your cash flow in real-time</p>
-      </div>
-
-      {/* Date Range Selector */}
-      <div className="bg-white border rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
-        <DateRangeSelector
-          value={dateRange}
-          onChange={setDateRange}
-        />
+      <div className="mb-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Cash Pulse</h2>
+          <p className="text-slate-600">Monitor your cash flow in real-time</p>
+        </div>
+        <div className="bg-white border rounded-lg p-4 md:min-w-[300px]">
+          <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
+          <DateRangeSelector
+            value={dateRange}
+            onChange={setDateRange}
+          />
+        </div>
       </div>
 
       {/* Cash Flow Summary */}
