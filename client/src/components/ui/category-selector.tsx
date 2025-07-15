@@ -48,11 +48,19 @@ export function CategorySelector({
     "Packaging"
   ];
 
-  // Get unique categories from existing items
+  // Get unique categories from existing items, excluding unwanted ones
+  const existingItemCategories = items
+    .map(item => item.category)
+    .filter(Boolean)
+    .filter(category => 
+      category !== "Beverages" && // Remove beverages
+      category !== "Raw Materials" // Remove duplicate with different casing
+    );
+
   const existingCategories = Array.from(
     new Set([
       ...defaultCategories,
-      ...items.map(item => item.category).filter(Boolean)
+      ...existingItemCategories
     ])
   ).sort();
 
