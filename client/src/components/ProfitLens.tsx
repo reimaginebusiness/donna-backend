@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
+import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 import type { CashEntry } from "@shared/schema";
 
 export function ProfitLens() {
@@ -7,37 +9,42 @@ export function ProfitLens() {
     queryKey: ["/api/cash-entries"],
   });
 
-  // Calculate financial metrics
-  const currentMonth = new Date().getMonth();
-  const currentYear = new Date().getFullYear();
-  
-  const thisMonthEntries = cashEntries.filter(entry => {
-    const entryDate = new Date(entry.date);
-    return entryDate.getMonth() === currentMonth && entryDate.getFullYear() === currentYear;
+  // Initialize with current month
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
   });
 
-  const revenue = thisMonthEntries
-    .filter(entry => entry.type === "inflow" && entry.category === "Sales")
+  // Filter entries based on selected date range
+  const filteredEntries = cashEntries.filter(entry => {
+    const entryDate = new Date(entry.date);
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+  });
+
+  const revenue = filteredEntries
+    .filter(entry => entry.type === "inflow" && (entry.category === "Revenue" || entry.category === "Sales"))
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  const totalInflow = thisMonthEntries
+  const totalInflow = filteredEntries
     .filter(entry => entry.type === "inflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  const totalOutflow = thisMonthEntries
+  const totalOutflow = filteredEntries
     .filter(entry => entry.type === "outflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
   // Calculate actual COGS from entries
-  const cogs = thisMonthEntries
-    .filter(entry => entry.type === "outflow" && entry.category === "COGS/COS")
+  const cogs = filteredEntries
+    .filter(entry => entry.type === "outflow" && entry.category === "COGS")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
   
   const grossProfit = revenue - cogs;
   
   // Calculate operating expenses (excluding COGS)
-  const operatingExpenses = thisMonthEntries
-    .filter(entry => entry.type === "outflow" && entry.category !== "COGS/COS")
+  const operatingExpenses = filteredEntries
+    .filter(entry => entry.type === "outflow" && entry.category !== "COGS")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
   const netProfit = grossProfit - operatingExpenses;
 
@@ -65,6 +72,15 @@ export function ProfitLens() {
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-slate-900 mb-2">Profit Lens</h2>
         <p className="text-slate-600">Financial analysis and P&L statements</p>
+      </div>
+
+      {/* Date Range Selector */}
+      <div className="bg-white border rounded-lg p-4 mb-6">
+        <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
+        <DateRangeSelector
+          value={dateRange}
+          onChange={setDateRange}
+        />
       </div>
 
       {/* P&L Summary */}

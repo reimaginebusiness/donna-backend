@@ -6,6 +6,7 @@ import { formatCurrency } from "@/lib/utils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SettlementDialog } from "./SettlementDialog";
+import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 import type { CashEntry, CreditEntry } from "@shared/schema";
 import { format } from "date-fns";
 
@@ -18,6 +19,14 @@ export function CashPulse() {
   }>({
     open: false,
     creditEntry: null,
+  });
+
+  // Initialize with current month
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
   });
   
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
@@ -57,20 +66,17 @@ export function CashPulse() {
     }
   });
 
-  // Calculate cash flow metrics
-  const currentMonth = new Date().getMonth();
-  const currentYear = new Date().getFullYear();
-  
-  const thisMonthEntries = cashEntries.filter(entry => {
+  // Calculate cash flow metrics based on selected date range
+  const filteredEntries = cashEntries.filter(entry => {
     const entryDate = new Date(entry.date);
-    return entryDate.getMonth() === currentMonth && entryDate.getFullYear() === currentYear;
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
-  const cashInflow = thisMonthEntries
+  const cashInflow = filteredEntries
     .filter(entry => entry.type === "inflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  const cashOutflow = thisMonthEntries
+  const cashOutflow = filteredEntries
     .filter(entry => entry.type === "outflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
@@ -159,6 +165,15 @@ export function CashPulse() {
         <p className="text-slate-600">Monitor your cash flow in real-time</p>
       </div>
 
+      {/* Date Range Selector */}
+      <div className="bg-white border rounded-lg p-4 mb-6">
+        <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
+        <DateRangeSelector
+          value={dateRange}
+          onChange={setDateRange}
+        />
+      </div>
+
       {/* Cash Flow Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-green-50 rounded-lg p-6 border border-green-200">
@@ -166,7 +181,7 @@ export function CashPulse() {
             <div>
               <p className="text-sm text-green-600 font-medium">Cash Inflow</p>
               <p className="text-3xl font-bold text-green-900">{formatCurrency(cashInflow)}</p>
-              <p className="text-sm text-green-600">This month</p>
+              <p className="text-sm text-green-600">Selected period</p>
             </div>
             <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
               <ArrowUp className="w-6 h-6 text-white" />
@@ -178,7 +193,7 @@ export function CashPulse() {
             <div>
               <p className="text-sm text-red-600 font-medium">Cash Outflow</p>
               <p className="text-3xl font-bold text-red-900">{formatCurrency(cashOutflow)}</p>
-              <p className="text-sm text-red-600">This month</p>
+              <p className="text-sm text-red-600">Selected period</p>
             </div>
             <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
               <ArrowDown className="w-6 h-6 text-white" />
@@ -192,7 +207,7 @@ export function CashPulse() {
               <p className={`text-3xl font-bold ${netCashFlow >= 0 ? 'text-blue-900' : 'text-red-900'}`}>
                 {netCashFlow >= 0 ? '+' : ''}{formatCurrency(netCashFlow)}
               </p>
-              <p className="text-sm text-blue-600">This month</p>
+              <p className="text-sm text-blue-600">Selected period</p>
             </div>
             <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
               <TrendingUp className="w-6 h-6 text-white" />
