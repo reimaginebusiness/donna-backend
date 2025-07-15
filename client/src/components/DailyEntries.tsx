@@ -29,8 +29,7 @@ export function DailyEntries() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [dailyEntriesType, setDailyEntriesType] = useState("financial");
-  const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
-  const [entryType, setEntryType] = useState("inflow");
+  const [entryType, setEntryType] = useState("inflow"); // "inflow", "outflow", "credit"
   
   // Export functionality state
   const [exportStartDate, setExportStartDate] = useState<Date>();
@@ -112,6 +111,13 @@ export function DailyEntries() {
       creditForm.setValue("quantity", "0");
     }
   }, [purchaseCategory]);
+
+  // Update financial form type when entry type changes
+  React.useEffect(() => {
+    if (entryType !== "credit") {
+      financialForm.setValue("type", entryType);
+    }
+  }, [entryType]);
 
   const createCashEntryMutation = useMutation({
     mutationFn: async (data: InsertCashEntry) => {
@@ -477,8 +483,186 @@ export function DailyEntries() {
               </div>
             </div>
 
-            {/* Cash Entry Form (Inflow/Outflow) */}
-            {entryType !== "credit" && (
+            {/* Unified Entry Form (Cash & Credit) */}
+            {entryType === "credit" ? (
+              <Form {...creditForm}>
+                <form onSubmit={creditForm.handleSubmit(onCreditSubmit)} className="space-y-4">
+                  <FormField
+                    control={creditForm.control}
+                    name="creditType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Credit Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select credit type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="sale">Credit Sale (Customer owes you)</SelectItem>
+                            <SelectItem value="purchase">Credit Purchase (You owe supplier)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={creditForm.control}
+                    name="customerSupplier"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Party Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Customer/Supplier name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={creditForm.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Amount</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0.00"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={creditForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="What was sold/purchased"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  {/* Purchase Category - Only show for purchases */}
+                  {creditType === "purchase" && (
+                    <FormField
+                      control={creditForm.control}
+                      name="purchaseCategory"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Purchase Category</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select purchase category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="cogs">COGS (Cost of Goods Sold)</SelectItem>
+                              <SelectItem value="assets">Assets</SelectItem>
+                              <SelectItem value="others">Others</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                  
+                  {/* Stock Item Selection - Only show for COGS purchases */}
+                  {creditType === "purchase" && purchaseCategory === "cogs" && (
+                    <>
+                      <FormField
+                        control={creditForm.control}
+                        name="stockItemId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Stock Item</FormLabel>
+                            <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select stock item" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {items.map(item => (
+                                  <SelectItem key={item.id} value={item.id.toString()}>
+                                    {item.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={creditForm.control}
+                        name="quantity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Quantity</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="0"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
+                  
+                  <FormField
+                    control={creditForm.control}
+                    name="dueDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Due Date</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="date"
+                            {...field}
+                            value={typeof field.value === 'string' ? field.value : field.value?.toISOString().split('T')[0] || ''}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <Button 
+                    type="submit"
+                    className="w-full"
+                    disabled={createCreditEntryMutation.isPending}
+                  >
+                    {createCreditEntryMutation.isPending ? "Recording..." : "Record Credit Entry"}
+                  </Button>
+                </form>
+              </Form>
+            ) : (
               <Form {...financialForm}>
                 <form onSubmit={financialForm.handleSubmit(onFinancialSubmit)} className="space-y-4">
                   <FormField
@@ -582,195 +766,6 @@ export function DailyEntries() {
                   </Button>
                 </form>
               </Form>
-            )}
-
-            {/* Credit Entry Form */}
-            {entryType === "credit" && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Credit Entry</CardTitle>
-                  <CardDescription>Record credit sales or purchases</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...creditForm}>
-                    <form onSubmit={creditForm.handleSubmit(onCreditSubmit)} className="space-y-4">
-                      <FormField
-                        control={creditForm.control}
-                        name="creditType"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Credit Type</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select credit type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="sale">Credit Sale (Customer owes you)</SelectItem>
-                                <SelectItem value="purchase">Credit Purchase (You owe supplier)</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={creditForm.control}
-                        name="customerSupplier"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Party Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="Customer/Supplier name"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={creditForm.control}
-                        name="amount"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Amount</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="0.00"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={creditForm.control}
-                        name="description"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Description</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="What was sold/purchased"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      {/* Purchase Category - Only show for purchases */}
-                      {creditType === "purchase" && (
-                        <FormField
-                          control={creditForm.control}
-                          name="purchaseCategory"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Purchase Category</FormLabel>
-                              <Select onValueChange={field.onChange} value={field.value}>
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select purchase category" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  <SelectItem value="cogs">COGS (Cost of Goods Sold)</SelectItem>
-                                  <SelectItem value="assets">Assets</SelectItem>
-                                  <SelectItem value="others">Others</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      )}
-                      
-                      {/* Stock Item Selection - Only show for COGS purchases */}
-                      {creditType === "purchase" && purchaseCategory === "cogs" && (
-                        <>
-                          <FormField
-                            control={creditForm.control}
-                            name="stockItemId"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Stock Item</FormLabel>
-                                <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select stock item" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    {items.map(item => (
-                                      <SelectItem key={item.id} value={item.id.toString()}>
-                                        {item.name}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          
-                          <FormField
-                            control={creditForm.control}
-                            name="quantity"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Quantity</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="number"
-                                    placeholder="0"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </>
-                      )}
-                      
-                      <FormField
-                        control={creditForm.control}
-                        name="dueDate"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Due Date</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="date"
-                                {...field}
-                                value={typeof field.value === 'string' ? field.value : field.value?.toISOString().split('T')[0] || ''}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <Button 
-                        type="submit"
-                        className="w-full"
-                        disabled={createCreditEntryMutation.isPending}
-                      >
-                        {createCreditEntryMutation.isPending ? "Recording..." : "Record Credit Entry"}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
             )}
             
             {/* Export Section for Financial */}
