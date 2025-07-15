@@ -1029,7 +1029,7 @@ export function DailyEntries() {
                         {filterStartDate ? format(filterStartDate, "PPP") : "Select start date"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
+                    <PopoverContent className="w-auto p-0" align="start" side="bottom" sideOffset={4}>
                       <Calendar
                         mode="single"
                         selected={filterStartDate}
@@ -1053,7 +1053,7 @@ export function DailyEntries() {
                         {filterEndDate ? format(filterEndDate, "PPP") : "Select end date"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
+                    <PopoverContent className="w-auto p-0" align="start" side="bottom" sideOffset={4}>
                       <Calendar
                         mode="single"
                         selected={filterEndDate}
