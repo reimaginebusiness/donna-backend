@@ -6,12 +6,13 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
-### July 15, 2025 - Date-Aware Chatbot & P&L Fixes
-- **Date-Aware Chatbot**: Successfully implemented period-specific AI insights that filter business data by selected date range
-- **P&L COGS Fix**: Fixed Profit & Loss statement to properly recognize both "COGS" and "COGS/COS" categories
-- **Component Integration**: Updated all tab components to notify parent when date ranges change for unified chatbot context
-- **API Request Fix**: Resolved chatbot API connection issue by correcting request format in ChatBot component
-- **Enhanced Error Handling**: Improved error handling and debugging for better user experience
+### July 15, 2025 - Application Debugging & Deployment Preparation
+- **Database Schema Fix**: Resolved schema sync issues by removing obsolete due_date column from credit_entries table
+- **Component Error Fixes**: Fixed AgentDashboard priority variant error and CashPulse date parsing issues
+- **API Testing**: Thoroughly tested all CRUD operations - inventory, cash entries, credit entries, transactions, and business drivers
+- **AI Integration**: Verified OpenAI API integration for business insights, chat functionality, and recommendations
+- **Export Functionality**: Tested and confirmed all export features (CSV/JSON) for cash flow, inventory, credit, and transaction reports
+- **Deployment Readiness**: Confirmed production build process and identified deployment requirements
 
 ## User Preferences
 
