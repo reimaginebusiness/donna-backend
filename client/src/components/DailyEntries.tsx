@@ -40,6 +40,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const [filterStartDate, setFilterStartDate] = useState<Date>();
   const [filterEndDate, setFilterEndDate] = useState<Date>();
   const [showDateFilter, setShowDateFilter] = useState(false);
+  
+  // Calendar popover state
+  const [financialDateOpen, setFinancialDateOpen] = useState(false);
+  const [stockDateOpen, setStockDateOpen] = useState(false);
 
   // Initialize with current month for date filtering
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>(() => {
@@ -464,7 +468,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <Popover>
+                      <Popover open={financialDateOpen} onOpenChange={setFinancialDateOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
@@ -484,7 +488,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                           <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={field.onChange}
+                            onSelect={(date) => {
+                              field.onChange(date);
+                              setFinancialDateOpen(false);
+                            }}
                             initialFocus
                           />
                         </PopoverContent>
@@ -643,7 +650,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <Popover>
+                      <Popover open={stockDateOpen} onOpenChange={setStockDateOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
@@ -663,7 +670,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                           <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={field.onChange}
+                            onSelect={(date) => {
+                              field.onChange(date);
+                              setStockDateOpen(false);
+                            }}
                             initialFocus
                           />
                         </PopoverContent>
