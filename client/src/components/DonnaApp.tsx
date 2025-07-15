@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { AgentDashboard } from "./AgentDashboard";
 import { DailyEntries } from "./DailyEntries";
 import { StockTracker } from "./StockTracker";
@@ -13,6 +13,15 @@ type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "pro
 
 export function DonnaApp() {
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
+  const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
+    start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
+  });
+
+  // Handle date range changes from child components
+  const handleDateRangeChange = (dateRange: { start: Date; end: Date }) => {
+    setCurrentDateRange(dateRange);
+  };
 
   const tabs = [
     { id: "daily-entries", label: "Daily Entries", icon: Edit },
@@ -54,17 +63,17 @@ export function DonnaApp() {
 
         {/* Content */}
         <div className="bg-white rounded-xl shadow-sm border">
-          {activeTab === "agent" && <AgentDashboard />}
-          {activeTab === "daily-entries" && <DailyEntries />}
-          {activeTab === "stock-tracker" && <StockTracker />}
-          {activeTab === "cash-pulse" && <CashPulse />}
-          {activeTab === "profit-lens" && <ProfitLens />}
-          {activeTab === "business-drivers" && <BusinessDrivers />}
+          {activeTab === "agent" && <AgentDashboard onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "daily-entries" && <DailyEntries onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "stock-tracker" && <StockTracker onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "cash-pulse" && <CashPulse onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "profit-lens" && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "business-drivers" && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
         </div>
       </div>
       
       {/* ChatGPT Chat Bot */}
-      <ChatBotToggle />
+      <ChatBotToggle dateRange={currentDateRange} />
     </div>
   );
 }

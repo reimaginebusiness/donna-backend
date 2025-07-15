@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -174,7 +174,11 @@ interface AIInsight {
   recommendations: string[];
 }
 
-export function AgentDashboard() {
+interface AgentDashboardProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
   const [selectedAgent, setSelectedAgent] = useState("all");
   const [insights, setInsights] = useState(AGENT_INSIGHTS);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -187,6 +191,11 @@ export function AgentDashboard() {
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
+
+  // Notify parent component when date range changes
+  useEffect(() => {
+    onDateRangeChange?.(dateRange);
+  }, [dateRange, onDateRangeChange]);
 
   // Fetch AI insights from the server with date range
   const { data: aiInsights, isLoading: aiLoading, refetch } = useQuery<AIInsight[]>({

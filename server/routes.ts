@@ -288,28 +288,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Chat endpoint
   app.post("/api/ai/chat", async (req, res) => {
     try {
-      const { message } = req.body;
+      const { message, dateRange } = req.body;
       
       if (!message) {
         return res.status(400).json({ message: "Message is required" });
       }
 
       // Get business context for AI
-      const [items, transactions, cashEntries, creditEntries] = await Promise.all([
+      const [items, allTransactions, allCashEntries, allCreditEntries] = await Promise.all([
         storage.getInventoryItems(),
         storage.getTransactions(),
         storage.getCashEntries(),
         storage.getCreditEntries()
       ]);
 
+      // Filter data by date range if provided
+      let filteredData = {
+        transactions: allTransactions,
+        cashEntries: allCashEntries,
+        creditEntries: allCreditEntries
+      };
+
+      if (dateRange) {
+        const startDate = new Date(dateRange.start);
+        const endDate = new Date(dateRange.end);
+        
+        filteredData = {
+          transactions: allTransactions.filter(t => {
+            const transactionDate = new Date(t.date);
+            return transactionDate >= startDate && transactionDate <= endDate;
+          }),
+          cashEntries: allCashEntries.filter(entry => {
+            const entryDate = new Date(entry.date);
+            return entryDate >= startDate && entryDate <= endDate;
+          }),
+          creditEntries: allCreditEntries.filter(entry => {
+            const entryDate = new Date(entry.date);
+            return entryDate >= startDate && entryDate <= endDate;
+          })
+        };
+      }
+
       const businessContext = {
         inventory: items.length,
-        transactions: transactions.length,
-        cashEntries: cashEntries.length,
-        creditEntries: creditEntries.length,
-        totalCash: cashEntries.reduce((sum, entry) => {
+        transactions: filteredData.transactions.length,
+        cashEntries: filteredData.cashEntries.length,
+        creditEntries: filteredData.creditEntries.length,
+        totalCash: filteredData.cashEntries.reduce((sum, entry) => {
           return entry.type === "inflow" ? sum + parseFloat(entry.amount) : sum - parseFloat(entry.amount);
-        }, 0)
+        }, 0),
+        dateRange: dateRange ? {
+          start: dateRange.start,
+          end: dateRange.end,
+          periodSummary: `Data filtered for period: ${new Date(dateRange.start).toLocaleDateString()} to ${new Date(dateRange.end).toLocaleDateString()}`
+        } : null,
+        periodData: filteredData
       };
 
       const response = await generateChatResponse(message, businessContext);

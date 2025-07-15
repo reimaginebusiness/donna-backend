@@ -4,7 +4,11 @@ import { formatCurrency } from "@/lib/utils";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 import type { CashEntry } from "@shared/schema";
 
-export function ProfitLens() {
+interface ProfitLensProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
     queryKey: ["/api/cash-entries"],
   });

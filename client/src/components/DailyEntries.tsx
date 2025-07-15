@@ -25,7 +25,11 @@ import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
 import { CalendarIcon, Download, Trash2, Filter, FileText } from "lucide-react";
 
-export function DailyEntries() {
+interface DailyEntriesProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [dailyEntriesType, setDailyEntriesType] = useState("financial");

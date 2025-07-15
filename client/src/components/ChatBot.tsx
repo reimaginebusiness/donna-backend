@@ -17,9 +17,13 @@ interface ChatMessage {
 interface ChatBotProps {
   isOpen: boolean;
   onToggle: () => void;
+  dateRange?: {
+    start: Date;
+    end: Date;
+  };
 }
 
-export function ChatBot({ isOpen, onToggle }: ChatBotProps) {
+export function ChatBot({ isOpen, onToggle, dateRange }: ChatBotProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -41,7 +45,14 @@ export function ChatBot({ isOpen, onToggle }: ChatBotProps) {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
-      const response = await apiRequest("POST", "/api/ai/chat", { message });
+      const payload: any = { message };
+      if (dateRange) {
+        payload.dateRange = {
+          start: dateRange.start.toISOString(),
+          end: dateRange.end.toISOString()
+        };
+      }
+      const response = await apiRequest("POST", "/api/ai/chat", payload);
       return response.json();
     },
     onSuccess: (data) => {
@@ -222,12 +233,19 @@ export function ChatBot({ isOpen, onToggle }: ChatBotProps) {
   );
 }
 
-export function ChatBotToggle() {
+interface ChatBotToggleProps {
+  dateRange?: {
+    start: Date;
+    end: Date;
+  };
+}
+
+export function ChatBotToggle({ dateRange }: ChatBotToggleProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <ChatBot isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />
+      <ChatBot isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} dateRange={dateRange} />
       
       {!isOpen && (
         <Button

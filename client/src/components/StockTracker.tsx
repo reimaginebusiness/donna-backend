@@ -29,7 +29,11 @@ const UNITS = [
   { value: "box", label: "Box" },
 ];
 
-export function StockTracker() {
+interface StockTrackerProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
   const [stockSubTab, setStockSubTab] = useState("inventory");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");

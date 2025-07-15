@@ -10,7 +10,11 @@ import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-se
 import type { CashEntry, CreditEntry } from "@shared/schema";
 import { format } from "date-fns";
 
-export function CashPulse() {
+interface CashPulseProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [settlementDialog, setSettlementDialog] = useState<{

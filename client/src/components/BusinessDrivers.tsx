@@ -107,7 +107,11 @@ const PREDEFINED_METRICS = {
   ]
 };
 
-export function BusinessDrivers() {
+interface BusinessDriversProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>([]);
   const [metricValues, setMetricValues] = useState<Record<string, string>>({});

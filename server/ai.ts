@@ -399,41 +399,76 @@ export async function generateCashFlowAnalysis(cashEntries: any[]): Promise<stri
 
 export async function generateChatResponse(message: string, businessContext: any): Promise<string> {
   try {
-    const prompt = `
-    You are Donna, an AI business assistant integrated into a comprehensive business management application called "The Donna". 
+    if (!process.env.OPENAI_API_KEY) {
+      return "I'm sorry, but I don't have access to the AI service right now. Please check with your administrator about API key configuration.";
+    }
 
+    // Build period-specific context
+    let periodContext = "";
+    if (businessContext.dateRange) {
+      const { start, end } = businessContext.dateRange;
+      const startDate = new Date(start).toLocaleDateString();
+      const endDate = new Date(end).toLocaleDateString();
+      
+      const periodRevenue = businessContext.periodData.cashEntries
+        .filter((entry: any) => entry.type === "inflow" && (entry.category === "Sales" || entry.category === "Revenue"))
+        .reduce((sum: number, entry: any) => sum + parseFloat(entry.amount), 0);
+      
+      const periodExpenses = businessContext.periodData.cashEntries
+        .filter((entry: any) => entry.type === "outflow")
+        .reduce((sum: number, entry: any) => sum + parseFloat(entry.amount), 0);
+      
+      const netCashFlow = businessContext.periodData.cashEntries
+        .filter((entry: any) => entry.type === "inflow")
+        .reduce((sum: number, entry: any) => sum + parseFloat(entry.amount), 0) - periodExpenses;
+      
+      const creditSales = businessContext.periodData.creditEntries
+        .filter((entry: any) => entry.creditType === "sale")
+        .reduce((sum: number, entry: any) => sum + parseFloat(entry.amount), 0);
+      
+      periodContext = `
+      
+      PERIOD ANALYSIS (${startDate} to ${endDate}):
+      - Revenue: ₹${periodRevenue}
+      - Expenses: ₹${periodExpenses}
+      - Net Cash Flow: ₹${netCashFlow}
+      - Credit Sales: ₹${creditSales}
+      - Stock Transactions: ${businessContext.periodData.transactions.length}
+      - Cash Entries: ${businessContext.periodData.cashEntries.length}
+      - Credit Entries: ${businessContext.periodData.creditEntries.length}
+      
+      When answering questions about profitability, sales, or performance, focus on this specific period unless the user asks for overall business data.`;
+    }
+
+    const systemMessage = `You are an AI business assistant for "The Donna", a comprehensive business management application. 
+    
     Current business context:
-    ${JSON.stringify(businessContext, null, 2)}
+    - Inventory items: ${businessContext.inventory}
+    - Transactions: ${businessContext.transactions}
+    - Cash entries: ${businessContext.cashEntries}
+    - Credit entries: ${businessContext.creditEntries}
+    - Total cash on hand: ₹${businessContext.totalCash}
+    ${periodContext}
+    
+    You help users understand their business data, provide insights, and assist with using The Donna features. 
+    Be helpful, professional, and focus on actionable business advice. Always use Indian Rupees (₹) for currency.
+    Keep responses concise and practical.
+    
+    When users ask about performance, profitability, or business metrics, reference the specific period data if available.`;
 
-    User question: "${message}"
-
-    You have access to the user's business data including:
-    - Inventory items and stock levels
-    - Cash flow entries (inflows and outflows)
-    - Credit entries (receivables and payables)
-    - Transaction history
-    - Business insights and recommendations
-
-    Provide a helpful, conversational response that:
-    1. Directly addresses the user's question
-    2. Uses their actual business data when relevant
-    3. Offers actionable advice or insights
-    4. Maintains a friendly, supportive tone
-    5. Suggests specific features in The Donna that could help
-
-    Keep responses concise but informative. Use Indian Rupees (₹) for monetary values.
-    `;
-
-    const response = await openai.chat.completions.create({
+    const completion = await openai.chat.completions.create({
       model: "gpt-4o",
-      messages: [{ role: "user", content: prompt }],
+      messages: [
+        { role: "system", content: systemMessage },
+        { role: "user", content: message }
+      ],
       temperature: 0.7,
-      max_tokens: 500,
+      max_tokens: 300
     });
 
-    return response.choices[0].message.content || "I apologize, but I'm having trouble processing your request right now. Please try again.";
+    return completion.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response. Please try again.";
   } catch (error) {
     console.error('Error generating chat response:', error);
-    return "I'm temporarily unavailable. Please try again in a moment or check your connection.";
+    return "I'm experiencing technical difficulties. Please try again in a moment.";
   }
 }
