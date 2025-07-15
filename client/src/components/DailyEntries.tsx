@@ -566,10 +566,6 @@ export function DailyEntries() {
                           <SelectItem value="Revenue">Revenue</SelectItem>
                           <SelectItem value="COGS">COGS</SelectItem>
                           <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>
-                          <SelectItem value="Marketing">Marketing</SelectItem>
-                          <SelectItem value="Rent">Rent</SelectItem>
-                          <SelectItem value="Utilities">Utilities</SelectItem>
-                          <SelectItem value="Salaries">Salaries</SelectItem>
                           <SelectItem value="Assets">Assets</SelectItem>
                           <SelectItem value="Others">Others</SelectItem>
                         </SelectContent>
