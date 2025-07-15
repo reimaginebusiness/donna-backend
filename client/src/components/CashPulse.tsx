@@ -31,10 +31,13 @@ export function CashPulse() {
   // Mutation for settling credit entries
   const settleCreditMutation = useMutation({
     mutationFn: async (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
-      return await apiRequest("POST", `/api/credit-entries/${data.creditId}/settle`, {
-        settlementDate: data.settlementDate.toISOString(),
-        settlementAmount: data.settlementAmount,
-        paymentMethod: data.paymentMethod
+      return await apiRequest(`/api/credit-entries/${data.creditId}/settle`, {
+        method: "POST",
+        body: JSON.stringify({
+          settlementDate: data.settlementDate.toISOString(),
+          settlementAmount: data.settlementAmount,
+          paymentMethod: data.paymentMethod
+        })
       });
     },
     onSuccess: () => {
@@ -78,14 +81,29 @@ export function CashPulse() {
     entry.creditType === "sale" && !entry.isSettled
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+    
+    // Try to get a valid date from either date or dueDate fields
+    let entryDate;
+    try {
+      entryDate = entry.date ? new Date(entry.date) : 
+                 (entry as any).dueDate ? new Date((entry as any).dueDate) : 
+                 new Date();
+      // Check if the date is valid
+      if (isNaN(entryDate.getTime())) {
+        entryDate = new Date();
+      }
+    } catch (e) {
+      entryDate = new Date();
+    }
+    
     return {
       id: entry.id,
       company: entry.customerSupplier,
       invoice: `INV-${entry.id}`,
       amount: remainingAmount,
       originalAmount: parseFloat(entry.amount),
-      dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
-      status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending",
+      dueDate: format(entryDate, "MMM dd, yyyy"),
+      status: entryDate < new Date() ? "overdue" : "pending",
       creditEntry: entry
     };
   });
@@ -94,14 +112,29 @@ export function CashPulse() {
     entry.creditType === "purchase" && !entry.isSettled
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+    
+    // Try to get a valid date from either date or dueDate fields
+    let entryDate;
+    try {
+      entryDate = entry.date ? new Date(entry.date) : 
+                 (entry as any).dueDate ? new Date((entry as any).dueDate) : 
+                 new Date();
+      // Check if the date is valid
+      if (isNaN(entryDate.getTime())) {
+        entryDate = new Date();
+      }
+    } catch (e) {
+      entryDate = new Date();
+    }
+    
     return {
       id: entry.id,
       company: entry.customerSupplier,
       bill: `BILL-${entry.id}`,
       amount: remainingAmount,
       originalAmount: parseFloat(entry.amount),
-      dueDate: format(new Date(entry.dueDate), "MMM dd, yyyy"),
-      status: new Date(entry.dueDate) < new Date() ? "overdue" : "pending",
+      dueDate: format(entryDate, "MMM dd, yyyy"),
+      status: entryDate < new Date() ? "overdue" : "pending",
       creditEntry: entry
     };
   });
