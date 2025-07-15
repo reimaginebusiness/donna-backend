@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { CategorySelector } from "@/components/ui/category-selector";
 
 interface EditItemDialogProps {
   open: boolean;
@@ -142,7 +143,11 @@ export function EditItemDialog({ open, onOpenChange, item }: EditItemDialogProps
                 <FormItem>
                   <FormLabel>Category</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter category" {...field} />
+                    <CategorySelector
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      placeholder="Select or create category"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
