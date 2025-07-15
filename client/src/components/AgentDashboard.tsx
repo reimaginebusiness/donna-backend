@@ -1,182 +1,350 @@
-import { Shield, Megaphone, TrendingUp, Settings, Plus, RefreshCw, AlertTriangle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useMemo } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Brain, CheckCircle, AlertTriangle, Clock, TrendingUp, DollarSign, Users, Zap, Star } from "lucide-react";
 
-interface BusinessInsight {
-  agent: string;
-  priority: "High Priority" | "Medium Priority" | "Low Priority" | "Info";
-  message: string;
-  actionsTaken: number;
-  savingsGenerated: number;
-  recommendations: string[];
-}
+const AI_AGENTS = [
+  {
+    id: "cash-flow-guardian",
+    name: "Cash Flow Guardian",
+    emoji: "💰",
+    description: "Monitors cash flow and liquidity",
+    color: "from-green-500 to-emerald-600",
+    bgColor: "bg-green-50",
+    textColor: "text-green-700"
+  },
+  {
+    id: "profit-maximizer", 
+    name: "Profit Maximizer",
+    emoji: "📈",
+    description: "Optimizes profitability and margins",
+    color: "from-blue-500 to-cyan-600",
+    bgColor: "bg-blue-50",
+    textColor: "text-blue-700"
+  },
+  {
+    id: "sales-coach",
+    name: "Sales Coach", 
+    emoji: "🚀",
+    description: "Drives sales performance and growth",
+    color: "from-purple-500 to-pink-600",
+    bgColor: "bg-purple-50",
+    textColor: "text-purple-700"
+  },
+  {
+    id: "efficiency-orchestrator",
+    name: "Efficiency Orchestrator",
+    emoji: "⚡",
+    description: "Streamlines operations and processes",
+    color: "from-orange-500 to-red-600", 
+    bgColor: "bg-orange-50",
+    textColor: "text-orange-700"
+  },
+  {
+    id: "growth-catalyst",
+    name: "Growth Catalyst",
+    emoji: "🌟",
+    description: "Identifies expansion opportunities",
+    color: "from-indigo-500 to-purple-600",
+    bgColor: "bg-indigo-50", 
+    textColor: "text-indigo-700"
+  }
+];
+
+const AGENT_INSIGHTS = {
+  "cash-flow-guardian": [
+    {
+      id: 1,
+      agentId: "cash-flow-guardian",
+      message: "💸 You've got ₹5,600 on hand — nice! Your cash flow is steady this week.",
+      priority: "Medium",
+      actionable: true,
+      completed: false,
+      timestamp: new Date().toISOString()
+    },
+    {
+      id: 2,
+      agentId: "cash-flow-guardian",
+      message: "🔄 ₹2,400 in receivables due this week. Consider gentle follow-ups to keep cash flowing.",
+      priority: "High",
+      actionable: true,
+      completed: false,
+      timestamp: new Date().toISOString()
+    }
+  ],
+  "profit-maximizer": [
+    {
+      id: 3,
+      agentId: "profit-maximizer",
+      message: "🎉 Great news! Your profit margin hit 35% this week — that's ₹1,200 more than last week!",
+      priority: "Low",
+      actionable: false,
+      completed: false,
+      timestamp: new Date().toISOString()
+    },
+    {
+      id: 4,
+      agentId: "profit-maximizer",
+      message: "📊 Your top-performing products are generating solid margins. Consider promoting these high-margin items more.",
+      priority: "Medium", 
+      actionable: true,
+      completed: false,
+      timestamp: new Date().toISOString()
+    }
+  ],
+  "sales-coach": [
+    {
+      id: 5,
+      agentId: "sales-coach",
+      message: "🚀 Sales momentum is building! You've processed 15 orders this week with an average value of ₹340.",
+      priority: "Low",
+      actionable: false,
+      completed: false,
+      timestamp: new Date().toISOString()
+    },
+    {
+      id: 6,
+      agentId: "sales-coach",
+      message: "📈 Your conversion rate is up 12% from last week. Time to capitalize on this momentum!",
+      priority: "Medium",
+      actionable: true,
+      completed: false,
+      timestamp: new Date().toISOString()
+    }
+  ],
+  "efficiency-orchestrator": [
+    {
+      id: 7,
+      agentId: "efficiency-orchestrator",
+      message: "⚡ You processed 15 orders efficiently today with minimal delays. Great operational rhythm!",
+      priority: "Low",
+      actionable: false,
+      completed: false,
+      timestamp: new Date().toISOString()
+    },
+    {
+      id: 8,
+      agentId: "efficiency-orchestrator",
+      message: "🔧 I've identified 3 inventory items that need reordering to prevent stockouts.",
+      priority: "High",
+      actionable: true,
+      completed: false,
+      timestamp: new Date().toISOString()
+    }
+  ],
+  "growth-catalyst": [
+    {
+      id: 9,
+      agentId: "growth-catalyst",
+      message: "🌟 Time to expand! Your consistent profits show growth potential in new product categories.",
+      priority: "Medium",
+      actionable: true,
+      completed: false,
+      timestamp: new Date().toISOString()
+    },
+    {
+      id: 10,
+      agentId: "growth-catalyst",
+      message: "💡 Based on your cash flow patterns, you could support a 20% inventory expansion.",
+      priority: "Low",
+      actionable: false,
+      completed: false,
+      timestamp: new Date().toISOString()
+    }
+  ]
+};
+
+const priorityConfig = {
+  "High": { variant: "destructive" as const, color: "text-red-600" },
+  "Medium": { variant: "default" as const, color: "text-blue-600" },
+  "Low": { variant: "secondary" as const, color: "text-green-600" }
+};
 
 export function AgentDashboard() {
-  const { data: insights, isLoading, error, refetch } = useQuery<BusinessInsight[]>({
-    queryKey: ["/api/ai/business-insights"],
-    refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
-  });
+  const [selectedAgent, setSelectedAgent] = useState("all");
+  const [insights, setInsights] = useState(AGENT_INSIGHTS);
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case "High Priority": return "bg-red-500";
-      case "Medium Priority": return "bg-yellow-500"; 
-      case "Low Priority": return "bg-blue-500";
-      default: return "bg-gray-500";
+  // Filter insights based on selected agent
+  const filteredInsights = useMemo(() => {
+    if (selectedAgent === "all") {
+      return Object.values(insights).flat().sort((a, b) => {
+        const priorityOrder = { "High": 3, "Medium": 2, "Low": 1 };
+        return priorityOrder[b.priority] - priorityOrder[a.priority];
+      });
     }
+    return insights[selectedAgent] || [];
+  }, [selectedAgent, insights]);
+
+  // Calculate metrics
+  const allInsights = Object.values(insights).flat();
+  const activeInsights = allInsights.length;
+  const completedActions = allInsights.filter(insight => insight.completed).length;
+  const highPriorityCount = allInsights.filter(insight => insight.priority === "High").length;
+
+  // Mark insight as completed
+  const markInsightCompleted = (insightId: number) => {
+    setInsights(prev => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach(agentId => {
+        updated[agentId] = updated[agentId].map(insight => 
+          insight.id === insightId ? { ...insight, completed: true } : insight
+        );
+      });
+      return updated;
+    });
   };
 
-  const getAgentIcon = (agent: string) => {
-    switch (agent) {
-      case "Cash Flow Guardian": return Shield;
-      case "Sales Coach": return Megaphone;
-      case "Profit Maximizer": return TrendingUp;
-      case "Efficiency Orchestrator": return Settings;
-      default: return Settings;
-    }
-  };
-
-  const handleRefresh = () => {
-    refetch();
-  };
-
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-center h-64">
-          <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
-          <span className="ml-2 text-muted-foreground">Loading AI insights...</span>
-        </div>
+  return (
+    <div className="p-8">
+      <div className="mb-8">
+        <h2 className="text-3xl font-bold text-slate-900 mb-2">Agent Dashboard</h2>
+        <p className="text-slate-600 text-lg">Your AI-powered business intelligence team</p>
       </div>
-    );
-  }
 
-  if (error) {
-    return (
-      <div className="space-y-6">
+      {/* Agent Performance Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <AlertTriangle className="h-12 w-12 mx-auto text-red-500 mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Unable to Load AI Insights</h3>
-              <p className="text-muted-foreground mb-4">
-                There was an error connecting to the AI service. Please check your OpenAI API key configuration.
-              </p>
-              <Button onClick={handleRefresh} variant="outline">
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Retry
-              </Button>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-600">Active Insights</p>
+                <p className="text-2xl font-bold text-slate-900">{activeInsights}</p>
+              </div>
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Brain className="h-6 w-6 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-600">Completed Actions</p>
+                <p className="text-2xl font-bold text-green-600">{completedActions}</p>
+              </div>
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <CheckCircle className="h-6 w-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-600">High Priority</p>
+                <p className="text-2xl font-bold text-red-600">{highPriorityCount}</p>
+              </div>
+              <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                <AlertTriangle className="h-6 w-6 text-red-600" />
+              </div>
             </div>
           </CardContent>
         </Card>
       </div>
-    );
-  }
 
-  const totalInsights = insights?.length || 0;
-  const totalActions = insights?.reduce((sum, insight) => sum + insight.actionsTaken, 0) || 0;
-  const totalSavings = insights?.reduce((sum, insight) => sum + insight.savingsGenerated, 0) || 0;
-  const activeAgents = new Set(insights?.map(insight => insight.agent)).size || 0;
-
-  const metrics = [
-    { label: "Actions Taken", value: totalActions.toString(), color: "text-slate-900" },
-    { label: "Savings Generated", value: `₹${totalSavings.toFixed(0)}`, color: "text-green-600" },
-    { label: "Active Agents", value: activeAgents.toString(), color: "text-blue-600" },
-    { label: "Total Insights", value: totalInsights.toString(), color: "text-purple-600" },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">AI Business Insights</h2>
-          <p className="text-muted-foreground">Your intelligent business advisors working 24/7</p>
+      {/* Agent Filter Navigation */}
+      <div className="mb-8">
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setSelectedAgent("all")}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              selectedAgent === "all"
+                ? "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            All Agents
+          </button>
+          {AI_AGENTS.map((agent) => (
+            <button
+              key={agent.id}
+              onClick={() => setSelectedAgent(agent.id)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                selectedAgent === agent.id
+                  ? `bg-gradient-to-r ${agent.color} text-white`
+                  : `${agent.bgColor} ${agent.textColor} hover:opacity-80`
+              }`}
+            >
+              {agent.emoji} {agent.name}
+            </button>
+          ))}
         </div>
-        <Button onClick={handleRefresh} variant="outline" size="sm">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Refresh
-        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {metrics.map((metric, index) => (
-          <Card key={index}>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">{metric.label}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className={`text-2xl font-bold ${metric.color}`}>{metric.value}</div>
-              <p className="text-xs text-muted-foreground">Real-time data</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {insights?.map((insight, index) => {
-          const IconComponent = getAgentIcon(insight.agent);
+      {/* Insight Display Cards */}
+      <div className="space-y-4">
+        {filteredInsights.map((insight) => {
+          const agent = AI_AGENTS.find(a => a.id === insight.agentId);
+          if (!agent) return null;
+          
           return (
-            <Card key={index} className="border-l-4" style={{ borderLeftColor: getPriorityColor(insight.priority).replace('bg-', '') }}>
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <IconComponent className="h-4 w-4" />
-                    <CardTitle className="text-sm">{insight.agent}</CardTitle>
+            <Card key={insight.id} className="mb-4">
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-10 h-10 rounded-lg ${agent.bgColor} flex items-center justify-center`}>
+                      <span className="text-lg">{agent.emoji}</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-slate-900">{agent.name}</h4>
+                      <p className="text-sm text-slate-500">
+                        {new Date(insight.timestamp).toLocaleDateString()}
+                      </p>
+                    </div>
                   </div>
-                  <Badge variant="outline" className={`${getPriorityColor(insight.priority)} text-white`}>
+                  <Badge 
+                    variant={priorityConfig[insight.priority].variant}
+                    className="text-xs"
+                  >
                     {insight.priority}
                   </Badge>
                 </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">{insight.message}</p>
                 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-blue-600">{insight.actionsTaken}</div>
-                    <div className="text-xs text-muted-foreground">Actions Taken</div>
+                <p className="text-slate-700 mb-4 leading-relaxed">
+                  {insight.message}
+                </p>
+                
+                {insight.actionable && (
+                  <div className="flex space-x-2">
+                    <Button 
+                      size="sm" 
+                      onClick={() => markInsightCompleted(insight.id)}
+                      disabled={insight.completed}
+                      className="bg-green-600 hover:bg-green-700"
+                    >
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      {insight.completed ? "Done" : "Mark Done"}
+                    </Button>
+                    <Button size="sm" variant="outline">
+                      <Clock className="h-4 w-4 mr-2" />
+                      Later
+                    </Button>
                   </div>
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">₹{insight.savingsGenerated.toFixed(0)}</div>
-                    <div className="text-xs text-muted-foreground">Savings Generated</div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="text-sm font-medium">AI Recommendations:</div>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    {insight.recommendations.map((rec, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="text-blue-500">•</span>
-                        {rec}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Button variant="outline" size="sm" className="w-full">
-                  View Details
-                </Button>
+                )}
               </CardContent>
             </Card>
           );
         })}
       </div>
 
-      {insights?.length === 0 && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <Settings className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No AI Insights Available</h3>
-              <p className="text-muted-foreground">
-                Add business data (inventory, transactions, cash entries) to generate AI-powered insights.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+      {filteredInsights.length === 0 && (
+        <div className="text-center py-12">
+          <div className="text-slate-400 mb-4">
+            <Brain className="h-12 w-12 mx-auto" />
+          </div>
+          <h3 className="text-lg font-semibold text-slate-900 mb-2">No insights available</h3>
+          <p className="text-slate-600">
+            {selectedAgent === "all" 
+              ? "Your AI agents are processing business data to generate insights."
+              : `${AI_AGENTS.find(a => a.id === selectedAgent)?.name} is analyzing your business data.`
+            }
+          </p>
+        </div>
       )}
     </div>
   );

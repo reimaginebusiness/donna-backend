@@ -1,0 +1,89 @@
+Here are the core AI Agents and their primary functions:
+
+Cash Flow Guardian
+
+Purpose: To ensure the business maintains healthy liquidity and avoids cash shortages. It acts as your proactive cash flow manager.
+
+What it does:
+
+Monitors Liquidity: Continuously tracks all cash inflows and outflows.
+
+Identifies Overdues: Flags outstanding receivables (e.g., "Account receivables overdue by ₹12,450").
+
+Proactive Alerts: Provides timely warnings about potential cash shortfalls or opportunities.
+
+Reconciliation & Validation: Integrates with bank accounts and UPI to validate in-app cash tracking against real-world transactions.
+
+Actionable Recommendations: Suggests immediate follow-up on overdue payments (e.g., "Recommend immediate follow-up on 3 clients") or advises on optimizing working capital.
+
+Profit Maximizer
+
+Purpose: To enhance the business's profitability by optimizing revenue and managing costs.
+
+What it does:
+
+Margin Optimization: Analyzes revenue streams, cost of goods sold, and operating expenses to identify opportunities for margin improvement.
+
+Pricing Insights: Provides data-driven insights on pricing strategies (e.g., "Adjusting pricing on Service Y could increase monthly profits by ₹2,340").
+
+Cost Analysis: Pinpoints areas where expenses can be reduced without impacting quality or growth.
+
+Impact Simulation: Allows users to "Simulate Impact" of proposed changes before implementation.
+
+Sales Coach
+
+Purpose: To connect financial performance directly to sales activities and provide strategies for revenue growth.
+
+What it does:
+
+Optimizes Revenue: Analyzes sales data, customer segments, and product performance.
+
+Identifies Opportunities: Highlights high-margin products (e.g., "Opportunity: Product X shows 35% higher margins") or customer segments for targeted efforts.
+
+Campaign Recommendations: Recommends creating specific campaigns to boost sales or engage existing customers (e.g., "Recommend promoting to existing customers", "Create Campaign" button).
+
+Performance Analytics: Offers deeper "View Analytics" into sales trends and customer behavior.
+
+Efficiency Orchestrator
+
+Purpose: To streamline operational processes, reduce waste, and improve resource utilization, directly impacting the bottom line.
+
+What it does:
+
+Process Optimization: Identifies bottlenecks and inefficiencies in business operations.
+
+Automation Recommendations: Suggests areas where automation can save time and money (e.g., "Automate inventory reordering for 5 items to save 3 hours weekly").
+
+Resource Allocation: Provides insights into optimal use of staff, inventory, and other resources.
+
+Actionable Setups: Guides users through "Setup Automation" or allows them to "View Items" for optimization.
+
+Growth Catalyst
+
+Purpose: To identify strategic investment opportunities and guide capital allocation for sustainable business expansion.
+
+What it does:
+
+Investment Opportunity Identification: Analyzes market trends, internal capacity, and financial health to suggest growth avenues.
+
+Scenario Planning: Helps model the financial impact of expansion plans, new product launches, or market entries.
+
+Capital Allocation Guidance: Advises on the most effective use of funds for scaling the business.
+
+Compliance Compass
+
+Purpose: To proactively manage and simplify complex regulatory and tax compliance requirements for Indian businesses, preventing penalties and ensuring legal adherence.
+
+What it does:
+
+Proactive Reminders & Deadlines: Tracks upcoming tax (GST, TDS, Advance Tax) and licensing deadlines specific to the business and its location (e.g., Shop & Establishment Act for Meghalaya).
+
+Automated Estimation: Estimates tax amounts due based on recorded transactions and business activity.
+
+Return Type Identification: Specifies which exact return types need to be filed.
+
+Optimal Payment Timing: Provides intelligent suggestions for when to make payments, considering the business's current cash flow.
+
+Processing Time & Urgency: Highlights expected processing times for filings and the urgency of specific tasks.
+
+Risk Monitoring: Identifies potential compliance risks (e.g., unmatched invoices, missing documentation) and suggests corrective actions for audit readiness.

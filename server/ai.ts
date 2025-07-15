@@ -93,15 +93,17 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
     - Cost reduction
     - Process improvements
 
-    Return as JSON array with format:
-    [
-      {
-        "agent": "Cash Flow Guardian",
-        "priority": "High Priority",
-        "message": "specific observation with numbers",
-        "recommendations": ["action 1", "action 2"]
-      }
-    ]
+    Return as JSON object with 'insights' array:
+    {
+      "insights": [
+        {
+          "agent": "Cash Flow Guardian",
+          "priority": "High Priority",
+          "message": "specific observation with numbers",
+          "recommendations": ["action 1", "action 2"]
+        }
+      ]
+    }
 
     Use Indian Rupees (₹) for all monetary values.
     `;
@@ -114,17 +116,18 @@ export async function generateBusinessInsights(): Promise<BusinessInsight[]> {
       max_tokens: 2000,
     });
 
-    const aiResponse = JSON.parse(response.choices[0].message.content || "[]");
+    const aiResponse = JSON.parse(response.choices[0].message.content || '{"insights": []}');
+    const insights = aiResponse.insights || aiResponse || [];
     
     // Calculate performance metrics
     const totalActionsAvailable = lowStockItems.length + overdueCredits.length + outOfStockItems.length;
     const potentialSavings = Math.max(0, totalReceivables * 0.05); // 5% of receivables as potential savings
 
-    return aiResponse.map((insight: any, index: number) => ({
+    return Array.isArray(insights) ? insights.map((insight: any, index: number) => ({
       ...insight,
       actionsTaken: Math.max(0, totalActionsAvailable - index),
       savingsGenerated: potentialSavings / 4, // Distribute across 4 agents
-    }));
+    })) : [];
 
   } catch (error) {
     console.error('Error generating business insights:', error);
