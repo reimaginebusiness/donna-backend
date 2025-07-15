@@ -1,0 +1,255 @@
+The Donna - Complete Recreation Guide
+1. Project Setup
+Initialize New Replit Project:
+
+# Create new Node.js project
+npm init -y
+Install Dependencies:
+
+# Core dependencies
+npm install express @tanstack/react-query react react-dom
+npm install @neondatabase/serverless drizzle-orm drizzle-zod
+npm install wouter zod react-hook-form @hookform/resolvers
+npm install tailwindcss tailwind-merge class-variance-authority clsx
+npm install lucide-react date-fns
+# UI Components (Shadcn/ui)
+npm install @radix-ui/react-dialog @radix-ui/react-dropdown-menu
+npm install @radix-ui/react-select @radix-ui/react-toast
+npm install @radix-ui/react-tabs @radix-ui/react-separator
+# Dev Dependencies
+npm install -D @types/express @types/node @types/react @types/react-dom
+npm install -D typescript vite @vitejs/plugin-react
+npm install -D tsx esbuild autoprefixer postcss
+npm install -D tailwindcss @tailwindcss/vite drizzle-kit
+2. Configuration Files
+package.json scripts:
+
+{
+  "scripts": {
+    "dev": "NODE_ENV=development tsx server/index.ts",
+    "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
+    "start": "NODE_ENV=production node dist/index.js",
+    "db:push": "drizzle-kit push"
+  }
+}
+vite.config.ts:
+
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { resolve } from "path";
+export default defineConfig({
+  plugins: [react()],
+  root: "client",
+  build: {
+    outDir: "../dist/public",
+    emptyOutDir: true,
+  },
+  resolve: {
+    alias: {
+      "@": resolve(__dirname, "./client/src"),
+    },
+  },
+});
+tailwind.config.ts:
+
+import type { Config } from "tailwindcss";
+export default {
+  content: ["./client/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        // ... other colors
+      },
+    },
+  },
+  plugins: [],
+} satisfies Config;
+3. Database Schema (shared/schema.ts)
+import { pgTable, text, integer, timestamp, decimal, boolean } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+export const inventoryItems = pgTable("inventory_items", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  unit: text("unit").notNull(),
+  currentStock: decimal("current_stock", { precision: 10, scale: 2 }).notNull().default("0"),
+  minStock: decimal("min_stock", { precision: 10, scale: 2 }).notNull().default("0"),
+  maxStock: decimal("max_stock", { precision: 10, scale: 2 }).notNull().default("0"),
+  unitPrice: decimal("unit_price", { precision: 10, scale: 2 }).notNull().default("0"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+export const transactions = pgTable("transactions", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  itemId: integer("item_id").references(() => inventoryItems.id),
+  type: text("type").notNull(), // 'in' or 'out'
+  quantity: decimal("quantity", { precision: 10, scale: 2 }).notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+export const cashEntries = pgTable("cash_entries", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  type: text("type").notNull(), // 'inflow' or 'outflow'
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  category: text("category").notNull(),
+  description: text("description"),
+  paymentMethod: text("payment_method").notNull(),
+  date: timestamp("date").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+// Insert schemas
+export const insertInventoryItemSchema = createInsertSchema(inventoryItems);
+export const insertTransactionSchema = createInsertSchema(transactions);
+export const insertCashEntrySchema = createInsertSchema(cashEntries);
+// Types
+export type InventoryItem = typeof inventoryItems.$inferSelect;
+export type Transaction = typeof transactions.$inferSelect;
+export type CashEntry = typeof cashEntries.$inferSelect;
+4. Server Setup (server/index.ts)
+import express from "express";
+import { registerRoutes } from "./routes";
+import { setupVite, serveStatic } from "./vite";
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+(async () => {
+  const server = await registerRoutes(app);
+  
+  const port = 5000;
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`Server running on port ${port}`);
+    
+    if (process.env.NODE_ENV === "development") {
+      setupVite(app, server);
+    } else {
+      serveStatic(app);
+    }
+  });
+})();
+5. Frontend Structure
+client/src/App.tsx:
+
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
+import { Toaster } from "@/components/ui/toaster";
+import { DonnaApp } from "./components/DonnaApp";
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <DonnaApp />
+      <Toaster />
+    </QueryClientProvider>
+  );
+}
+export default App;
+Main Application Component:
+
+import { useState } from "react";
+export function DonnaApp() {
+  const [activeTab, setActiveTab] = useState<"daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "agent" | "business-drivers">("agent");
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-slate-900 mb-2">The Donna</h1>
+          <p className="text-xl text-slate-600">Reimagine business</p>
+        </div>
+        {/* Navigation */}
+        <nav className="flex space-x-1 bg-white rounded-xl p-1 border mb-8">
+          {/* Navigation buttons */}
+        </nav>
+        {/* Content */}
+        <div className="bg-white rounded-xl shadow-sm border">
+          {/* Tab content */}
+        </div>
+      </div>
+    </div>
+  );
+}
+6. Key Features to Implement
+Agent Dashboard (Priority 1):
+
+5 AI agents: Cash Flow Guardian, Sales Coach, Profit Maximizer, Efficiency Orchestrator, Growth Catalyst
+Priority-based insights with actionable buttons
+Performance metrics display
+Daily Entries:
+
+Financial entries (cash in/out)
+Stock entries (inventory transactions)
+Form validation with react-hook-form
+Stock Tracker:
+
+Inventory management with CRUD operations
+Transaction history
+Low stock alerts
+Cash Pulse:
+
+Real-time cash flow tracking
+Receivables and payables management
+Payment settlement system
+Profit Lens:
+
+P&L statement generation
+Financial analysis and reporting
+Business Drivers:
+
+Quadrant-based metrics (Financial, Customers, Operations, People)
+Custom KPI creation
+Trend analysis
+7. Essential Styling (client/src/index.css)
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(222.2, 84%, 4.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  /* ... other CSS variables */
+}
+.dark {
+  --background: hsl(222.2, 84%, 4.9%);
+  --foreground: hsl(210, 40%, 98%);
+  /* ... dark mode variables */
+}
+8. Environment Setup
+Required Environment Variables:
+
+DATABASE_URL=your_postgresql_connection_string
+NODE_ENV=development
+Replit Configuration (.replit):
+
+modules = ["nodejs-20", "web", "postgresql-16"]
+run = "npm run dev"
+[[ports]]
+localPort = 5000
+[workflows.workflow]
+name = "Start application"
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+waitForPort = 5000
+9. Development Priority Order
+Setup basic project structure (30 min)
+Implement Agent dashboard (2 hours) - Core feature
+Add inventory management (2 hours)
+Build cash flow tracking (2 hours)
+Add daily entries forms (1 hour)
+Implement business drivers (2 hours)
+Add PWA features (1 hour)
+Polish UI and add animations (1 hour)
+10. Key Success Factors
+Start with Agent tab - It's the most sophisticated and impressive feature
+Use real data - Never use mock data, integrate with actual database
+Focus on user experience - Simple, everyday language and intuitive design
+Implement step by step - Test each feature before adding the next
+Maintain responsive design - Works on mobile and desktop
