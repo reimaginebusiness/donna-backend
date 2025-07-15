@@ -313,24 +313,50 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
     }
   };
 
-  // Combine entries for recent entries table
-  const recentEntries = [
-    ...cashEntries.slice(0, 5).map(entry => ({
-      ...entry,
-      entryType: "financial" as const,
-      date: entry.date || entry.createdAt,
-    })),
-    ...transactions.slice(0, 5).map(tx => ({
-      ...tx,
-      entryType: "stock" as const,
-      date: tx.date || tx.createdAt,
-    })),
-    ...creditEntries.slice(0, 5).map(entry => ({
-      ...entry,
-      entryType: "credit" as const,
-      date: entry.date || entry.createdAt,
-    })),
-  ].filter(entry => entry.date).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+  // Combine entries for recent entries table based on selected tab
+  const recentEntries = (() => {
+    if (dailyEntriesType === "financial") {
+      // Show only financial (cash) and credit entries
+      return [
+        ...cashEntries.slice(0, 10).map(entry => ({
+          ...entry,
+          entryType: "financial" as const,
+          date: entry.date || entry.createdAt,
+        })),
+        ...creditEntries.slice(0, 10).map(entry => ({
+          ...entry,
+          entryType: "credit" as const,
+          date: entry.date || entry.createdAt,
+        })),
+      ].filter(entry => entry.date).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+    } else if (dailyEntriesType === "stock") {
+      // Show only stock transactions
+      return transactions.slice(0, 10).map(tx => ({
+        ...tx,
+        entryType: "stock" as const,
+        date: tx.date || tx.createdAt,
+      })).filter(entry => entry.date).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+    } else {
+      // Default: show all entries (fallback)
+      return [
+        ...cashEntries.slice(0, 5).map(entry => ({
+          ...entry,
+          entryType: "financial" as const,
+          date: entry.date || entry.createdAt,
+        })),
+        ...transactions.slice(0, 5).map(tx => ({
+          ...tx,
+          entryType: "stock" as const,
+          date: tx.date || tx.createdAt,
+        })),
+        ...creditEntries.slice(0, 5).map(entry => ({
+          ...entry,
+          entryType: "credit" as const,
+          date: entry.date || entry.createdAt,
+        })),
+      ].filter(entry => entry.date).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+    }
+  })();
 
   const selectedItem = items.find(item => item.id === stockForm.watch("itemId"));
 
