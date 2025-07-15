@@ -176,6 +176,8 @@ interface AIInsight {
 export function AgentDashboard() {
   const [selectedAgent, setSelectedAgent] = useState("all");
   const [insights, setInsights] = useState(AGENT_INSIGHTS);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null);
 
   // Fetch AI insights from the server
   const { data: aiInsights, isLoading: aiLoading, refetch } = useQuery<AIInsight[]>({

@@ -12,15 +12,15 @@ import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge } from "lucide-react";
 type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers";
 
 export function DonnaApp() {
-  const [activeTab, setActiveTab] = useState<TabType>("agent");
+  const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
 
   const tabs = [
-    { id: "agent", label: "Agent Dashboard", icon: Bot },
     { id: "daily-entries", label: "Daily Entries", icon: Edit },
     { id: "stock-tracker", label: "Stock Tracker", icon: Package },
     { id: "cash-pulse", label: "Cash Pulse", icon: TrendingUp },
     { id: "profit-lens", label: "Profit Lens", icon: BarChart3 },
     { id: "business-drivers", label: "Business Drivers", icon: Gauge },
+    { id: "agent", label: "Agent Dashboard", icon: Bot },
   ] as const;
 
   return (
