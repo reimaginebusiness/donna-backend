@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Brain, CheckCircle, AlertTriangle, Clock, TrendingUp, DollarSign, Users, Zap, Star, RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 
 const AI_AGENTS = [
   {
@@ -179,6 +180,14 @@ export function AgentDashboard() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null);
 
+  // Initialize with current month for date filtering
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
+  });
+
   // Fetch AI insights from the server
   const { data: aiInsights, isLoading: aiLoading, refetch } = useQuery<AIInsight[]>({
     queryKey: ["/api/ai/business-insights"],
@@ -273,17 +282,26 @@ export function AgentDashboard() {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div>
             <h2 className="text-3xl font-bold text-slate-900 mb-2">Agent Dashboard</h2>
             <p className="text-slate-600 text-lg">Your AI-powered business intelligence team</p>
           </div>
-          <div className="flex items-center gap-2">
-            {aiLoading && <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />}
-            <Button onClick={handleRefresh} variant="outline" size="sm">
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh AI Insights
-            </Button>
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="bg-white border rounded-lg p-4 lg:min-w-[300px]">
+              <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
+              <DateRangeSelector
+                value={dateRange}
+                onChange={setDateRange}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              {aiLoading && <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />}
+              <Button onClick={handleRefresh} variant="outline" size="sm">
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh AI Insights
+              </Button>
+            </div>
           </div>
         </div>
       </div>

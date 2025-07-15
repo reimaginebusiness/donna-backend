@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 import { 
   DollarSign, 
   Users, 
@@ -112,9 +113,23 @@ export function BusinessDrivers() {
   const [metricValues, setMetricValues] = useState<Record<string, string>>({});
   const queryClient = useQueryClient();
 
+  // Initialize with current month for date filtering
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
+  });
+
   // Fetch business drivers
-  const { data: businessDrivers = [] } = useQuery<BusinessDriver[]>({
+  const { data: allBusinessDrivers = [] } = useQuery<BusinessDriver[]>({
     queryKey: ["/api/business-drivers"],
+  });
+
+  // Filter business drivers based on date range
+  const businessDrivers = allBusinessDrivers.filter(driver => {
+    const driverDate = new Date(driver.date);
+    return driverDate >= dateRange.start && driverDate <= dateRange.end;
   });
 
   // Create business driver mutation
@@ -178,9 +193,18 @@ export function BusinessDrivers() {
 
   return (
     <div className="p-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Business Drivers</h1>
-        <p className="text-slate-600 text-lg">Track key metrics across your business quadrants</p>
+      <div className="mb-8 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Business Drivers</h1>
+          <p className="text-slate-600 text-lg">Track key metrics across your business quadrants</p>
+        </div>
+        <div className="bg-white border rounded-lg p-4 md:min-w-[300px]">
+          <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
+          <DateRangeSelector
+            value={dateRange}
+            onChange={setDateRange}
+          />
+        </div>
       </div>
 
       {/* Tab Navigation */}
