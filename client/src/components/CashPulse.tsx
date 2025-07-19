@@ -92,8 +92,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const netCashFlow = cashInflow - cashOutflow;
 
   // Calculate receivables and payables from credit entries
+  // Receivables: Sales category entries (money owed to us)
   const receivables = creditEntries.filter(entry => 
-    entry.creditType === "sale" && !entry.isSettled
+    entry.category === "Sales" && !entry.isSettled
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
     
@@ -121,8 +122,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     };
   });
 
+  // Payables: COGS, Operating Expenses, Assets, Others category entries (money we owe)
   const payables = creditEntries.filter(entry => 
-    entry.creditType === "purchase" && !entry.isSettled
+    ["COGS", "Operating Expenses", "Assets", "Others"].includes(entry.category) && !entry.isSettled
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
     

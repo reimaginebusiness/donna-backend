@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
-import type { CashEntry } from "@shared/schema";
+import type { CashEntry, CreditEntry } from "@shared/schema";
 
 interface ProfitLensProps {
   onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
@@ -11,6 +11,10 @@ interface ProfitLensProps {
 export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   const { data: cashEntries = [] } = useQuery<CashEntry[]>({
     queryKey: ["/api/cash-entries"],
+  });
+
+  const { data: creditEntries = [] } = useQuery<CreditEntry[]>({
+    queryKey: ["/api/credit-entries"],
   });
 
   // Initialize with current month
@@ -32,9 +36,21 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
-  const revenue = filteredEntries
+  const filteredCreditEntries = creditEntries.filter(entry => {
+    const entryDate = new Date(entry.date);
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+  });
+
+  // Calculate revenue from both cash and credit entries
+  const cashRevenue = filteredEntries
     .filter(entry => entry.type === "inflow" && (entry.category === "Revenue" || entry.category === "Sales"))
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const creditRevenue = filteredCreditEntries
+    .filter(entry => entry.category === "Sales")
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const revenue = cashRevenue + creditRevenue;
 
   const totalInflow = filteredEntries
     .filter(entry => entry.type === "inflow")
@@ -44,17 +60,29 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     .filter(entry => entry.type === "outflow")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  // Calculate actual COGS from entries (handle both COGS and COGS/COS categories)
-  const cogs = filteredEntries
+  // Calculate actual COGS from both cash and credit entries
+  const cashCOGS = filteredEntries
     .filter(entry => entry.type === "outflow" && (entry.category === "COGS" || entry.category === "COGS/COS"))
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const creditCOGS = filteredCreditEntries
+    .filter(entry => entry.category === "COGS")
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const cogs = cashCOGS + creditCOGS;
   
   const grossProfit = revenue - cogs;
   
-  // Calculate operating expenses (excluding COGS and COGS/COS)
-  const operatingExpenses = filteredEntries
+  // Calculate operating expenses from both cash and credit entries (excluding COGS)
+  const cashOperatingExpenses = filteredEntries
     .filter(entry => entry.type === "outflow" && entry.category !== "COGS" && entry.category !== "COGS/COS")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const creditOperatingExpenses = filteredCreditEntries
+    .filter(entry => ["Operating Expenses", "Assets", "Others"].includes(entry.category))
+    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+  const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
   const netProfit = grossProfit - operatingExpenses;
 
   // Calculate financial ratios
