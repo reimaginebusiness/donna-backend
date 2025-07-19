@@ -6,7 +6,7 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
-### July 19, 2025 - Stock Management & Reporting Enhancements
+### July 19, 2025 - Stock Management & AI-Powered Trend Analysis
 - **Stock Transaction Fix**: Resolved schema validation error for date fields in transaction creation
 - **Credit Settlement Enhancement**: Fixed settlement logic to properly create cash entries based on category classification
 - **P&L Integration**: Updated ProfitLens to include credit entries for complete profit/loss calculations
@@ -17,6 +17,13 @@ The Donna is a comprehensive business management application built with modern f
 - **Export Capabilities**: Added CSV export for inventory valuation, opening/closing stock, and recent transactions reports
 - **Automated Financial Metrics**: Implemented auto-calculation of Financial quadrant metrics from real business data (Cash Pulse, Profit Lens, Stock Tracker) instead of manual entry
 - **Business Drivers Intelligence**: Separated automated financial metrics from manual custom metrics, providing true business intelligence with real-time calculations
+- **AI-Powered Financial Trend Prediction**: Implemented comprehensive trend analysis with visual storytelling in Business Drivers → Trends tab featuring:
+  - Historical trend analysis with 3/6/12-month views
+  - AI-generated predictive forecasts for next 3 months with confidence levels
+  - Smart story cards with actionable business insights
+  - Scenario planning (optimistic/realistic/conservative) with recommended actions
+  - Visual trend metrics, growth calculations, and cash flow predictions
+- **Terminology Standardization**: Consistent use of "Sales" instead of "Revenue" and "Net Profit Margin" calculations across all components
 
 ### July 15, 2025 - Application Debugging & Deployment Preparation
 - **Database Schema Fix**: Resolved schema sync issues by removing obsolete due_date column from credit_entries table

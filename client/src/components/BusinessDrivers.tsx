@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { BusinessDriver, InsertBusinessDriver } from "@shared/schema";
+import { TrendAnalysis } from "./TrendAnalysis";
 
 const BUSINESS_QUADRANTS = [
   {
@@ -891,20 +892,12 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
 
       {/* Trends Tab */}
       {activeTab === "trends" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Business Trends</CardTitle>
-            <CardDescription>Historical performance analysis</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="text-center py-8">
-                <p className="text-slate-500">Trends analysis coming soon...</p>
-                <p className="text-sm text-slate-400">Add more business driver entries to see trends</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <TrendAnalysis 
+          cashEntries={cashEntries || []}
+          creditEntries={creditEntries || []}
+          inventory={inventory || []}
+          transactions={transactions || []}
+        />
       )}
     </div>
   );
