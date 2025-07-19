@@ -57,22 +57,32 @@ export async function generateAIInsights(data: BusinessData): Promise<AIInsight[
     const businessSummary = prepareBusinessSummary(data);
     
     const prompt = `
-You are a senior business consultant specializing in small business financial analysis. Analyze this real business data and provide strategic insights.
+You are a friendly business advisor helping a small business owner who runs a café or small business. Analyze this real business data and provide simple, clear advice.
 
 Business Data Summary:
 ${businessSummary}
 
-Based on this actual business performance data, provide 3-5 specific, actionable insights. Focus on:
+Based on this business performance, provide 3-5 insights that are:
+- Written in simple, everyday language (no business jargon)
+- Easy to understand for someone without a finance background
+- Focused on what this means for their business
+- Include specific actions they can take
 
-1. **Profitability Analysis**: Examine margins, cost structure, and profit optimization opportunities
-2. **Cash Flow Management**: Identify patterns and improvement strategies 
-3. **Operational Efficiency**: Inventory management, cost control, and process optimization
-4. **Growth Strategy**: Revenue expansion and market opportunities
-5. **Risk Management**: Financial stability and potential challenges
+For each insight, follow this structure:
+1. **What's happening** (the trend or insight in simple terms)
+2. **What it means** (how this affects their business, cash, or profit)
+3. **What to do next** (one specific, actionable step they can take this week)
 
-For each insight, provide:
-- Clear business impact assessment
-- Specific, implementable recommendations
+Guidelines:
+- Speak like a helpful friend, not a consultant
+- Use "you" and "your business" 
+- Avoid terms like: profit margins, cash flow, working capital, EBITDA, ROI
+- Instead use: money coming in, money going out, profit, sales, costs
+- Give real, practical advice they can act on immediately
+- Be encouraging and supportive
+
+Example format:
+"Your sales went up by 15% last month. This means more money is flowing into your business, which is great news! To keep this momentum going, try promoting your best-selling items on social media this week."
 - Priority level based on business urgency
 - Confidence level based on data strength
 
@@ -80,18 +90,18 @@ Respond with JSON in this exact format:
 {
   "insights": [
     {
-      "title": "Specific insight title (max 50 characters)",
-      "narrative": "Detailed analysis with specific numbers from the data and clear business implications (max 200 words)",
-      "impact": "positive|negative|neutral",
-      "confidence": 75,
+      "title": "Simple, Clear Title (e.g., 'Your Sales Are Growing!' or 'Money Is Getting Tight')",
+      "narrative": "Explain what's happening and what it means for their business in 2-3 simple sentences using everyday language",
+      "impact": "positive",
+      "confidence": 85,
       "actionable": true,
-      "priority": "high|medium|low",
-      "recommendations": ["Action 1 with timeline", "Action 2 with specific target", "Action 3 with measurable outcome"]
+      "priority": "high",
+      "recommendations": ["One specific action they can take this week", "Another practical step if needed"]
     }
   ]
 }
 
-Use the actual numbers from the business data. Be specific and practical - these insights will guide real business decisions.
+Make titles friendly and direct. Keep narratives simple and encouraging. Recommendations should be things they can actually do (like 'call your top 3 suppliers to compare prices' or 'promote your popular items on Instagram').
 `;
 
     const response = await openai.chat.completions.create({
@@ -194,37 +204,43 @@ export async function generateAIScenarios(data: BusinessData): Promise<AIScenari
     const businessSummary = prepareBusinessSummary(data);
     
     const prompt = `
-You are a strategic business consultant. Based on the business data, create three strategic scenarios (optimistic, realistic, pessimistic) with specific action plans.
+You are a friendly business advisor helping a small business owner plan for different possible futures. Create three simple scenarios about what could happen to their business.
 
 Business Data Summary:
 ${businessSummary}
 
-For each scenario, consider:
-1. Market conditions and trends
-2. Internal business capabilities
-3. Financial health and resources
-4. Competitive landscape
-5. Economic factors
+Create 3 scenarios that are easy to understand:
+1. **Optimistic** - Things go really well (best case)
+2. **Realistic** - Things continue as they are (most likely)  
+3. **Pessimistic** - Things slow down (prepare for challenges)
+
+For each scenario, use simple language and focus on:
+- What could happen (in everyday terms)
+- How it would affect their sales and profit
+- What they should do to prepare or take advantage
+
+Guidelines:
+- Speak like a helpful friend, not a consultant
+- Use "you" and "your business"
+- Avoid business jargon - use simple words like sales, profit, money, customers
+- Give practical advice they can actually follow
+- Be encouraging but realistic
 
 Respond with JSON in this exact format:
 {
   "scenarios": [
     {
       "scenario": "optimistic",
-      "description": "Detailed description of this scenario",
-      "probability": 30,
-      "expectedOutcome": {
-        "salesGrowth": 25,
-        "profitMargin": 20,
-        "cashFlowImpact": 15
-      },
-      "actionPlan": ["action 1", "action 2", "action 3"],
-      "timeline": "3-6 months"
+      "type": "optimistic",
+      "description": "Simple explanation of what could happen and what it means for their business",
+      "projectedSales": 160000,
+      "projectedProfit": 35000,
+      "recommendations": ["One specific thing they can do to prepare", "Another action to take advantage"]
     }
   ]
 }
 
-Make the scenarios realistic and actionable, with specific percentage targets and clear action steps.
+Make descriptions encouraging and actionable. Use realistic numbers based on their current performance.
 `;
 
     const response = await openai.chat.completions.create({

@@ -522,25 +522,21 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                             <CheckCircle className="w-5 h-5 text-blue-600" />
                           </div>
                           <div className="flex-1">
-                            <h5 className="font-semibold text-lg mb-2">
-                              {insight.title || 
-                               (insight.category === 'expenses' ? 'Cut Down on Extra Spending' :
-                                insight.category === 'cash_flow' ? 'Make Cash Last Longer' :
-                                insight.category === 'profit' ? 'Keep More Money' :
-                                'Grow Your Business')}
+                            <h5 className="font-semibold text-lg mb-2 text-slate-800">
+                              {insight.title || 'Business Tip'}
                             </h5>
-                            <p className="text-slate-700 mb-4">
-                              {insight.narrative || insight.description || insight.insight || 'Business insight advice'}
+                            <p className="text-slate-700 mb-4 leading-relaxed">
+                              {insight.narrative || insight.description || insight.insight || 'Getting insights for your business...'}
                             </p>
                             
                             {(insight.recommendations || insight.actions) && (insight.recommendations || insight.actions).length > 0 && (
                               <div className="space-y-2">
-                                <p className="font-medium text-sm text-slate-600">What you can do:</p>
-                                <ul className="space-y-1">
+                                <p className="font-medium text-sm text-slate-600">What you can do this week:</p>
+                                <ul className="space-y-2">
                                   {(insight.recommendations || insight.actions).map((action: string, actionIndex: number) => (
                                     <li key={actionIndex} className="flex items-start gap-2 text-sm">
                                       <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                                      <span>{action}</span>
+                                      <span className="text-slate-700">{action}</span>
                                     </li>
                                   ))}
                                 </ul>
@@ -651,10 +647,10 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                                 <AlertTriangle className="w-5 h-5 text-orange-600" />
                               }
                             </div>
-                            <h5 className="font-semibold text-lg">
-                              {scenario.type === 'optimistic' ? 'Optimistic (Things Go Really Well)' :
-                               scenario.type === 'realistic' ? 'Realistic (Things Go As Usual)' :
-                               'Pessimistic (Business Slows Down)'}
+                            <h5 className="font-semibold text-lg text-slate-800">
+                              {scenario.type === 'optimistic' ? 'If Things Go Really Well' :
+                               scenario.type === 'realistic' ? 'If Things Continue As Usual' :
+                               'If Business Slows Down'}
                             </h5>
                           </div>
                           
@@ -670,12 +666,12 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                           
                           {scenario.recommendations && scenario.recommendations.length > 0 && (
                             <div className="space-y-2">
-                              <p className="font-medium text-sm text-slate-600">Action plan:</p>
-                              <ul className="space-y-1">
+                              <p className="font-medium text-sm text-slate-600">What to do:</p>
+                              <ul className="space-y-2">
                                 {scenario.recommendations.map((rec: string, recIndex: number) => (
                                   <li key={recIndex} className="flex items-start gap-2 text-sm">
                                     <ArrowRight className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
-                                    <span>{rec}</span>
+                                    <span className="text-slate-700">{rec}</span>
                                   </li>
                                 ))}
                               </ul>
