@@ -208,7 +208,12 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/business-drivers"] });
-      setSelectedMetrics([]);
+      setSelectedMetrics({
+        financial: [],
+        customers: [],
+        operations: [],
+        people: []
+      });
       setMetricValues({});
     },
   });
