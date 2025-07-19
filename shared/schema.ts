@@ -117,6 +117,11 @@ export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
+}).extend({
+  date: z.union([
+    z.date(),
+    z.string().transform(val => new Date(val))
+  ]).optional(),
 });
 
 export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
