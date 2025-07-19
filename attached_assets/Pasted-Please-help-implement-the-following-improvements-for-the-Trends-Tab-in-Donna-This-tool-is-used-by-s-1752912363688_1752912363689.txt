@@ -1,0 +1,92 @@
+Please help implement the following improvements for the Trends Tab in Donna. This tool is used by small business owners (like Donald and Khraw) who may not understand finance deeply, so we must keep visuals intuitive and language friendly.
+
+1️⃣ Historical Trends – Visual & UX Suggestions
+Goal: Show how business has been doing over time in a way that’s easy to grasp.
+
+UI Improvements:
+
+📈 Dual Graph: Combine Sales & Profit in one line chart (Green = Profit, Blue = Sales)
+→ Tooltip: "You earned ₹X profit from ₹Y sales this month."
+
+💡 Add a milestone marker (🎯 icon) to show record-high sales/profit
+
+📊 Below graph: Show simple boxes
+
+Avg Monthly Sales: ₹XX
+
+Avg Monthly Profit: ₹YY
+
+Sales Growth: % ⬆️ or ⬇️ (Green or Red arrow)
+
+Profit Growth: % ⬆️ or ⬇️
+
+Optional Add-on:
+
+📅 Add month buttons to toggle (3M, 6M, 1Y) view
+
+2️⃣ Predictions – Visual & UX Suggestions
+Goal: Show where the business is headed using simple forecast visuals.
+
+UI Improvements:
+
+🔮 Display 3 months side-by-side (already good)
+
+📊 Add mini bar chart under each month showing:
+
+📦 Projected Sales
+
+💰 Projected Profit
+
+💵 Cash Flow
+→ Use icons to help users distinguish (Box = Sales, Coin = Profit, Wallet = Cash)
+
+Tooltip for each prediction:
+"Based on your past data, this is what your business may look like."
+
+Confidence badge (✓ 85% confident) stays as-is — very helpful.
+
+3️⃣ AI Insights – Keep Language Simple (Layman Mode)
+Goal: Give guidance in daily business language, like advice from a business friend.
+
+Example Rewrites:
+
+Current: "Optimize Operating Expenses"
+Replace With: "Cut Down on Extra Spending"
+
+You're spending ₹100 out of every ₹138 you earn. Try saving 10% on electricity or supply costs to keep more profit.
+
+Current: "Enhance Cash Flow Management"
+Replace With: "Make Cash Last Longer"
+
+₹112,000 in cash came in, but 30% left quickly. You can improve this by collecting payments faster or reducing credit days.
+
+Action format:
+
+✅ "Find top 3 things you’re spending on – Can you reduce any?"
+
+✅ "Talk to suppliers to lower costs"
+
+✅ "Send reminders if customers haven’t paid yet"
+
+4️⃣ What-If Scenarios – Plain Language & Use-Case Based
+Goal: Help owners imagine 3 types of future: Good, Okay, and Tough.
+
+Language Format:
+
+Optimistic (Green):
+
+“If things go really well – like more customers and strong sales – you could grow by 25%. Consider buying more stock and selling new items.”
+
+Realistic (Blue):
+
+“If things go as usual – steady customers and regular orders – you could grow 10%. Focus on doing your best with what you already sell.”
+
+Pessimistic (Orange):
+
+“If business slows down – fewer buyers or higher costs – you might lose 5%. Be ready. Cut costs and focus only on what sells best.”
+
+Visual Suggestion:
+
+📈 Add bar comparison: 3 bars (Optimistic, Realistic, Pessimistic) showing Sales & Profit for each.
+
+📝 Add tiny action plans under each (already done nicely)

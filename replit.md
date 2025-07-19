@@ -6,6 +6,14 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 19, 2025 - Enhanced Trends Tab for Small Business Owners  
+- **User-Friendly Historical Trends**: Redesigned with dual Sales & Profit chart, milestone markers (🎯 Record High This Month!), and summary cards with growth arrows
+- **Intuitive Predictions Display**: Enhanced month-by-month forecast cards with visual icons (📦 Sales, 💰 Profit, 💵 Cash Flow) and confidence badges
+- **Simplified AI Insights Language**: Replaced technical jargon with everyday business language ("Cut Down on Extra Spending" vs "Optimize Operating Expenses")
+- **Plain Language What-If Scenarios**: Three clear scenarios with simple explanations for optimistic/realistic/pessimistic business futures
+- **Visual Comparison Charts**: Added bar charts comparing different business outcomes to help owners understand potential futures
+- **Small Business Owner Focus**: All content optimized for non-technical users like Donald and Khraw with actionable advice in simple terms
+
 ### July 19, 2025 - Application Stability & Health Monitoring
 - **Critical Bug Fix**: Resolved 404 application crashes with improved error handling and fallback mechanisms
 - **Enhanced Error Resilience**: Added comprehensive error catching across all AI endpoints and database operations

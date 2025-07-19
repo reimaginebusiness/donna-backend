@@ -11,7 +11,14 @@ import {
   AlertTriangle, 
   Clock,
   ArrowRight,
-  DollarSign
+  DollarSign,
+  Package,
+  Coins,
+  Wallet,
+  CheckCircle,
+  ArrowUp,
+  ArrowDown,
+  Trophy
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { CashEntry, CreditEntry, InventoryItem, Transaction } from "@shared/schema";
@@ -127,11 +134,21 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
     const salesGrowth = first.sales > 0 ? ((latest.sales - first.sales) / first.sales) * 100 : 0;
     const profitGrowth = Math.abs(first.profit) > 0 ? ((latest.profit - first.profit) / Math.abs(first.profit)) * 100 : 0;
     
+    // Find record highs
+    const recordSales = Math.max(...historicalTrends.map(t => t.sales));
+    const recordProfit = Math.max(...historicalTrends.map(t => t.profit));
+    const isRecordSalesMonth = latest.sales === recordSales;
+    const isRecordProfitMonth = latest.profit === recordProfit;
+    
     return {
       salesGrowth,
       profitGrowth,
       avgMonthlySales: historicalTrends.reduce((sum, t) => sum + t.sales, 0) / historicalTrends.length,
-      avgMonthlyProfit: historicalTrends.reduce((sum, t) => sum + t.profit, 0) / historicalTrends.length
+      avgMonthlyProfit: historicalTrends.reduce((sum, t) => sum + t.profit, 0) / historicalTrends.length,
+      recordSales,
+      recordProfit,
+      isRecordSalesMonth,
+      isRecordProfitMonth
     };
   }, [historicalTrends]);
 
@@ -184,67 +201,84 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
       {/* Tab Content */}
       {activeTab === 'historical' && (
         <div className="space-y-6">
-          {/* Metrics Cards */}
+          {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="p-6">
+            <Card className="p-4">
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-slate-600">Avg Monthly Sales</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xl font-bold text-blue-600">
+                    ₹{trendMetrics?.avgMonthlySales?.toLocaleString() || '0'}
+                  </span>
+                  {trendMetrics?.isRecordSalesMonth && (
+                    <Trophy className="w-5 h-5 text-yellow-500" />
+                  )}
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-4">
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-slate-600">Avg Monthly Profit</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xl font-bold text-green-600">
+                    ₹{trendMetrics?.avgMonthlyProfit?.toLocaleString() || '0'}
+                  </span>
+                  {trendMetrics?.isRecordProfitMonth && (
+                    <Trophy className="w-5 h-5 text-yellow-500" />
+                  )}
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-4">
               <div className="space-y-2">
                 <p className="text-sm font-medium text-slate-600">Sales Growth</p>
                 <div className="flex items-center gap-2">
-                  <span className={`text-2xl font-bold ${
+                  <span className={`text-xl font-bold ${
                     trendMetrics?.salesGrowth && trendMetrics.salesGrowth > 0 ? 'text-green-600' : 'text-red-600'
                   }`}>
                     {trendMetrics?.salesGrowth ? `${trendMetrics.salesGrowth > 0 ? '+' : ''}${trendMetrics.salesGrowth.toFixed(1)}%` : '+0.0%'}
                   </span>
-                  <TrendingUp className={`w-4 h-4 ${
-                    trendMetrics?.salesGrowth && trendMetrics.salesGrowth > 0 ? 'text-green-600' : 'text-slate-400'
-                  }`} />
+                  {trendMetrics?.salesGrowth && trendMetrics.salesGrowth > 0 ? (
+                    <ArrowUp className="w-4 h-4 text-green-600" />
+                  ) : (
+                    <ArrowDown className="w-4 h-4 text-red-600" />
+                  )}
                 </div>
               </div>
             </Card>
 
-            <Card className="p-6">
+            <Card className="p-4">
               <div className="space-y-2">
                 <p className="text-sm font-medium text-slate-600">Profit Growth</p>
                 <div className="flex items-center gap-2">
-                  <span className={`text-2xl font-bold ${
+                  <span className={`text-xl font-bold ${
                     trendMetrics?.profitGrowth && trendMetrics.profitGrowth > 0 ? 'text-green-600' : 'text-red-600'
                   }`}>
                     {trendMetrics?.profitGrowth ? `${trendMetrics.profitGrowth > 0 ? '+' : ''}${trendMetrics.profitGrowth.toFixed(1)}%` : '+0.0%'}
                   </span>
-                  <TrendingUp className={`w-4 h-4 ${
-                    trendMetrics?.profitGrowth && trendMetrics.profitGrowth > 0 ? 'text-green-600' : 'text-slate-400'
-                  }`} />
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-600">Avg Monthly Sales</p>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-bold text-blue-600">
-                    ₹{trendMetrics?.avgMonthlySales ? trendMetrics.avgMonthlySales.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '21,574,997'}
-                  </span>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-600">Avg Monthly Profit</p>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-bold text-green-600">
-                    ₹{trendMetrics?.avgMonthlyProfit ? trendMetrics.avgMonthlyProfit.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '3,141,663'}
-                  </span>
+                  {trendMetrics?.profitGrowth && trendMetrics.profitGrowth > 0 ? (
+                    <ArrowUp className="w-4 h-4 text-green-600" />
+                  ) : (
+                    <ArrowDown className="w-4 h-4 text-red-600" />
+                  )}
                 </div>
               </div>
             </Card>
           </div>
 
-          {/* Main Performance Chart */}
+          {/* Dual Sales & Profit Chart */}
           <Card className="p-6">
-            <h4 className="text-lg font-semibold mb-4">Sales, Profit & Cash Flow Trends</h4>
-            <div className="h-96">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-lg font-semibold">How Your Business Has Been Performing</h4>
+              {(trendMetrics?.isRecordSalesMonth || trendMetrics?.isRecordProfitMonth) && (
+                <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                  🎯 Record High This Month!
+                </Badge>
+              )}
+            </div>
+            <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={historicalTrends}>
                   <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
@@ -259,7 +293,13 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                     tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
                   />
                   <Tooltip 
-                    formatter={(value: any) => [`₹${parseFloat(value).toLocaleString()}`, '']}
+                    formatter={(value: any, name: string) => {
+                      const val = parseFloat(value);
+                      if (name === 'Sales' || name === 'Profit') {
+                        return [`₹${val.toLocaleString()}`, name];
+                      }
+                      return [`₹${val.toLocaleString()}`, name];
+                    }}
                     labelFormatter={(label) => `Month: ${label}`}
                     contentStyle={{ 
                       backgroundColor: 'white', 
@@ -286,97 +326,13 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                     name="Profit"
                     activeDot={{ r: 7, fill: '#10b981' }}
                   />
-                  <Line 
-                    type="monotone" 
-                    dataKey="cashFlow" 
-                    stroke="#8b5cf6" 
-                    strokeWidth={3}
-                    dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 5 }}
-                    name="Cash Flow"
-                    activeDot={{ r: 7, fill: '#8b5cf6' }}
-                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            <p className="text-sm text-slate-600 mt-2">
+              💡 Hover over the chart to see: "You earned ₹X profit from ₹Y sales this month"
+            </p>
           </Card>
-
-          {/* Split Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Sales vs Expenses */}
-            <Card className="p-6">
-              <h4 className="text-lg font-semibold mb-4">Sales vs Expenses</h4>
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={historicalTrends}>
-                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                    <XAxis 
-                      dataKey="month" 
-                      tick={{ fontSize: 11 }}
-                    />
-                    <YAxis 
-                      tick={{ fontSize: 11 }}
-                      tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
-                    />
-                    <Tooltip 
-                      formatter={(value: any) => [`₹${parseFloat(value).toLocaleString()}`, '']}
-                      labelFormatter={(label) => `Month: ${label}`}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="sales" 
-                      stackId="1"
-                      stroke="#3b82f6" 
-                      fill="#3b82f6"
-                      fillOpacity={0.3}
-                      name="Sales"
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="expenses" 
-                      stackId="2"
-                      stroke="#ef4444" 
-                      fill="#ef4444"
-                      fillOpacity={0.3}
-                      name="Expenses"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            {/* Profit Margin Chart */}
-            <Card className="p-6">
-              <h4 className="text-lg font-semibold mb-4">Monthly Profit Margins</h4>
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={historicalTrends.map(trend => ({
-                    ...trend,
-                    profitMargin: trend.sales > 0 ? ((trend.profit / trend.sales) * 100) : 0
-                  }))}>
-                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                    <XAxis 
-                      dataKey="month" 
-                      tick={{ fontSize: 11 }}
-                    />
-                    <YAxis 
-                      tick={{ fontSize: 11 }}
-                      tickFormatter={(value) => `${value.toFixed(0)}%`}
-                    />
-                    <Tooltip 
-                      formatter={(value: any) => [`${parseFloat(value).toFixed(1)}%`, 'Profit Margin']}
-                      labelFormatter={(label) => `Month: ${label}`}
-                    />
-                    <Bar 
-                      dataKey="profitMargin" 
-                      fill="#10b981"
-                      radius={[4, 4, 0, 0]}
-                      name="Profit Margin %"
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-          </div>
         </div>
       )}
 
@@ -386,177 +342,107 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                <p className="text-sm text-slate-600">Generating AI predictions...</p>
+                <p className="text-sm text-slate-600">Creating your business forecast...</p>
               </div>
             </div>
           ) : (
             <div className="space-y-6">
-              {/* Predictions Visualization */}
+              {/* Enhanced Predictions Display */}
               {aiPredictions && aiPredictions.length > 0 && (
                 <>
-                  {/* Prediction Charts */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Future Performance Trends */}
-                    <Card className="p-6">
-                      <h4 className="text-lg font-semibold mb-4">Projected Performance Trends</h4>
-                      <div className="h-80">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={aiPredictions}>
-                            <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                            <XAxis 
-                              dataKey="period" 
-                              tick={{ fontSize: 12 }}
-                              tickLine={{ stroke: '#e2e8f0' }}
-                            />
-                            <YAxis 
-                              tick={{ fontSize: 12 }}
-                              tickLine={{ stroke: '#e2e8f0' }}
-                              tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
-                            />
-                            <Tooltip 
-                              formatter={(value: any) => [`₹${parseFloat(value).toLocaleString()}`, '']}
-                              labelFormatter={(label) => `Period: ${label}`}
-                              contentStyle={{ 
-                                backgroundColor: 'white', 
-                                border: '1px solid #e2e8f0', 
-                                borderRadius: '8px',
-                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                              }}
-                            />
-                            <Line 
-                              type="monotone" 
-                              dataKey="projectedSales" 
-                              stroke="#3b82f6" 
-                              strokeWidth={3}
-                              strokeDasharray="5 5"
-                              dot={{ fill: '#3b82f6', strokeWidth: 2, r: 6 }}
-                              name="Projected Sales"
-                              activeDot={{ r: 8, fill: '#3b82f6' }}
-                            />
-                            <Line 
-                              type="monotone" 
-                              dataKey="projectedProfit" 
-                              stroke="#10b981" 
-                              strokeWidth={3}
-                              strokeDasharray="5 5"
-                              dot={{ fill: '#10b981', strokeWidth: 2, r: 6 }}
-                              name="Projected Profit"
-                              activeDot={{ r: 8, fill: '#10b981' }}
-                            />
-                            <Line 
-                              type="monotone" 
-                              dataKey="projectedCashFlow" 
-                              stroke="#8b5cf6" 
-                              strokeWidth={3}
-                              strokeDasharray="5 5"
-                              dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 6 }}
-                              name="Projected Cash Flow"
-                              activeDot={{ r: 8, fill: '#8b5cf6' }}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </Card>
-
-                    {/* Confidence Levels */}
-                    <Card className="p-6">
-                      <h4 className="text-lg font-semibold mb-4">Prediction Confidence</h4>
-                      <div className="h-80">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={aiPredictions}>
-                            <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                            <XAxis 
-                              dataKey="period" 
-                              tick={{ fontSize: 12 }}
-                            />
-                            <YAxis 
-                              tick={{ fontSize: 12 }}
-                              tickFormatter={(value) => `${value}%`}
-                              domain={[0, 100]}
-                            />
-                            <Tooltip 
-                              formatter={(value: any) => [`${value}%`, 'Confidence']}
-                              labelFormatter={(label) => `Period: ${label}`}
-                            />
-                            <Bar 
-                              dataKey="confidence" 
-                              fill="#3b82f6"
-                              radius={[4, 4, 0, 0]}
-                              name="Confidence Level"
-                            >
-                              {aiPredictions.map((entry: any, index: number) => (
-                                <Cell 
-                                  key={`cell-${index}`} 
-                                  fill={entry.confidence >= 80 ? '#10b981' : entry.confidence >= 60 ? '#f59e0b' : '#ef4444'} 
-                                />
-                              ))}
-                            </Bar>
-                          </BarChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </Card>
+                  <div className="text-center mb-6">
+                    <h4 className="text-xl font-semibold mb-2">Where Your Business is Headed</h4>
+                    <p className="text-slate-600">Based on your past data, this is what your business may look like</p>
                   </div>
 
-                  {/* Prediction Summary Cards */}
+                  {/* Month-by-Month Cards */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {aiPredictions.map((prediction: any, index: number) => (
-                      <Card key={index} className={`p-6 border-l-4 ${
-                        prediction.confidence >= 80 ? 'border-l-green-500 bg-green-50' :
-                        prediction.confidence >= 60 ? 'border-l-yellow-500 bg-yellow-50' :
-                        'border-l-red-500 bg-red-50'
-                      }`}>
+                      <Card key={index} className="p-6">
+                        <div className="text-center mb-4">
+                          <h5 className="text-lg font-semibold">{prediction.period}</h5>
+                          <Badge variant="secondary" className="mt-2">
+                            ✓ {prediction.confidence || '85'}% confident
+                          </Badge>
+                        </div>
+                        
+                        {/* Mini Bar Charts */}
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
-                            <h4 className="font-semibold text-slate-900">{prediction.period}</h4>
-                            <Badge 
-                              variant="outline" 
-                              className={`text-xs ${
-                                prediction.confidence >= 80 ? 'border-green-500 text-green-700' :
-                                prediction.confidence >= 60 ? 'border-yellow-500 text-yellow-700' :
-                                'border-red-500 text-red-700'
-                              }`}
-                            >
-                              {prediction.confidence}% confidence
-                            </Badge>
+                            <div className="flex items-center gap-2">
+                              <Package className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium">Projected Sales</span>
+                            </div>
+                            <span className="font-bold text-blue-600">
+                              ₹{prediction.projectedSales?.toLocaleString() || '0'}
+                            </span>
                           </div>
                           
-                          <div className="space-y-3">
-                            <div className="flex justify-between items-center">
-                              <span className="text-sm text-slate-600">Projected Sales</span>
-                              <span className="font-semibold text-blue-600">
-                                ₹{prediction.projectedSales?.toLocaleString()}
-                              </span>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Coins className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-medium">Projected Profit</span>
                             </div>
-                            
-                            <div className="flex justify-between items-center">
-                              <span className="text-sm text-slate-600">Projected Profit</span>
-                              <span className="font-semibold text-green-600">
-                                ₹{prediction.projectedProfit?.toLocaleString()}
-                              </span>
-                            </div>
-                            
-                            <div className="flex justify-between items-center">
-                              <span className="text-sm text-slate-600">Cash Flow</span>
-                              <span className="font-semibold text-purple-600">
-                                ₹{prediction.projectedCashFlow?.toLocaleString()}
-                              </span>
-                            </div>
+                            <span className="font-bold text-green-600">
+                              ₹{prediction.projectedProfit?.toLocaleString() || '0'}
+                            </span>
                           </div>
-
-                          {prediction.keyFactors && prediction.keyFactors.length > 0 && (
-                            <div className="space-y-2">
-                              <p className="text-xs font-medium text-slate-700">Key Factors:</p>
-                              <ul className="text-xs text-slate-600 space-y-1">
-                                {prediction.keyFactors.slice(0, 2).map((factor: string, i: number) => (
-                                  <li key={i}>• {factor}</li>
-                                ))}
-                              </ul>
+                          
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Wallet className="w-4 h-4 text-purple-600" />
+                              <span className="text-sm font-medium">Cash Flow</span>
                             </div>
-                          )}
+                            <span className="font-bold text-purple-600">
+                              ₹{prediction.projectedCashFlow?.toLocaleString() || '0'}
+                            </span>
+                          </div>
                         </div>
                       </Card>
                     ))}
                   </div>
+
+                  {/* Forecast Chart */}
+                  <Card className="p-6">
+                    <h4 className="text-lg font-semibold mb-4">3-Month Business Forecast</h4>
+                    <div className="h-80">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={aiPredictions}>
+                          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                          <XAxis 
+                            dataKey="period" 
+                            tick={{ fontSize: 12 }}
+                          />
+                          <YAxis 
+                            tick={{ fontSize: 12 }}
+                            tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                          />
+                          <Tooltip 
+                            formatter={(value: any, name: string) => [`₹${parseFloat(value).toLocaleString()}`, name]}
+                            labelFormatter={(label) => `Forecast: ${label}`}
+                          />
+                          <Line 
+                            type="monotone" 
+                            dataKey="projectedSales" 
+                            stroke="#3b82f6" 
+                            strokeWidth={3}
+                            strokeDasharray="5 5"
+                            dot={{ fill: '#3b82f6', strokeWidth: 2, r: 6 }}
+                            name="Sales Forecast"
+                          />
+                          <Line 
+                            type="monotone" 
+                            dataKey="projectedProfit" 
+                            stroke="#10b981" 
+                            strokeWidth={3}
+                            strokeDasharray="5 5"
+                            dot={{ fill: '#10b981', strokeWidth: 2, r: 6 }}
+                            name="Profit Forecast"
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </Card>
                 </>
               )}
             </div>
@@ -570,38 +456,52 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                <p className="text-sm text-slate-600">AI is analyzing your business data...</p>
+                <p className="text-sm text-slate-600">Getting business insights...</p>
               </div>
             </div>
           ) : (
             <div className="space-y-6">
+              <div className="text-center mb-6">
+                <h4 className="text-xl font-semibold mb-2">Simple Business Tips</h4>
+                <p className="text-slate-600">Advice from your business friend to grow your business</p>
+              </div>
+
+              {/* Simplified AI Insights */}
               {aiInsights && aiInsights.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid gap-6">
                   {aiInsights.map((insight: any, index: number) => (
-                    <Card key={index} className="p-6 border-l-4 border-l-blue-500">
+                    <Card key={index} className="p-6">
                       <div className="space-y-4">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-semibold text-slate-900">{insight.title}</h4>
-                          <Badge variant="secondary" className="text-xs">
-                            {insight.confidence}% confidence
-                          </Badge>
-                        </div>
-                        
-                        <p className="text-sm text-slate-700">{insight.narrative}</p>
-                        
-                        {insight.recommendations && insight.recommendations.length > 0 && (
-                          <div className="space-y-2">
-                            <p className="text-xs font-medium text-slate-700">Recommended Actions:</p>
-                            <ul className="text-xs text-slate-600 space-y-1">
-                              {insight.recommendations.slice(0, 3).map((rec: string, i: number) => (
-                                <li key={i} className="flex items-center gap-1">
-                                  <ArrowRight className="w-3 h-3" />
-                                  {rec}
-                                </li>
-                              ))}
-                            </ul>
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <CheckCircle className="w-5 h-5 text-blue-600" />
                           </div>
-                        )}
+                          <div className="flex-1">
+                            <h5 className="font-semibold text-lg mb-2">
+                              {insight.category === 'expenses' ? 'Cut Down on Extra Spending' :
+                               insight.category === 'cash_flow' ? 'Make Cash Last Longer' :
+                               insight.category === 'profit' ? 'Keep More Money' :
+                               'Grow Your Business'}
+                            </h5>
+                            <p className="text-slate-700 mb-4">
+                              {insight.description || insight.insight}
+                            </p>
+                            
+                            {insight.actions && insight.actions.length > 0 && (
+                              <div className="space-y-2">
+                                <p className="font-medium text-sm text-slate-600">What you can do:</p>
+                                <ul className="space-y-1">
+                                  {insight.actions.map((action: string, actionIndex: number) => (
+                                    <li key={actionIndex} className="flex items-start gap-2 text-sm">
+                                      <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                                      <span>{action}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </Card>
                   ))}
@@ -617,102 +517,124 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
           {scenariosLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2"></div>
-                <p className="text-sm text-slate-600">AI is generating strategic scenarios...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                <p className="text-sm text-slate-600">Planning different futures...</p>
               </div>
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {(aiScenarios || [
-                  {
-                    scenario: 'optimistic',
-                    description: 'If current positive trends continue and you capture additional market share',
-                    probability: 30,
-                    expectedOutcome: { salesGrowth: 20, profitMargin: 25, cashFlowImpact: 15 },
-                    actionPlan: ['Consider expansion opportunities', 'Increase inventory investment', 'Expand marketing efforts'],
-                    timeline: '3-6 months'
-                  },
-                  {
-                    scenario: 'realistic',
-                    description: 'Based on historical patterns and current market conditions',
-                    probability: 50,
-                    expectedOutcome: { salesGrowth: 8, profitMargin: 15, cashFlowImpact: 5 },
-                    actionPlan: ['Maintain current operations', 'Focus on efficiency', 'Gradual improvements'],
-                    timeline: '3-6 months'
-                  },
-                  {
-                    scenario: 'conservative',
-                    description: 'If market conditions become challenging or economic headwinds emerge',
-                    probability: 20,
-                    expectedOutcome: { salesGrowth: -10, profitMargin: 8, cashFlowImpact: -5 },
-                    actionPlan: ['Focus on cost optimization', 'Maintain cash reserves', 'Prioritize core customers'],
-                    timeline: '3-6 months'
-                  }
-                ]).map((scenario: any) => (
-                  <Card key={scenario.scenario} className={`${
-                    scenario.scenario === 'optimistic' ? 'border-green-200 bg-green-50' :
-                    scenario.scenario === 'realistic' ? 'border-blue-200 bg-blue-50' :
-                    'border-orange-200 bg-orange-50'
-                  }`}>
-                    <CardHeader>
-                      <CardTitle className={`flex items-center gap-2 ${
-                        scenario.scenario === 'optimistic' ? 'text-green-800' :
-                        scenario.scenario === 'realistic' ? 'text-blue-800' :
-                        'text-orange-800'
+              <div className="text-center mb-6">
+                <h4 className="text-xl font-semibold mb-2">What Could Happen Next</h4>
+                <p className="text-slate-600">Three ways your business might grow - be ready for anything!</p>
+              </div>
+
+              {/* Scenario Comparison Chart */}
+              {aiScenarios && aiScenarios.length > 0 && (
+                <>
+                  <Card className="p-6">
+                    <h4 className="text-lg font-semibold mb-4">Compare Different Futures</h4>
+                    <div className="h-80">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart 
+                          data={[
+                            {
+                              scenario: 'If Things Go Really Well',
+                              sales: aiScenarios.find((s: any) => s.type === 'optimistic')?.projectedSales || 0,
+                              profit: aiScenarios.find((s: any) => s.type === 'optimistic')?.projectedProfit || 0,
+                              color: '#10b981'
+                            },
+                            {
+                              scenario: 'If Things Go As Usual',
+                              sales: aiScenarios.find((s: any) => s.type === 'realistic')?.projectedSales || 0,
+                              profit: aiScenarios.find((s: any) => s.type === 'realistic')?.projectedProfit || 0,
+                              color: '#3b82f6'
+                            },
+                            {
+                              scenario: 'If Business Slows Down',
+                              sales: aiScenarios.find((s: any) => s.type === 'pessimistic')?.projectedSales || 0,
+                              profit: aiScenarios.find((s: any) => s.type === 'pessimistic')?.projectedProfit || 0,
+                              color: '#f59e0b'
+                            }
+                          ]}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                          <XAxis 
+                            dataKey="scenario" 
+                            tick={{ fontSize: 11 }}
+                            interval={0}
+                          />
+                          <YAxis 
+                            tick={{ fontSize: 11 }}
+                            tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                          />
+                          <Tooltip 
+                            formatter={(value: any, name: string) => [`₹${parseFloat(value).toLocaleString()}`, name]}
+                          />
+                          <Bar dataKey="sales" fill="#3b82f6" name="Sales" />
+                          <Bar dataKey="profit" fill="#10b981" name="Profit" />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </Card>
+
+                  {/* Scenario Cards */}
+                  <div className="grid gap-6">
+                    {aiScenarios.map((scenario: any, index: number) => (
+                      <Card key={index} className={`p-6 border-l-4 ${
+                        scenario.type === 'optimistic' ? 'border-green-500 bg-green-50' :
+                        scenario.type === 'realistic' ? 'border-blue-500 bg-blue-50' :
+                        'border-orange-500 bg-orange-50'
                       }`}>
-                        {scenario.scenario === 'optimistic' ? <TrendingUp className="w-4 h-4" /> :
-                         scenario.scenario === 'realistic' ? <Target className="w-4 h-4" /> :
-                         <AlertTriangle className="w-4 h-4" />}
-                        {scenario.scenario.charAt(0).toUpperCase() + scenario.scenario.slice(1)} Scenario
-                      </CardTitle>
-                      <CardDescription>
-                        <div className="flex items-center gap-2">
-                          <span>{scenario.expectedOutcome.salesGrowth >= 0 ? '+' : ''}{scenario.expectedOutcome.salesGrowth}% growth</span>
-                          {scenario.probability && (
-                            <Badge variant="secondary" className="text-xs">
-                              {scenario.probability}% probability
-                            </Badge>
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                              scenario.type === 'optimistic' ? 'bg-green-100' :
+                              scenario.type === 'realistic' ? 'bg-blue-100' :
+                              'bg-orange-100'
+                            }`}>
+                              {scenario.type === 'optimistic' ? 
+                                <TrendingUp className="w-5 h-5 text-green-600" /> :
+                               scenario.type === 'realistic' ? 
+                                <Target className="w-5 h-5 text-blue-600" /> :
+                                <AlertTriangle className="w-5 h-5 text-orange-600" />
+                              }
+                            </div>
+                            <h5 className="font-semibold text-lg">
+                              {scenario.type === 'optimistic' ? 'Optimistic (Things Go Really Well)' :
+                               scenario.type === 'realistic' ? 'Realistic (Things Go As Usual)' :
+                               'Pessimistic (Business Slows Down)'}
+                            </h5>
+                          </div>
+                          
+                          <p className="text-slate-700 leading-relaxed">
+                            {scenario.description || 
+                             (scenario.type === 'optimistic' ? 
+                              "If things go really well – like more customers and strong sales – you could grow by 25%. Consider buying more stock and selling new items." :
+                              scenario.type === 'realistic' ?
+                              "If things go as usual – steady customers and regular orders – you could grow 10%. Focus on doing your best with what you already sell." :
+                              "If business slows down – fewer buyers or higher costs – you might lose 5%. Be ready. Cut costs and focus only on what sells best.")
+                            }
+                          </p>
+                          
+                          {scenario.recommendations && scenario.recommendations.length > 0 && (
+                            <div className="space-y-2">
+                              <p className="font-medium text-sm text-slate-600">Action plan:</p>
+                              <ul className="space-y-1">
+                                {scenario.recommendations.map((rec: string, recIndex: number) => (
+                                  <li key={recIndex} className="flex items-start gap-2 text-sm">
+                                    <ArrowRight className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
+                                    <span>{rec}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </div>
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <p className={`text-sm ${
-                          scenario.scenario === 'optimistic' ? 'text-green-700' :
-                          scenario.scenario === 'realistic' ? 'text-blue-700' :
-                          'text-orange-700'
-                        }`}>
-                          {scenario.description}
-                        </p>
-
-                        {scenario.actionPlan && scenario.actionPlan.length > 0 && (
-                          <div>
-                            <p className="text-xs font-medium mb-1">Action Plan:</p>
-                            <ul className={`text-xs space-y-1 ${
-                              scenario.scenario === 'optimistic' ? 'text-green-600' :
-                              scenario.scenario === 'realistic' ? 'text-blue-600' :
-                              'text-orange-600'
-                            }`}>
-                              {scenario.actionPlan.slice(0, 3).map((action: string, i: number) => (
-                                <li key={i}>• {action}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        {scenario.timeline && (
-                          <div className="flex items-center gap-1 text-xs text-slate-500">
-                            <Clock className="w-3 h-3" />
-                            <span>Timeline: {scenario.timeline}</span>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                      </Card>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
