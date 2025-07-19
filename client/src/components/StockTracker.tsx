@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AddItemDialog } from "./AddItemDialog";
 import { EditItemDialog } from "./EditItemDialog";
 import { InventoryValuation } from "./InventoryValuation";
+import { OpeningClosingStock } from "./OpeningClosingStock";
 import { formatCurrency } from "@/lib/utils";
 import type { InventoryItem, Transaction } from "@shared/schema";
 
@@ -36,6 +37,7 @@ interface StockTrackerProps {
 
 export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
   const [stockSubTab, setStockSubTab] = useState("inventory");
+  const [transactionSubTab, setTransactionSubTab] = useState("recent");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -159,38 +161,82 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
 
   const renderTransactionsTab = () => (
     <div>
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold mb-4">Recent Transactions</h3>
+      {/* Transactions Sub-Navigation */}
+      <div className="flex space-x-1 bg-slate-50 rounded-lg p-1 mb-6">
+        <button 
+          onClick={() => setTransactionSubTab("recent")}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            transactionSubTab === "recent" 
+              ? "bg-white text-slate-900 shadow-sm" 
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          📋 Recent Transactions
+        </button>
+        <button 
+          onClick={() => setTransactionSubTab("opening-closing")}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            transactionSubTab === "opening-closing" 
+              ? "bg-white text-slate-900 shadow-sm" 
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          📊 Opening & Closing Stock
+        </button>
       </div>
-      <div className="space-y-4">
-        {transactions.length === 0 ? (
-          <div className="text-center py-8 text-slate-500">
-            No transactions found. Stock movements will appear here.
+
+      {/* Transaction Sub-Tab Content */}
+      {transactionSubTab === "recent" && (
+        <div>
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold mb-4">Recent Transactions</h3>
           </div>
-        ) : (
-          transactions.map((transaction) => (
-            <div key={transaction.id} className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="flex items-center space-x-4">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                  transaction.type === 'in' ? 'bg-green-100' : 'bg-red-100'
-                }`}>
-                  {transaction.type === 'in' ? 
-                    <Plus className="h-5 w-5 text-green-600" /> : 
-                    <Minus className="h-5 w-5 text-red-600" />
-                  }
-                </div>
-                <div>
-                  <p className="font-medium">{transaction.type === 'in' ? 'Stock In' : 'Stock Out'}</p>
-                  <p className="text-sm text-slate-500">
-                    {transaction.quantity} units • {new Date(transaction.createdAt || '').toLocaleDateString()}
-                  </p>
-                </div>
+          <div className="space-y-4">
+            {transactions.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                No transactions found. Stock movements will appear here.
               </div>
-              <Badge variant="outline">{transaction.type === 'in' ? 'In' : 'Out'}</Badge>
-            </div>
-          ))
-        )}
-      </div>
+            ) : (
+              transactions.map((transaction) => {
+                const item = items.find(i => i.id === transaction.itemId);
+                return (
+                  <div key={transaction.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex items-center space-x-4">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                        transaction.type === 'in' ? 'bg-green-100' : 'bg-red-100'
+                      }`}>
+                        {transaction.type === 'in' ? 
+                          <Plus className="h-5 w-5 text-green-600" /> : 
+                          <Minus className="h-5 w-5 text-red-600" />
+                        }
+                      </div>
+                      <div>
+                        <p className="font-medium">{item?.name || 'Unknown Item'}</p>
+                        <p className="text-sm text-slate-500">
+                          {transaction.type === 'in' ? 'Stock In' : 'Stock Out'} • {transaction.quantity} {item?.unit || 'units'}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          {transaction.date ? new Date(transaction.date).toLocaleDateString() : new Date(transaction.createdAt || '').toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Badge variant="outline" className={transaction.type === 'in' ? 'border-green-200 text-green-700' : 'border-red-200 text-red-700'}>
+                        {transaction.type === 'in' ? 'In' : 'Out'}
+                      </Badge>
+                      {transaction.notes && (
+                        <p className="text-xs text-slate-500 mt-1 max-w-32 truncate">{transaction.notes}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {transactionSubTab === "opening-closing" && <OpeningClosingStock />}
     </div>
   );
 
@@ -349,16 +395,7 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
         >
           ➕ Add Item
         </button>
-        <button 
-          onClick={() => setStockSubTab("cogs")}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-            stockSubTab === "cogs" 
-              ? "bg-white text-slate-900 shadow-sm" 
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          📊 COGS
-        </button>
+
         <button 
           onClick={() => setStockSubTab("valuation")}
           className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -375,7 +412,7 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
       {stockSubTab === "inventory" && renderInventoryTab()}
       {stockSubTab === "transactions" && renderTransactionsTab()}
       {stockSubTab === "add-item" && renderAddItemTab()}
-      {stockSubTab === "cogs" && renderCOGSTab()}
+
       {stockSubTab === "valuation" && <InventoryValuation />}
 
       {/* Dialogs */}

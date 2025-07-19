@@ -6,14 +6,15 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
-### July 19, 2025 - UX Improvements & Bug Fixes
-- **Stock Item Addition**: Fixed API request format and added comprehensive unit dropdown with 15+ unit types (pieces, kg, liters, bags, etc.)
-- **Payment Method Simplification**: Reduced payment options to Cash, UPI/Bank, None with auto-selection of "None" for credit entries
-- **Credit Entry Categories**: Removed duplicate "Revenue" option, kept only "Sales" for cleaner categorization
-- **Calendar UX**: Fixed date picker to auto-close upon selection for better user experience
-- **Recent Entries Filtering**: Separated entries by tab - Financial tab shows only cash/credit, Stock tab shows only inventory transactions
-- **Field Reorganization**: Optimized form layout with logical field ordering and proper payment method positioning
-- **Cash Pulse Visual Updates**: Changed receivables to green styling, payables to red styling, updated headings to "Pending collection" and "Pending bills", changed receivables button to "Mark as paid"
+### July 19, 2025 - Stock Management & Reporting Enhancements
+- **Stock Transaction Fix**: Resolved schema validation error for date fields in transaction creation
+- **Credit Settlement Enhancement**: Fixed settlement logic to properly create cash entries based on category classification
+- **P&L Integration**: Updated ProfitLens to include credit entries for complete profit/loss calculations
+- **One-Click Inventory Valuation**: Added comprehensive valuation report with real-time calculations, category breakdown, export functionality
+- **Opening & Closing Stock Analysis**: Implemented date-range stock movement tracking with detailed analytics and CSV export
+- **Stock Tab Reorganization**: Removed COGS tab, enhanced Transactions tab with sub-navigation for Recent Transactions and Opening/Closing Stock
+- **Enhanced Transaction Display**: Improved recent transactions view with item details, dates, and transaction notes
+- **Export Capabilities**: Added CSV export for inventory valuation and opening/closing stock reports with summary metrics
 
 ### July 15, 2025 - Application Debugging & Deployment Preparation
 - **Database Schema Fix**: Resolved schema sync issues by removing obsolete due_date column from credit_entries table
