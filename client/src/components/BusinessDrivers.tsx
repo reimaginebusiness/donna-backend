@@ -37,7 +37,8 @@ import {
   Minus,
   ChevronUp,
   ChevronDown,
-  Edit3
+  Edit3,
+  X
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { BusinessDriver, InsertBusinessDriver } from "@shared/schema";
@@ -130,6 +131,20 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
   });
   const [metricValues, setMetricValues] = useState<Record<string, string>>({});
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [customMetrics, setCustomMetrics] = useState<Record<string, Array<{id: string, name: string, unit: string}>>>({
+    financial: [],
+    customers: [],
+    operations: [],
+    people: []
+  });
+  const [showAddCustom, setShowAddCustom] = useState<Record<string, boolean>>({
+    financial: false,
+    customers: false,
+    operations: false,
+    people: false
+  });
+  const [newMetricName, setNewMetricName] = useState("");
+  const [newMetricUnit, setNewMetricUnit] = useState("");
   const queryClient = useQueryClient();
 
   // Initialize with current month for date filtering
@@ -187,6 +202,42 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       ...prev,
       [quadrantId]: prev[quadrantId].filter(id => id !== metricId)
     }));
+  };
+
+  const addCustomMetric = (quadrantId: string) => {
+    if (!newMetricName.trim() || !newMetricUnit.trim()) return;
+    
+    const customId = `custom_${Date.now()}_${newMetricName.toLowerCase().replace(/\s+/g, '_')}`;
+    const newMetric = {
+      id: customId,
+      name: newMetricName.trim(),
+      unit: newMetricUnit.trim()
+    };
+
+    setCustomMetrics(prev => ({
+      ...prev,
+      [quadrantId]: [...prev[quadrantId], newMetric]
+    }));
+
+    setShowAddCustom(prev => ({ ...prev, [quadrantId]: false }));
+    setNewMetricName("");
+    setNewMetricUnit("");
+  };
+
+  const removeCustomMetric = (quadrantId: string, metricId: string) => {
+    setCustomMetrics(prev => ({
+      ...prev,
+      [quadrantId]: prev[quadrantId].filter(m => m.id !== metricId)
+    }));
+    
+    // Also remove from selected metrics if it was selected
+    removeMetricFromQuadrant(quadrantId, metricId);
+  };
+
+  const getAllMetricsForQuadrant = (quadrantId: string) => {
+    const predefined = PREDEFINED_METRICS[quadrantId].map(m => ({ ...m, isCustom: false }));
+    const custom = customMetrics[quadrantId].map(m => ({ ...m, icon: Target, isCustom: true }));
+    return [...predefined, ...custom];
   };
 
   const handleSubmitEntry = async () => {
@@ -464,13 +515,17 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
                     <div className="space-y-3">
                       <h5 className="text-sm font-medium text-slate-900">Active Metrics:</h5>
                       {selectedMetrics[quadrant.id].map((metricId) => {
-                        const metric = PREDEFINED_METRICS[quadrant.id].find(m => m.id === metricId);
+                        const allMetrics = getAllMetricsForQuadrant(quadrant.id);
+                        const metric = allMetrics.find(m => m.id === metricId);
                         if (!metric) return null;
                         
                         return (
                           <div key={metricId} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
                             <metric.icon className="h-4 w-4 text-slate-600" />
-                            <span className="text-sm font-medium flex-1">{metric.name}</span>
+                            <span className="text-sm font-medium flex-1">
+                              {metric.name}
+                              {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
+                            </span>
                             <Input
                               type="number"
                               placeholder={`Enter ${metric.unit}`}
@@ -489,6 +544,17 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
                             >
                               <Minus className="h-3 w-3" />
                             </Button>
+                            {metric.isCustom && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeCustomMetric(quadrant.id, metricId)}
+                                className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                                title="Delete custom metric"
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            )}
                           </div>
                         );
                       })}
@@ -497,9 +563,59 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
 
                   {/* Available Metrics */}
                   <div className="space-y-3">
-                    <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: !prev[quadrant.id] }))}
+                        className="h-6 text-xs"
+                      >
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add Custom
+                      </Button>
+                    </div>
+
+                    {/* Add Custom Metric Form */}
+                    {showAddCustom[quadrant.id] && (
+                      <div className="p-3 bg-slate-50 rounded-lg border space-y-2">
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Metric name (e.g., Customer Lifetime Value)"
+                            value={newMetricName}
+                            onChange={(e) => setNewMetricName(e.target.value)}
+                            className="flex-1 h-8 text-xs"
+                          />
+                          <Input
+                            placeholder="Unit (e.g., ₹, %, days)"
+                            value={newMetricUnit}
+                            onChange={(e) => setNewMetricUnit(e.target.value)}
+                            className="w-20 h-8 text-xs"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => addCustomMetric(quadrant.id)}
+                            disabled={!newMetricName.trim() || !newMetricUnit.trim()}
+                            className="h-6 text-xs"
+                          >
+                            Add Metric
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: false }))}
+                            className="h-6 text-xs"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {PREDEFINED_METRICS[quadrant.id]
+                      {getAllMetricsForQuadrant(quadrant.id)
                         .filter(metric => !selectedMetrics[quadrant.id].includes(metric.id))
                         .map((metric) => (
                           <Button
@@ -511,6 +627,7 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
                           >
                             <Plus className="h-3 w-3 mr-2" />
                             {metric.name}
+                            {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
                           </Button>
                         ))}
                     </div>
