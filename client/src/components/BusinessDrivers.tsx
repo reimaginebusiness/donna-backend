@@ -464,327 +464,179 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       {/* Quick Entry Tab */}
       {activeTab === "entry" && (
         <div className="space-y-6">
-          {/* Metrics by Quadrant */}
-          {BUSINESS_QUADRANTS.map((quadrant, index) => {
-            // Special layout for Financial quadrant (first one) with date picker
-            if (index === 0) {
-              return (
-                <div key={quadrant.id} className="grid md:grid-cols-3 gap-6">
-                  <Card className={`md:col-span-2 ${quadrant.color} ${quadrant.borderColor} border-2`}>
-                    <CardHeader>
-                      <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
-                        <quadrant.icon className="h-5 w-5" />
-                        {quadrant.name}
-                      </CardTitle>
-                      <CardDescription>
-                        Select metrics to track for {format(selectedDate, "PPP")}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {/* Financial metrics content */}
-                      <div className="space-y-4">
-                        {/* Selected Metrics */}
-                        {selectedMetrics[quadrant.id].length > 0 && (
-                          <div className="space-y-3">
-                            <h5 className="text-sm font-medium text-slate-900">Active Metrics:</h5>
-                            {selectedMetrics[quadrant.id].map((metricId) => {
-                              const allMetrics = getAllMetricsForQuadrant(quadrant.id);
-                              const metric = allMetrics.find(m => m.id === metricId);
-                              if (!metric) return null;
-                              
-                              return (
-                                <div key={metricId} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                                  <metric.icon className="h-4 w-4 text-slate-600" />
-                                  <span className="text-sm font-medium flex-1">
-                                    {metric.name}
-                                    {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
-                                  </span>
-                                  <Input
-                                    type="number"
-                                    placeholder={`Enter ${metric.unit}`}
-                                    value={metricValues[metricId] || ""}
-                                    onChange={(e) => setMetricValues(prev => ({
-                                      ...prev,
-                                      [metricId]: e.target.value
-                                    }))}
-                                    className="w-24 h-8 text-xs"
-                                  />
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => removeMetricFromQuadrant(quadrant.id, metricId)}
-                                    className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                                  >
-                                    <Minus className="h-3 w-3" />
-                                  </Button>
-                                  {metric.isCustom && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => removeCustomMetric(quadrant.id, metricId)}
-                                      className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                                      title="Delete custom metric"
-                                    >
-                                      <X className="h-3 w-3" />
-                                    </Button>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+          {/* Compact Date Selection Bar */}
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-slate-900">Entry Date</h3>
+                <p className="text-xs text-slate-600">Select the date for adding metrics</p>
+              </div>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    size="sm"
+                    className={cn(
+                      "w-[200px] justify-start text-left font-normal",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-3 w-3" />
+                    {selectedDate ? format(selectedDate, "MMM d, yyyy") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => date && setSelectedDate(date)}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
 
-                        {/* Available Metrics */}
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
+          {/* Metrics by Quadrant - All Uniform Layout */}
+          {BUSINESS_QUADRANTS.map((quadrant) => (
+            <Card key={quadrant.id} className={`${quadrant.color} ${quadrant.borderColor} border-2`}>
+              <CardHeader>
+                <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
+                  <quadrant.icon className="h-5 w-5" />
+                  {quadrant.name}
+                </CardTitle>
+                <CardDescription>
+                  Select metrics to track for {format(selectedDate, "PPP")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Selected Metrics */}
+                  {selectedMetrics[quadrant.id].length > 0 && (
+                    <div className="space-y-3">
+                      <h5 className="text-sm font-medium text-slate-900">Active Metrics:</h5>
+                      {selectedMetrics[quadrant.id].map((metricId) => {
+                        const allMetrics = getAllMetricsForQuadrant(quadrant.id);
+                        const metric = allMetrics.find(m => m.id === metricId);
+                        if (!metric) return null;
+                        
+                        return (
+                          <div key={metricId} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+                            <metric.icon className="h-4 w-4 text-slate-600" />
+                            <span className="text-sm font-medium flex-1">
+                              {metric.name}
+                              {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
+                            </span>
+                            <Input
+                              type="number"
+                              placeholder={`Enter ${metric.unit}`}
+                              value={metricValues[metricId] || ""}
+                              onChange={(e) => setMetricValues(prev => ({
+                                ...prev,
+                                [metricId]: e.target.value
+                              }))}
+                              className="w-24 h-8 text-xs"
+                            />
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: !prev[quadrant.id] }))}
-                              className="h-6 text-xs"
+                              onClick={() => removeMetricFromQuadrant(quadrant.id, metricId)}
+                              className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
                             >
-                              <Plus className="h-3 w-3 mr-1" />
-                              Add Custom
+                              <Minus className="h-3 w-3" />
                             </Button>
-                          </div>
-
-                          {/* Add Custom Metric Form */}
-                          {showAddCustom[quadrant.id] && (
-                            <div className="p-3 bg-slate-50 rounded-lg border space-y-2">
-                              <div className="flex gap-2">
-                                <Input
-                                  placeholder="Metric name (e.g., Customer Lifetime Value)"
-                                  value={newMetricName}
-                                  onChange={(e) => setNewMetricName(e.target.value)}
-                                  className="flex-1 h-8 text-xs"
-                                />
-                                <Input
-                                  placeholder="Unit (e.g., ₹, %, days)"
-                                  value={newMetricUnit}
-                                  onChange={(e) => setNewMetricUnit(e.target.value)}
-                                  className="w-20 h-8 text-xs"
-                                />
-                              </div>
-                              <div className="flex gap-2">
-                                <Button
-                                  size="sm"
-                                  onClick={() => addCustomMetric(quadrant.id)}
-                                  disabled={!newMetricName.trim() || !newMetricUnit.trim()}
-                                  className="h-6 text-xs"
-                                >
-                                  Add Metric
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: false }))}
-                                  className="h-6 text-xs"
-                                >
-                                  Cancel
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {getAllMetricsForQuadrant(quadrant.id)
-                              .filter(metric => !selectedMetrics[quadrant.id].includes(metric.id))
-                              .map((metric) => (
-                                <Button
-                                  key={metric.id}
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => addMetricToQuadrant(quadrant.id, metric.id)}
-                                  className="justify-start h-8 text-xs"
-                                >
-                                  <Plus className="h-3 w-3 mr-2" />
-                                  {metric.name}
-                                  {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
-                                </Button>
-                              ))}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  
-                  {/* Date Selection Card */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">Select Date for Entry</CardTitle>
-                      <CardDescription className="text-sm">Choose the date to add business driver metrics</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full justify-start text-left font-normal",
-                              !selectedDate && "text-muted-foreground"
-                            )}
-                          >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                          <Calendar
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={(date) => date && setSelectedDate(date)}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </CardContent>
-                  </Card>
-                </div>
-              );
-            }
-            
-            // Regular layout for other quadrants
-            return (
-              <Card key={quadrant.id} className={`${quadrant.color} ${quadrant.borderColor} border-2`}>
-                <CardHeader>
-                  <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
-                    <quadrant.icon className="h-5 w-5" />
-                    {quadrant.name}
-                  </CardTitle>
-                  <CardDescription>
-                    Select metrics to track for {format(selectedDate, "PPP")}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {/* Selected Metrics */}
-                    {selectedMetrics[quadrant.id].length > 0 && (
-                      <div className="space-y-3">
-                        <h5 className="text-sm font-medium text-slate-900">Active Metrics:</h5>
-                        {selectedMetrics[quadrant.id].map((metricId) => {
-                          const allMetrics = getAllMetricsForQuadrant(quadrant.id);
-                          const metric = allMetrics.find(m => m.id === metricId);
-                          if (!metric) return null;
-                          
-                          return (
-                            <div key={metricId} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                              <metric.icon className="h-4 w-4 text-slate-600" />
-                              <span className="text-sm font-medium flex-1">
-                                {metric.name}
-                                {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
-                              </span>
-                              <Input
-                                type="number"
-                                placeholder={`Enter ${metric.unit}`}
-                                value={metricValues[metricId] || ""}
-                                onChange={(e) => setMetricValues(prev => ({
-                                  ...prev,
-                                  [metricId]: e.target.value
-                                }))}
-                                className="w-24 h-8 text-xs"
-                              />
+                            {metric.isCustom && (
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => removeMetricFromQuadrant(quadrant.id, metricId)}
+                                onClick={() => removeCustomMetric(quadrant.id, metricId)}
                                 className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                                title="Delete custom metric"
                               >
-                                <Minus className="h-3 w-3" />
+                                <X className="h-3 w-3" />
                               </Button>
-                              {metric.isCustom && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => removeCustomMetric(quadrant.id, metricId)}
-                                  className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                                  title="Delete custom metric"
-                                >
-                                  <X className="h-3 w-3" />
-                                </Button>
-                              )}
-                            </div>
-                          );
-                        })}
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Available Metrics */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: !prev[quadrant.id] }))}
+                        className="h-6 text-xs"
+                      >
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add Custom
+                      </Button>
+                    </div>
+
+                    {/* Add Custom Metric Form */}
+                    {showAddCustom[quadrant.id] && (
+                      <div className="p-3 bg-slate-50 rounded-lg border space-y-2">
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Metric name (e.g., Customer Lifetime Value)"
+                            value={newMetricName}
+                            onChange={(e) => setNewMetricName(e.target.value)}
+                            className="flex-1 h-8 text-xs"
+                          />
+                          <Input
+                            placeholder="Unit (e.g., ₹, %, days)"
+                            value={newMetricUnit}
+                            onChange={(e) => setNewMetricUnit(e.target.value)}
+                            className="w-20 h-8 text-xs"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => addCustomMetric(quadrant.id)}
+                            disabled={!newMetricName.trim() || !newMetricUnit.trim()}
+                            className="h-6 text-xs"
+                          >
+                            Add Metric
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: false }))}
+                            className="h-6 text-xs"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
                       </div>
                     )}
 
-                    {/* Available Metrics */}
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: !prev[quadrant.id] }))}
-                          className="h-6 text-xs"
-                        >
-                          <Plus className="h-3 w-3 mr-1" />
-                          Add Custom
-                        </Button>
-                      </div>
-
-                      {/* Add Custom Metric Form */}
-                      {showAddCustom[quadrant.id] && (
-                        <div className="p-3 bg-slate-50 rounded-lg border space-y-2">
-                          <div className="flex gap-2">
-                            <Input
-                              placeholder="Metric name (e.g., Customer Lifetime Value)"
-                              value={newMetricName}
-                              onChange={(e) => setNewMetricName(e.target.value)}
-                              className="flex-1 h-8 text-xs"
-                            />
-                            <Input
-                              placeholder="Unit (e.g., ₹, %, days)"
-                              value={newMetricUnit}
-                              onChange={(e) => setNewMetricUnit(e.target.value)}
-                              className="w-20 h-8 text-xs"
-                            />
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => addCustomMetric(quadrant.id)}
-                              disabled={!newMetricName.trim() || !newMetricUnit.trim()}
-                              className="h-6 text-xs"
-                            >
-                              Add Metric
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: false }))}
-                              className="h-6 text-xs"
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        {getAllMetricsForQuadrant(quadrant.id)
-                          .filter(metric => !selectedMetrics[quadrant.id].includes(metric.id))
-                          .map((metric) => (
-                            <Button
-                              key={metric.id}
-                              variant="outline"
-                              size="sm"
-                              onClick={() => addMetricToQuadrant(quadrant.id, metric.id)}
-                              className="justify-start h-8 text-xs"
-                            >
-                              <Plus className="h-3 w-3 mr-2" />
-                              {metric.name}
-                              {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
-                            </Button>
-                          ))}
-                      </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {getAllMetricsForQuadrant(quadrant.id)
+                        .filter(metric => !selectedMetrics[quadrant.id].includes(metric.id))
+                        .map((metric) => (
+                          <Button
+                            key={metric.id}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => addMetricToQuadrant(quadrant.id, metric.id)}
+                            className="justify-start h-8 text-xs"
+                          >
+                            <Plus className="h-3 w-3 mr-2" />
+                            {metric.name}
+                            {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
+                          </Button>
+                        ))}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
 
           {/* Submit Button */}
           <Card>
