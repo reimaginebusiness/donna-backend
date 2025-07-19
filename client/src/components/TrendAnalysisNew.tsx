@@ -479,7 +479,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                       </ResponsiveContainer>
                     </div>
                     <div className="flex items-center gap-2 mt-4 text-sm text-slate-600">
-                      <Calendar className="w-4 h-4" />
+                      <Target className="w-4 h-4" />
                       <span>Hover over the chart to see: "You're expected to earn ₹X profit from ₹Y sales in [month]"</span>
                     </div>
                   </Card>
