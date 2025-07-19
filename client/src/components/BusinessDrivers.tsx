@@ -42,7 +42,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { BusinessDriver, InsertBusinessDriver } from "@shared/schema";
-import { TrendAnalysis } from "./TrendAnalysis";
+import { TrendAnalysisNew as TrendAnalysis } from "./TrendAnalysisNew";
 
 const BUSINESS_QUADRANTS = [
   {
