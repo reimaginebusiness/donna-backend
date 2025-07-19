@@ -59,20 +59,21 @@ export function OpeningClosingStock() {
     items.forEach(item => {
       // Get transactions for this item within date range
       const itemTransactions = allTransactions.filter(t => {
-        if (t.itemId !== item.id || !t.date) return false;
-        const transactionDate = new Date(t.date);
+        if (t.itemId !== item.id) return false;
+        // Use date if available, otherwise fall back to createdAt
+        const transactionDate = new Date(t.date || t.createdAt || '');
         return transactionDate >= startDate && transactionDate <= endDate;
       });
 
       // Get transactions before start date for opening stock calculation
       const beforeStartTransactions = allTransactions.filter(t => {
-        if (t.itemId !== item.id || !t.date) return false;
-        const transactionDate = new Date(t.date);
+        if (t.itemId !== item.id) return false;
+        // Use date if available, otherwise fall back to createdAt
+        const transactionDate = new Date(t.date || t.createdAt || '');
         return transactionDate < startDate;
       });
 
-      // Calculate opening stock (current stock minus movements within period)
-      const currentStock = parseFloat(item.currentStock);
+      // Calculate movements within the selected period
       const periodStockIn = itemTransactions
         .filter(t => t.type === "in")
         .reduce((sum, t) => sum + parseFloat(t.quantity), 0);
@@ -80,9 +81,19 @@ export function OpeningClosingStock() {
         .filter(t => t.type === "out")
         .reduce((sum, t) => sum + parseFloat(t.quantity), 0);
 
-      // Opening stock = current stock - (period in - period out)
-      const openingStock = currentStock - (periodStockIn - periodStockOut);
-      const closingStock = currentStock;
+      // Calculate opening stock based on historical transactions up to start date
+      const historicalStockIn = beforeStartTransactions
+        .filter(t => t.type === "in")
+        .reduce((sum, t) => sum + parseFloat(t.quantity), 0);
+      const historicalStockOut = beforeStartTransactions
+        .filter(t => t.type === "out")
+        .reduce((sum, t) => sum + parseFloat(t.quantity), 0);
+
+      // Opening stock = all stock in before period - all stock out before period
+      const openingStock = Math.max(0, historicalStockIn - historicalStockOut);
+      
+      // Closing stock = opening stock + period movements
+      const closingStock = openingStock + periodStockIn - periodStockOut;
 
       const unitPrice = parseFloat(item.unitPrice);
       const openingValue = openingStock * unitPrice;
