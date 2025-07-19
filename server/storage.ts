@@ -211,10 +211,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(creditEntries.id, id))
       .returning();
 
-    // Create a corresponding cash entry
-    const cashEntryType = currentEntry.creditType === "sale" ? "inflow" : "outflow";
-    const cashEntryCategory = currentEntry.creditType === "sale" ? "Credit Settlement - Receivable" : "Credit Settlement - Payable";
-    const cashEntryDescription = `Settlement from ${currentEntry.customerSupplier} - ${currentEntry.description || "Credit settlement"}`;
+    // Create a corresponding cash entry based on category
+    // Sales category -> inflow (receivables collection)
+    // COGS, Operating Expenses, Assets, Others -> outflow (payables payment)
+    const isReceivable = currentEntry.category === "Sales";
+    const cashEntryType = isReceivable ? "inflow" : "outflow";
+    const cashEntryCategory = isReceivable ? currentEntry.category : currentEntry.category; // Keep original category for tracking
+    const cashEntryDescription = isReceivable 
+      ? `Collection from ${currentEntry.customerSupplier} - ${currentEntry.description || "Credit settlement"}`
+      : `Payment to ${currentEntry.customerSupplier} - ${currentEntry.description || "Credit settlement"}`;
 
     await db
       .insert(cashEntries)
