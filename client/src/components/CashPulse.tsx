@@ -224,7 +224,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       {/* Receivables & Payables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Accounts Receivable</h3>
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Pending collection</h3>
           <div className="space-y-3">
             {receivables.length === 0 ? (
               <p className="text-sm text-slate-500">No outstanding receivables</p>
@@ -232,11 +232,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
               receivables.map((item, index) => (
                 <div
                   key={index}
-                  className={`flex items-center justify-between p-3 rounded-lg border ${
-                    item.status === "overdue" 
-                      ? "bg-red-50 border-red-200" 
-                      : "bg-yellow-50 border-yellow-200"
-                  }`}
+                  className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200"
                 >
                   <div>
                     <p className="font-medium text-slate-900">{item.company}</p>
@@ -251,13 +247,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                       size="sm"
                       onClick={() => handleOpenSettlement(item.creditEntry)}
                       disabled={settleCreditMutation.isPending}
-                      className={`text-sm ${
-                        item.status === "overdue" 
-                          ? "text-red-600 hover:text-red-800" 
-                          : "text-blue-600 hover:text-blue-800"
-                      }`}
+                      className="text-sm text-green-600 hover:text-green-800"
                     >
-                      {settleCreditMutation.isPending ? "Processing..." : "Mark Paid"}
+                      {settleCreditMutation.isPending ? "Processing..." : "Mark as paid"}
                     </Button>
                   </div>
                 </div>
@@ -267,7 +259,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         </div>
 
         <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Accounts Payable</h3>
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Pending bills</h3>
           <div className="space-y-3">
             {payables.length === 0 ? (
               <p className="text-sm text-slate-500">No outstanding payables</p>
@@ -275,7 +267,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
               payables.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200"
+                  className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200"
                 >
                   <div>
                     <p className="font-medium text-slate-900">{item.company}</p>
@@ -290,7 +282,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                       size="sm"
                       onClick={() => handleOpenSettlement(item.creditEntry)}
                       disabled={settleCreditMutation.isPending}
-                      className="text-sm text-green-600 hover:text-green-800"
+                      className="text-sm text-red-600 hover:text-red-800"
                     >
                       {settleCreditMutation.isPending ? "Processing..." : "Pay Now"}
                     </Button>

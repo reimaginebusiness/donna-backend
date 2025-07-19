@@ -13,6 +13,7 @@ The Donna is a comprehensive business management application built with modern f
 - **Calendar UX**: Fixed date picker to auto-close upon selection for better user experience
 - **Recent Entries Filtering**: Separated entries by tab - Financial tab shows only cash/credit, Stock tab shows only inventory transactions
 - **Field Reorganization**: Optimized form layout with logical field ordering and proper payment method positioning
+- **Cash Pulse Visual Updates**: Changed receivables to green styling, payables to red styling, updated headings to "Pending collection" and "Pending bills", changed receivables button to "Mark as paid"
 
 ### July 15, 2025 - Application Debugging & Deployment Preparation
 - **Database Schema Fix**: Resolved schema sync issues by removing obsolete due_date column from credit_entries table
