@@ -50,30 +50,45 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
   const [selectedTimeframe, setSelectedTimeframe] = useState<'3m' | '6m' | '12m'>('6m');
   
   // Fetch AI-powered insights
-  const { data: aiInsights, isLoading: insightsLoading } = useQuery({
+  const { data: aiInsights, isLoading: insightsLoading, error: insightsError } = useQuery({
     queryKey: ['ai-insights', selectedTimeframe],
     queryFn: () => apiRequest('/api/ai/trend-insights', {
       method: 'POST',
       body: JSON.stringify({ timeframe: selectedTimeframe })
-    }).then(res => res.json()).then(data => data.insights)
+    }).then(res => res.json()).then(data => data.insights).catch(error => {
+      console.error('AI insights fetch error:', error);
+      return [];
+    }),
+    retry: 2,
+    staleTime: 5 * 60 * 1000 // Cache for 5 minutes
   });
   
   // Fetch AI-powered predictions
-  const { data: aiPredictions, isLoading: predictionsLoading } = useQuery({
+  const { data: aiPredictions, isLoading: predictionsLoading, error: predictionsError } = useQuery({
     queryKey: ['ai-predictions', selectedTimeframe],
     queryFn: () => apiRequest('/api/ai/predictions', {
       method: 'POST',
       body: JSON.stringify({ timeframe: selectedTimeframe })
-    }).then(res => res.json()).then(data => data.predictions)
+    }).then(res => res.json()).then(data => data.predictions).catch(error => {
+      console.error('AI predictions fetch error:', error);
+      return [];
+    }),
+    retry: 2,
+    staleTime: 5 * 60 * 1000 // Cache for 5 minutes
   });
   
   // Fetch AI-powered scenarios
-  const { data: aiScenarios, isLoading: scenariosLoading } = useQuery({
+  const { data: aiScenarios, isLoading: scenariosLoading, error: scenariosError } = useQuery({
     queryKey: ['ai-scenarios', selectedTimeframe],
     queryFn: () => apiRequest('/api/ai/scenarios', {
       method: 'POST',
       body: JSON.stringify({ timeframe: selectedTimeframe })
-    }).then(res => res.json()).then(data => data.scenarios)
+    }).then(res => res.json()).then(data => data.scenarios).catch(error => {
+      console.error('AI scenarios fetch error:', error);
+      return [];
+    }),
+    retry: 2,
+    staleTime: 5 * 60 * 1000 // Cache for 5 minutes
   });
   
   // Calculate historical trends

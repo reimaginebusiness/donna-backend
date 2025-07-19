@@ -47,6 +47,12 @@ interface AIScenario {
 
 export async function generateAIInsights(data: BusinessData): Promise<AIInsight[]> {
   try {
+    // Validate OpenAI API key
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn('OpenAI API key not configured, using fallback insights');
+      return getFallbackInsights(data);
+    }
+
     // Prepare business data summary for AI analysis
     const businessSummary = prepareBusinessSummary(data);
     
@@ -101,12 +107,19 @@ Use the actual numbers from the business data. Be specific and practical - these
 
   } catch (error) {
     console.error('Error generating AI insights:', error);
+    console.error('Error details:', error instanceof Error ? error.message : 'Unknown error');
     return getFallbackInsights(data);
   }
 }
 
 export async function generateAIPredictions(data: BusinessData): Promise<AIPrediction[]> {
   try {
+    // Validate OpenAI API key
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn('OpenAI API key not configured, using fallback predictions');
+      return getFallbackPredictions(data);
+    }
+
     const businessSummary = prepareBusinessSummary(data);
     
     const prompt = `
@@ -159,6 +172,12 @@ Base your predictions on observable trends in the data, not just averages. Consi
 
 export async function generateAIScenarios(data: BusinessData): Promise<AIScenario[]> {
   try {
+    // Validate OpenAI API key
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn('OpenAI API key not configured, using fallback scenarios');
+      return getFallbackScenarios();
+    }
+
     const businessSummary = prepareBusinessSummary(data);
     
     const prompt = `

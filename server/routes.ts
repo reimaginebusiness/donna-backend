@@ -8,6 +8,29 @@ import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySche
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Health check endpoint
+  app.get("/api/health", async (req, res) => {
+    try {
+      // Test database connection by fetching inventory
+      await storage.getInventoryItems();
+      res.json({ 
+        status: "healthy", 
+        timestamp: new Date().toISOString(),
+        database: "connected",
+        ai: process.env.OPENAI_API_KEY ? "configured" : "not configured",
+        version: "1.0.0"
+      });
+    } catch (error) {
+      console.error("Health check failed:", error);
+      res.status(500).json({ 
+        status: "unhealthy", 
+        timestamp: new Date().toISOString(),
+        database: "disconnected",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Inventory Items Routes
   app.get("/api/inventory", async (req, res) => {
     try {
