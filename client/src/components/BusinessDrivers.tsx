@@ -85,7 +85,7 @@ const BUSINESS_QUADRANTS = [
 const PREDEFINED_METRICS = {
   financial: [
     { id: "sales", name: "Sales", unit: "₹", icon: DollarSign },
-    { id: "profit_margin", name: "Profit Margin", unit: "%", icon: TrendingUp },
+    { id: "net_profit_margin", name: "Net Profit Margin", unit: "%", icon: TrendingUp },
     { id: "cogs", name: "Cost of Goods Sold", unit: "₹", icon: Receipt },
     { id: "net_cash_flow", name: "Net Cash Flow", unit: "₹", icon: ArrowUpDown },
     { id: "avg_order_value", name: "Average Order Value", unit: "₹", icon: ShoppingCart },
@@ -321,8 +321,23 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     
     const totalCOGS = stockPurchases + creditPurchases;
     
-    // Calculate Gross Profit Margin
-    const grossProfitMargin = totalSales > 0 ? ((totalSales - totalCOGS) / totalSales * 100) : 0;
+    // Calculate profit margins - match ProfitLens exactly
+    const grossProfit = totalSales - totalCOGS;
+    
+    // Calculate operating expenses (excluding COGS) - match ProfitLens logic
+    const cashOperatingExpenses = currentCashEntries
+      .filter(entry => entry.type === 'outflow' && entry.category !== 'COGS' && entry.category !== 'COGS/COS')
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const creditOperatingExpenses = currentCreditEntries
+      .filter(entry => ['Operating Expenses', 'Assets', 'Others'].includes(entry.category))
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
+    const netProfit = grossProfit - operatingExpenses;
+    
+    // Calculate Net Profit Margin (matches ProfitLens exactly)
+    const netProfitMargin = totalSales > 0 ? (netProfit / totalSales * 100) : 0;
     
     // Calculate Net Cash Flow
     const totalInflows = currentCashEntries
@@ -350,7 +365,7 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     return {
       sales: totalSales,
       cogs: totalCOGS,
-      profit_margin: grossProfitMargin,
+      net_profit_margin: netProfitMargin,
       net_cash_flow: netCashFlow,
       avg_order_value: avgOrderValue,
       monthly_recurring_sales: monthlyRecurringSales
@@ -360,8 +375,8 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
   const getMetricValue = (metricId: string) => {
     // For financial metrics, use automated calculations
     if (metricId.startsWith('sales') || metricId.startsWith('revenue') || metricId.startsWith('profit') || 
-        metricId.startsWith('cogs') || metricId.startsWith('cash') || metricId.startsWith('net_cash') ||
-        metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
+        metricId.startsWith('net_profit') || metricId.startsWith('cogs') || metricId.startsWith('cash') || 
+        metricId.startsWith('net_cash') || metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
       
       const automatedData = calculateAutomatedFinancials();
       
@@ -372,7 +387,8 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
         case "cogs":
           return automatedData.cogs.toLocaleString();
         case "profit_margin":
-          return automatedData.profit_margin.toFixed(1);
+        case "net_profit_margin":
+          return automatedData.net_profit_margin.toFixed(1);
         case "cash_flow":
         case "net_cash_flow":
           return automatedData.net_cash_flow.toLocaleString();
@@ -405,8 +421,8 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
   const getMetricComparison = (metricId: string) => {
     // For automated financial metrics, compare with previous period
     if (metricId.startsWith('sales') || metricId.startsWith('revenue') || metricId.startsWith('profit') || 
-        metricId.startsWith('cogs') || metricId.startsWith('cash') || metricId.startsWith('net_cash') ||
-        metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
+        metricId.startsWith('net_profit') || metricId.startsWith('cogs') || metricId.startsWith('cash') || 
+        metricId.startsWith('net_cash') || metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
       
       // Calculate previous month data
       const previousMonthStart = new Date(dateRange.start);
@@ -448,12 +464,27 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
           previous = prevTotalSales;
           break;
         case "profit_margin":
-          current = currentData.profit_margin;
-          // Simplified previous profit margin calculation
+        case "net_profit_margin":
+          current = currentData.net_profit_margin;
+          // Calculate previous net profit margin - match ProfitLens logic
           const prevCOGS = previousCashEntries
             .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'COGS/COS'))
             .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
-          previous = prevTotalSales > 0 ? ((prevTotalSales - prevCOGS) / prevTotalSales * 100) : 0;
+          
+          const prevGrossProfit = prevTotalSales - prevCOGS;
+          
+          const prevCashOpExpenses = previousCashEntries
+            .filter(entry => entry.type === 'outflow' && entry.category !== 'COGS' && entry.category !== 'COGS/COS')
+            .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+          
+          const prevCreditOpExpenses = previousCreditEntries
+            .filter(entry => ['Operating Expenses', 'Assets', 'Others'].includes(entry.category))
+            .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+          
+          const prevOperatingExpenses = prevCashOpExpenses + prevCreditOpExpenses;
+          const prevNetProfit = prevGrossProfit - prevOperatingExpenses;
+          
+          previous = prevTotalSales > 0 ? (prevNetProfit / prevTotalSales * 100) : 0;
           break;
         case "cash_flow":
         case "net_cash_flow":
