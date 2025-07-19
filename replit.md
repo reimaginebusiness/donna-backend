@@ -12,9 +12,9 @@ The Donna is a comprehensive business management application built with modern f
 - **P&L Integration**: Updated ProfitLens to include credit entries for complete profit/loss calculations
 - **One-Click Inventory Valuation**: Added comprehensive valuation report with real-time calculations, category breakdown, export functionality
 - **Opening & Closing Stock Analysis**: Implemented date-range stock movement tracking with detailed analytics and CSV export
-- **Stock Tab Reorganization**: Removed COGS tab, enhanced Transactions tab with sub-navigation for Recent Transactions and Opening/Closing Stock
-- **Enhanced Transaction Display**: Improved recent transactions view with item details, dates, and transaction notes
-- **Export Capabilities**: Added CSV export for inventory valuation and opening/closing stock reports with summary metrics
+- **Stock Tab Reorganization**: Reorganized to start with Transactions (Opening/Closing Stock first, then Recent Transactions), followed by Add Item, Inventory View, and Valuation
+- **Enhanced Recent Transactions**: Created dedicated component with date range selection, export functionality, and detailed transaction history
+- **Export Capabilities**: Added CSV export for inventory valuation, opening/closing stock, and recent transactions reports
 
 ### July 15, 2025 - Application Debugging & Deployment Preparation
 - **Database Schema Fix**: Resolved schema sync issues by removing obsolete due_date column from credit_entries table
