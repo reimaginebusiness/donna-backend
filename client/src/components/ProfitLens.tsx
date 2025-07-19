@@ -41,16 +41,16 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
-  // Calculate revenue from both cash and credit entries
-  const cashRevenue = filteredEntries
+  // Calculate sales from both cash and credit entries
+  const cashSales = filteredEntries
     .filter(entry => entry.type === "inflow" && (entry.category === "Revenue" || entry.category === "Sales"))
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  const creditRevenue = filteredCreditEntries
+  const creditSales = filteredCreditEntries
     .filter(entry => entry.category === "Sales")
     .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
 
-  const revenue = cashRevenue + creditRevenue;
+  const sales = cashSales + creditSales;
 
   const totalInflow = filteredEntries
     .filter(entry => entry.type === "inflow")
@@ -71,7 +71,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
 
   const cogs = cashCOGS + creditCOGS;
   
-  const grossProfit = revenue - cogs;
+  const grossProfit = sales - cogs;
   
   // Calculate operating expenses from both cash and credit entries (excluding COGS)
   const cashOperatingExpenses = filteredEntries
@@ -86,18 +86,18 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   const netProfit = grossProfit - operatingExpenses;
 
   // Calculate financial ratios
-  const netProfitMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
-  const grossMargin = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
+  const netProfitMargin = sales > 0 ? (netProfit / sales) * 100 : 0;
+  const grossMargin = sales > 0 ? (grossProfit / sales) * 100 : 0;
   
   // Calculate Cash Flow Ratio (Cash Inflows / Cash Outflows)
   const cashFlowRatio = totalOutflow > 0 ? (totalInflow / totalOutflow) : 0;
   
-  // Calculate Revenue Per Day (for the selected period)
+  // Calculate Sales Per Day (for the selected period)
   const daysDifference = Math.max(1, Math.ceil((dateRange.end.getTime() - dateRange.start.getTime()) / (1000 * 60 * 60 * 24)));
-  const revenuePerDay = revenue / daysDifference;
+  const salesPerDay = sales / daysDifference;
 
   const financialData = [
-    { label: "Revenue", value: revenue, color: "text-green-600" },
+    { label: "Sales", value: sales, color: "text-green-600" },
     { label: "Cost of Goods Sold", value: -cogs, color: "text-red-600" },
     { label: "Gross Profit", value: grossProfit, color: "text-blue-600" },
     { label: "Operating Expenses", value: -operatingExpenses, color: "text-red-600" },
@@ -108,7 +108,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     { label: "Gross Margin", value: `${grossMargin.toFixed(1)}%`, color: "text-green-900" },
     { label: "Net Profit Margin", value: `${netProfitMargin.toFixed(1)}%`, color: "text-blue-900" },
     { label: "Cash Flow Ratio", value: cashFlowRatio.toFixed(2), color: "text-purple-900" },
-    { label: "Daily Revenue", value: `${formatCurrency(revenuePerDay)}`, color: "text-orange-900" },
+    { label: "Daily Sales", value: `${formatCurrency(salesPerDay)}`, color: "text-orange-900" },
   ];
 
   return (

@@ -84,12 +84,12 @@ const BUSINESS_QUADRANTS = [
 
 const PREDEFINED_METRICS = {
   financial: [
-    { id: "revenue", name: "Revenue", unit: "₹", icon: DollarSign },
+    { id: "sales", name: "Sales", unit: "₹", icon: DollarSign },
     { id: "profit_margin", name: "Profit Margin", unit: "%", icon: TrendingUp },
     { id: "cogs", name: "Cost of Goods Sold", unit: "₹", icon: Receipt },
-    { id: "cash_flow", name: "Cash Flow", unit: "₹", icon: ArrowUpDown },
+    { id: "net_cash_flow", name: "Net Cash Flow", unit: "₹", icon: ArrowUpDown },
     { id: "avg_order_value", name: "Average Order Value", unit: "₹", icon: ShoppingCart },
-    { id: "monthly_recurring", name: "Monthly Recurring Revenue", unit: "₹", icon: Calendar }
+    { id: "monthly_recurring_sales", name: "Monthly Recurring Sales", unit: "₹", icon: Calendar }
   ],
   customers: [
     { id: "new_customers", name: "New Customers", unit: "count", icon: UserPlus },
@@ -299,30 +299,30 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       return transactionDate >= currentMonthStart && transactionDate <= currentMonthEnd;
     });
     
-    // Calculate Revenue (cash inflows + credit sales)
-    const cashRevenue = currentCashEntries
-      .filter(entry => entry.type === 'inflow' && entry.category !== 'Credit Settlement')
+    // Calculate Sales (cash inflows + credit sales) - match ProfitLens logic
+    const cashSales = currentCashEntries
+      .filter(entry => entry.type === 'inflow' && (entry.category === 'Revenue' || entry.category === 'Sales'))
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
-    const creditRevenue = currentCreditEntries
-      .filter(entry => entry.creditType === 'sale')
+    const creditSales = currentCreditEntries
+      .filter(entry => entry.category === 'Sales')
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
-    const totalRevenue = cashRevenue + creditRevenue;
+    const totalSales = cashSales + creditSales;
     
-    // Calculate COGS from transactions and purchases
+    // Calculate COGS from transactions and purchases - match ProfitLens logic
     const stockPurchases = currentCashEntries
-      .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'Inventory'))
+      .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'COGS/COS'))
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
     const creditPurchases = currentCreditEntries
-      .filter(entry => entry.creditType === 'purchase' && entry.category === 'COGS')
+      .filter(entry => entry.category === 'COGS')
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
     const totalCOGS = stockPurchases + creditPurchases;
     
     // Calculate Gross Profit Margin
-    const grossProfitMargin = totalRevenue > 0 ? ((totalRevenue - totalCOGS) / totalRevenue * 100) : 0;
+    const grossProfitMargin = totalSales > 0 ? ((totalSales - totalCOGS) / totalSales * 100) : 0;
     
     // Calculate Net Cash Flow
     const totalInflows = currentCashEntries
@@ -344,40 +344,43 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
         }, 0) / salesTransactions.length
       : 0;
     
-    // Calculate Monthly Recurring Revenue (approximation from repeat sales)
-    const monthlyRecurringRevenue = totalRevenue; // Could be enhanced with customer analysis
+    // Calculate Monthly Recurring Sales (approximation from repeat sales)
+    const monthlyRecurringSales = totalSales; // Could be enhanced with customer analysis
     
     return {
-      revenue: totalRevenue,
+      sales: totalSales,
       cogs: totalCOGS,
       profit_margin: grossProfitMargin,
-      cash_flow: netCashFlow,
+      net_cash_flow: netCashFlow,
       avg_order_value: avgOrderValue,
-      monthly_recurring_revenue: monthlyRecurringRevenue
+      monthly_recurring_sales: monthlyRecurringSales
     };
   };
 
   const getMetricValue = (metricId: string) => {
     // For financial metrics, use automated calculations
-    if (metricId.startsWith('revenue') || metricId.startsWith('profit') || 
-        metricId.startsWith('cogs') || metricId.startsWith('cash') || 
+    if (metricId.startsWith('sales') || metricId.startsWith('revenue') || metricId.startsWith('profit') || 
+        metricId.startsWith('cogs') || metricId.startsWith('cash') || metricId.startsWith('net_cash') ||
         metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
       
       const automatedData = calculateAutomatedFinancials();
       
       switch (metricId) {
+        case "sales":
         case "revenue":
-          return automatedData.revenue.toLocaleString();
+          return automatedData.sales.toLocaleString();
         case "cogs":
           return automatedData.cogs.toLocaleString();
         case "profit_margin":
           return automatedData.profit_margin.toFixed(1);
         case "cash_flow":
-          return automatedData.cash_flow.toLocaleString();
+        case "net_cash_flow":
+          return automatedData.net_cash_flow.toLocaleString();
         case "avg_order_value":
           return automatedData.avg_order_value.toFixed(0);
+        case "monthly_recurring_sales":
         case "monthly_recurring_revenue":
-          return automatedData.monthly_recurring_revenue.toLocaleString();
+          return automatedData.monthly_recurring_sales.toLocaleString();
         default:
           return "0";
       }
@@ -401,8 +404,8 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
 
   const getMetricComparison = (metricId: string) => {
     // For automated financial metrics, compare with previous period
-    if (metricId.startsWith('revenue') || metricId.startsWith('profit') || 
-        metricId.startsWith('cogs') || metricId.startsWith('cash') || 
+    if (metricId.startsWith('sales') || metricId.startsWith('revenue') || metricId.startsWith('profit') || 
+        metricId.startsWith('cogs') || metricId.startsWith('cash') || metricId.startsWith('net_cash') ||
         metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
       
       // Calculate previous month data
@@ -425,34 +428,36 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       });
       
       // Simplified previous month calculations
-      const prevCashRevenue = previousCashEntries
-        .filter(entry => entry.type === 'inflow' && entry.category !== 'Credit Settlement')
+      const prevCashSales = previousCashEntries
+        .filter(entry => entry.type === 'inflow' && (entry.category === 'Revenue' || entry.category === 'Sales'))
         .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
       
-      const prevCreditRevenue = previousCreditEntries
-        .filter(entry => entry.creditType === 'sale')
+      const prevCreditSales = previousCreditEntries
+        .filter(entry => entry.category === 'Sales')
         .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
       
-      const prevTotalRevenue = prevCashRevenue + prevCreditRevenue;
+      const prevTotalSales = prevCashSales + prevCreditSales;
       
       let current = 0;
       let previous = 0;
       
       switch (metricId) {
+        case "sales":
         case "revenue":
-          current = currentData.revenue;
-          previous = prevTotalRevenue;
+          current = currentData.sales;
+          previous = prevTotalSales;
           break;
         case "profit_margin":
           current = currentData.profit_margin;
           // Simplified previous profit margin calculation
           const prevCOGS = previousCashEntries
-            .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'Inventory'))
+            .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'COGS/COS'))
             .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
-          previous = prevTotalRevenue > 0 ? ((prevTotalRevenue - prevCOGS) / prevTotalRevenue * 100) : 0;
+          previous = prevTotalSales > 0 ? ((prevTotalSales - prevCOGS) / prevTotalSales * 100) : 0;
           break;
         case "cash_flow":
-          current = currentData.cash_flow;
+        case "net_cash_flow":
+          current = currentData.net_cash_flow;
           const prevInflows = previousCashEntries
             .filter(entry => entry.type === 'inflow')
             .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
