@@ -305,59 +305,42 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
 
   return (
     <div className="p-6">
-      <div className="mb-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-1">Business Drivers</h1>
-          <p className="text-slate-600">Track key metrics across your business quadrants</p>
-        </div>
-        <div className="bg-white border rounded-lg p-3 md:min-w-[250px]">
-          <h3 className="text-xs font-medium text-slate-900 mb-2">Select Period</h3>
-          <DateRangeSelector
-            value={dateRange}
-            onChange={setDateRange}
-          />
-        </div>
-      </div>
-
-      {/* Tab Navigation */}
-      <div className="mb-6">
-        <nav className="flex space-x-1 bg-slate-100 rounded-lg p-1">
+      {/* Tabs - Top Level */}
+      <div className="flex space-x-1 bg-slate-100 p-1 rounded-lg w-fit mb-6">
+        {tabs.map((tab) => (
           <button
-            onClick={() => setActiveTab("overview")}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "overview"
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={cn(
+              "flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors",
+              activeTab === tab.id
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
-            }`}
+            )}
           >
-            📊 Overview
+            <tab.icon className="h-4 w-4" />
+            {tab.name}
           </button>
-          <button
-            onClick={() => setActiveTab("entry")}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "entry"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            ➕ Quick Entry
-          </button>
-          <button
-            onClick={() => setActiveTab("trends")}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "trends"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            📈 Trends
-          </button>
-        </nav>
+        ))}
       </div>
 
       {/* Overview Tab */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
+        <>
+          <div className="mb-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 mb-1">Business Drivers</h1>
+              <p className="text-slate-600">Track key metrics across your business quadrants</p>
+            </div>
+            <div className="bg-white border rounded-lg p-3 md:min-w-[250px]">
+              <h3 className="text-xs font-medium text-slate-900 mb-2">Select Period</h3>
+              <DateRangeSelector
+                value={dateRange}
+                onChange={setDateRange}
+              />
+            </div>
+          </div>
+
           {/* 4-Quadrant Grid */}
           <div className="grid md:grid-cols-2 gap-6">
             {BUSINESS_QUADRANTS.map((quadrant) => (
@@ -458,7 +441,7 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
               </div>
             </CardContent>
           </Card>
-        </div>
+        </>
       )}
 
       {/* Quick Entry Tab */}
