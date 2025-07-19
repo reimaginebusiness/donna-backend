@@ -54,8 +54,8 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
     queryKey: ['ai-insights', selectedTimeframe],
     queryFn: () => apiRequest('/api/ai/trend-insights', {
       method: 'POST',
-      body: { timeframe: selectedTimeframe }
-    }).then(res => res.insights)
+      body: JSON.stringify({ timeframe: selectedTimeframe })
+    }).then(res => res.json()).then(data => data.insights)
   });
   
   // Fetch AI-powered predictions
@@ -63,8 +63,8 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
     queryKey: ['ai-predictions', selectedTimeframe],
     queryFn: () => apiRequest('/api/ai/predictions', {
       method: 'POST',
-      body: { timeframe: selectedTimeframe }
-    }).then(res => res.predictions)
+      body: JSON.stringify({ timeframe: selectedTimeframe })
+    }).then(res => res.json()).then(data => data.predictions)
   });
   
   // Fetch AI-powered scenarios
@@ -72,8 +72,8 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
     queryKey: ['ai-scenarios', selectedTimeframe],
     queryFn: () => apiRequest('/api/ai/scenarios', {
       method: 'POST',
-      body: { timeframe: selectedTimeframe }
-    }).then(res => res.scenarios)
+      body: JSON.stringify({ timeframe: selectedTimeframe })
+    }).then(res => res.json()).then(data => data.scenarios)
   });
   
   // Calculate historical trends

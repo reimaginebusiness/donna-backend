@@ -562,6 +562,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI-powered trend insights endpoint
   app.post("/api/ai/trend-insights", async (req, res) => {
     try {
+      console.log("AI trend insights request received:", req.body);
       const { timeframe = '6m' } = req.body;
       const inventory = await storage.getInventoryItems();
       const cashEntries = await storage.getCashEntries();
@@ -579,13 +580,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ insights });
     } catch (error) {
       console.error("Error generating AI trend insights:", error);
-      res.status(500).json({ message: "Failed to generate AI trend insights" });
+      res.status(500).json({ message: "Failed to generate AI trend insights", error: error.message });
     }
   });
 
   // AI-powered predictions endpoint
   app.post("/api/ai/predictions", async (req, res) => {
     try {
+      console.log("AI predictions request received:", req.body);
       const { timeframe = '6m' } = req.body;
       const inventory = await storage.getInventoryItems();
       const cashEntries = await storage.getCashEntries();
@@ -603,13 +605,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ predictions });
     } catch (error) {
       console.error("Error generating AI predictions:", error);
-      res.status(500).json({ message: "Failed to generate AI predictions" });
+      res.status(500).json({ message: "Failed to generate AI predictions", error: error.message });
     }
   });
 
   // AI-powered scenarios endpoint
   app.post("/api/ai/scenarios", async (req, res) => {
     try {
+      console.log("AI scenarios request received:", req.body);
       const { timeframe = '6m' } = req.body;
       const inventory = await storage.getInventoryItems();
       const cashEntries = await storage.getCashEntries();
@@ -627,7 +630,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ scenarios });
     } catch (error) {
       console.error("Error generating AI scenarios:", error);
-      res.status(500).json({ message: "Failed to generate AI scenarios" });
+      res.status(500).json({ message: "Failed to generate AI scenarios", error: error.message });
     }
   });
 

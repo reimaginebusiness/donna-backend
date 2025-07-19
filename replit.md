@@ -23,6 +23,13 @@ The Donna is a comprehensive business management application built with modern f
   - Smart story cards with actionable business insights
   - Scenario planning (optimistic/realistic/conservative) with recommended actions
   - Visual trend metrics, growth calculations, and cash flow predictions
+- **Real-Time AI Business Intelligence**: Enhanced AI system to read actual business data from Profit Lens calculations:
+  - AI analyzes real sales, COGS, profit margins, and cash flow patterns
+  - Uses same calculation logic as Profit Lens for consistency and accuracy
+  - Provides specific insights with actual numbers (e.g., "23.7% profit margin")
+  - Generates actionable recommendations based on real business performance
+  - OpenAI GPT-4o integration with intelligent business consultant prompting
+  - Time-filtered analysis (3/6/12 months) for relevant insights
 - **Terminology Standardization**: Consistent use of "Sales" instead of "Revenue" and "Net Profit Margin" calculations across all components
 
 ### July 15, 2025 - Application Debugging & Deployment Preparation

@@ -51,34 +51,41 @@ export async function generateAIInsights(data: BusinessData): Promise<AIInsight[
     const businessSummary = prepareBusinessSummary(data);
     
     const prompt = `
-You are a senior business analyst with expertise in financial analysis and strategic planning. Analyze the following business data and provide actionable insights.
+You are a senior business consultant specializing in small business financial analysis. Analyze this real business data and provide strategic insights.
 
 Business Data Summary:
 ${businessSummary}
 
-Please analyze this data and provide 3-5 key business insights. For each insight, consider:
-1. Current performance trends
-2. Cash flow patterns
-3. Profitability indicators
-4. Operational efficiency
-5. Growth opportunities and risks
+Based on this actual business performance data, provide 3-5 specific, actionable insights. Focus on:
+
+1. **Profitability Analysis**: Examine margins, cost structure, and profit optimization opportunities
+2. **Cash Flow Management**: Identify patterns and improvement strategies 
+3. **Operational Efficiency**: Inventory management, cost control, and process optimization
+4. **Growth Strategy**: Revenue expansion and market opportunities
+5. **Risk Management**: Financial stability and potential challenges
+
+For each insight, provide:
+- Clear business impact assessment
+- Specific, implementable recommendations
+- Priority level based on business urgency
+- Confidence level based on data strength
 
 Respond with JSON in this exact format:
 {
   "insights": [
     {
-      "title": "Brief insight title",
-      "narrative": "Detailed explanation of the insight with context and implications",
+      "title": "Specific insight title (max 50 characters)",
+      "narrative": "Detailed analysis with specific numbers from the data and clear business implications (max 200 words)",
       "impact": "positive|negative|neutral",
-      "confidence": 85,
+      "confidence": 75,
       "actionable": true,
       "priority": "high|medium|low",
-      "recommendations": ["specific action 1", "specific action 2", "specific action 3"]
+      "recommendations": ["Action 1 with timeline", "Action 2 with specific target", "Action 3 with measurable outcome"]
     }
   ]
 }
 
-Focus on providing practical, actionable insights that a business owner can implement immediately.
+Use the actual numbers from the business data. Be specific and practical - these insights will guide real business decisions.
 `;
 
     const response = await openai.chat.completions.create({
@@ -208,57 +215,87 @@ Make the scenarios realistic and actionable, with specific percentage targets an
 function prepareBusinessSummary(data: BusinessData): string {
   const { cashEntries, creditEntries, inventory, transactions, timeframe } = data;
   
-  // Calculate key metrics
-  const totalSales = cashEntries
+  // Filter data by timeframe for more accurate analysis
+  const monthsAgo = timeframe === '3m' ? 3 : timeframe === '6m' ? 6 : 12;
+  const cutoffDate = new Date();
+  cutoffDate.setMonth(cutoffDate.getMonth() - monthsAgo);
+  
+  const recentCashEntries = cashEntries.filter(e => new Date(e.createdAt) >= cutoffDate);
+  const recentCreditEntries = creditEntries.filter(e => new Date(e.createdAt) >= cutoffDate);
+  const recentTransactions = transactions.filter(t => new Date(t.createdAt) >= cutoffDate);
+  
+  // Calculate key metrics using the same logic as Profit Lens for consistency
+  const totalSales = recentCashEntries
     .filter(e => e.type === 'inflow' && (e.category === 'Revenue' || e.category === 'Sales'))
     .reduce((sum, e) => sum + parseFloat(e.amount), 0) +
-    creditEntries
+    recentCreditEntries
     .filter(e => e.category === 'Sales')
     .reduce((sum, e) => sum + parseFloat(e.amount), 0);
 
-  const totalExpenses = cashEntries
-    .filter(e => e.type === 'outflow')
+  // Calculate COGS from credit entries (purchases marked as COGS) and cash outflows for inventory
+  const totalCOGS = recentCashEntries
+    .filter(e => e.type === 'outflow' && (e.category === 'Inventory' || e.category === 'COGS'))
     .reduce((sum, e) => sum + parseFloat(e.amount), 0) +
-    creditEntries
-    .filter(e => e.category !== 'Sales')
+    recentCreditEntries
+    .filter(e => e.category === 'COGS')
     .reduce((sum, e) => sum + parseFloat(e.amount), 0);
 
-  const netProfit = totalSales - totalExpenses;
-  const profitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
+  // Calculate operating expenses (excluding COGS)
+  const operatingExpenses = recentCashEntries
+    .filter(e => e.type === 'outflow' && e.category !== 'Inventory' && e.category !== 'COGS')
+    .reduce((sum, e) => sum + parseFloat(e.amount), 0) +
+    recentCreditEntries
+    .filter(e => e.category !== 'Sales' && e.category !== 'COGS')
+    .reduce((sum, e) => sum + parseFloat(e.amount), 0);
 
-  const totalInflow = cashEntries.filter(e => e.type === 'inflow').reduce((sum, e) => sum + parseFloat(e.amount), 0);
-  const totalOutflow = cashEntries.filter(e => e.type === 'outflow').reduce((sum, e) => sum + parseFloat(e.amount), 0);
+  const grossProfit = totalSales - totalCOGS;
+  const netProfit = grossProfit - operatingExpenses;
+  const grossMargin = totalSales > 0 ? (grossProfit / totalSales) * 100 : 0;
+  const netProfitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
+
+  const totalInflow = recentCashEntries.filter(e => e.type === 'inflow').reduce((sum, e) => sum + parseFloat(e.amount), 0);
+  const totalOutflow = recentCashEntries.filter(e => e.type === 'outflow').reduce((sum, e) => sum + parseFloat(e.amount), 0);
   const netCashFlow = totalInflow - totalOutflow;
 
   const inventoryValue = inventory.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
-  const totalTransactions = transactions.length;
+  const lowStockItems = inventory.filter(item => item.quantity <= (item.lowStockThreshold || 10)).length;
 
   return `
 BUSINESS PERFORMANCE SUMMARY (${timeframe.toUpperCase()} Analysis):
 
-Financial Metrics:
+Financial Metrics (Last ${monthsAgo} months):
 - Total Sales: ₹${totalSales.toLocaleString()}
-- Total Expenses: ₹${totalExpenses.toLocaleString()}
+- Cost of Goods Sold (COGS): ₹${totalCOGS.toLocaleString()}
+- Gross Profit: ₹${grossProfit.toLocaleString()}
+- Operating Expenses: ₹${operatingExpenses.toLocaleString()}
 - Net Profit: ₹${netProfit.toLocaleString()}
-- Profit Margin: ${profitMargin.toFixed(1)}%
+- Gross Margin: ${grossMargin.toFixed(1)}%
+- Net Profit Margin: ${netProfitMargin.toFixed(1)}%
 - Net Cash Flow: ₹${netCashFlow.toLocaleString()}
 
 Operational Metrics:
-- Total Cash Entries: ${cashEntries.length}
-- Total Credit Entries: ${creditEntries.length}
-- Inventory Items: ${inventory.length}
-- Total Inventory Value: ₹${inventoryValue.toLocaleString()}
-- Total Transactions: ${totalTransactions}
+- Recent Cash Entries: ${recentCashEntries.length}
+- Recent Credit Entries: ${recentCreditEntries.length}
+- Recent Transactions: ${recentTransactions.length}
+- Total Inventory Items: ${inventory.length}
+- Current Inventory Value: ₹${inventoryValue.toLocaleString()}
+- Low Stock Items: ${lowStockItems}
 
-Recent Trends:
-- Cash Entry Pattern: ${cashEntries.length > 0 ? 'Active' : 'Limited'} transaction volume
-- Credit Management: ${creditEntries.length > 0 ? 'Active' : 'Limited'} credit operations
-- Inventory Turnover: ${totalTransactions > 0 ? 'Active' : 'Limited'} stock movement
+Performance Trends:
+- Sales Activity: ${totalSales > 0 ? 'Active revenue generation' : 'Limited sales activity'}
+- Cost Management: ${totalCOGS > 0 ? 'Active inventory purchases' : 'Limited COGS'}
+- Cash Flow Pattern: ${netCashFlow > 0 ? 'Positive cash generation' : 'Cash flow challenges'}
+- Inventory Management: ${lowStockItems > 0 ? `${lowStockItems} items need restocking` : 'Inventory levels healthy'}
 
 Business Health Indicators:
-- Profitability: ${profitMargin > 15 ? 'Strong' : profitMargin > 5 ? 'Moderate' : 'Needs Improvement'}
+- Profitability: ${netProfitMargin > 15 ? 'Excellent (>15%)' : netProfitMargin > 5 ? 'Good (5-15%)' : netProfitMargin > 0 ? 'Break-even' : 'Loss-making'}
+- Gross Margin Health: ${grossMargin > 30 ? 'Strong' : grossMargin > 20 ? 'Good' : 'Needs improvement'}
 - Cash Flow: ${netCashFlow > 0 ? 'Positive' : 'Negative'}
-- Operational Activity: ${(cashEntries.length + creditEntries.length + totalTransactions) > 10 ? 'High' : 'Moderate'}
+- Operational Efficiency: ${(recentCashEntries.length + recentCreditEntries.length + recentTransactions.length) > 15 ? 'High activity' : 'Moderate activity'}
+
+Key Ratios:
+- Sales to Inventory Ratio: ${inventoryValue > 0 ? (totalSales / inventoryValue).toFixed(2) : 'N/A'}
+- Cash Conversion: ${totalSales > 0 ? ((netCashFlow / totalSales) * 100).toFixed(1) + '%' : 'N/A'}
 `;
 }
 
