@@ -347,10 +347,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
             </div>
           ) : (
             <div className="space-y-6">
-              {/* Debug info */}
-              <div className="text-xs text-gray-500 mb-4">
-                Debug: aiPredictions = {JSON.stringify(aiPredictions)}
-              </div>
+
 
               {aiPredictions && aiPredictions.length > 0 ? (
                 <>
@@ -488,7 +485,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 </>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-slate-600">No predictions available. Debug: {aiPredictions ? `Found ${JSON.stringify(aiPredictions)}` : 'aiPredictions is null/undefined'}</p>
+                  <p className="text-slate-600">Loading your business forecast...</p>
                 </div>
               )}
             </div>
@@ -512,10 +509,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 <p className="text-slate-600">Advice from your business friend to grow your business</p>
               </div>
 
-              {/* Debug info */}
-              <div className="text-xs text-gray-500 mb-4">
-                Debug: aiInsights = {JSON.stringify(aiInsights)}
-              </div>
+
 
               {/* Simplified AI Insights */}
               {aiInsights && aiInsights.length > 0 ? (
@@ -560,7 +554,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-slate-600">No AI insights available. Debug: {aiInsights ? `Found ${JSON.stringify(aiInsights)}` : 'aiInsights is null/undefined'}</p>
+                  <p className="text-slate-600">Getting business insights for you...</p>
                 </div>
               )}
             </div>
@@ -584,10 +578,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 <p className="text-slate-600">Three ways your business might grow - be ready for anything!</p>
               </div>
 
-              {/* Debug info */}
-              <div className="text-xs text-gray-500 mb-4">
-                Debug: aiScenarios = {JSON.stringify(aiScenarios)}
-              </div>
+
 
               {/* Scenario Comparison Chart */}
               {aiScenarios && aiScenarios.length > 0 ? (
@@ -697,7 +688,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 </>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-slate-600">No scenarios available. Debug: {aiScenarios ? `Found ${JSON.stringify(aiScenarios)}` : 'aiScenarios is null/undefined'}</p>
+                  <p className="text-slate-600">Planning different business futures...</p>
                 </div>
               )}
             </div>

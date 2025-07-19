@@ -1,0 +1,70 @@
+Regarding the "AI-Enhanced Financial Trend Prediction with Visual Storytelling" feature, it is paramount that the AI-generated insights, predictions, and recommendations are presented in a clear, straightforward, and actionable manner, especially for business owners who may not have a finance background (like our target user, Donald, who runs a café).
+
+The core principle for all AI communication in Donna is to:
+
+Clearly state what's happening (the trend or insight).
+
+Explain what it means for their specific business (the implication).
+
+Provide clear, actionable next steps (what they should do).
+
+Please ensure the AI's output adheres to the following guidelines:
+
+1. Use Plain Language – Zero Jargon:
+* Avoid: Complex financial terms like "liquidity ratios," "EBITDA," "CAPEX," "amortization," "accounts payable/receivable" (unless simplified contextually).
+* Instead of: "Negative variance in COGS impacted your gross margin."
+* Use: "Your ingredient costs went up, which is eating into your profit."
+* Instead of: "Optimize your working capital."
+* Use: "You have too much money tied up in unsold stock; let's free some of that up."
+
+2. Focus on "So What?" (The Implication for Their Business):
+* Every insight should explain the direct impact on their cash, profit, sales, or operational efficiency.
+* Instead of: "Your sales growth is +15%."
+* Use: "Great news! Your sales grew by 15% last month, meaning more money is flowing into your business."
+
+3. Provide Clear, Actionable "Now What?" (The Next Step):
+* Each insight must include a concrete, immediate suggestion for action. These should be things a small business owner can actually do.
+* Instead of: "Consider strategic market repositioning."
+* Use: "To find more customers, try promoting your popular dishes on Instagram this week."
+* Instead of: "Implement robust cost controls."
+* Use: "To save money, compare prices from your top 3 suppliers for your main ingredients."
+
+4. Be Relatable & Empathetic:
+* Speak in a supportive, guiding tone, like a helpful advisor.
+* Use simple analogies if they clarify a concept (e.g., "Cash is like the air your business breathes; make sure you have enough").
+
+5. Be Concise and Direct:
+* Get to the point quickly. Aim for 1-3 sentences per insight where possible. Avoid long paragraphs.
+
+6. Simplified Confidence Levels:
+* If confidence is displayed, use user-friendly terms.
+* Instead of: "90% confidence interval".
+* Use: "We're pretty confident about this," "Strong possibility," "Something to keep an eye on." Visually, a simple color code (Green/Yellow/Red) or a strength indicator (e.g., 3 out of 5 stars) is preferred.
+
+7. Direct Link to Visuals:
+* When an insight relates to a chart or visual story, the text should explicitly guide the user to it.
+* Example: "Looking at 'The Cash Flow Story' chart, you'll see your cash balance has been consistently strong this quarter, giving you a good buffer."
+
+Example Scenarios for AI Insights:
+
+For Cash Flow:
+
+Instead of: "Predictive analysis indicates potential liquidity constraints within two fiscal periods."
+
+Use: "Warning: Based on your spending, your cash might get low in the next 2 weeks. It's a good idea to follow up on outstanding payments now."
+
+For Profit Margin:
+
+Instead of: "Your current profit margin is 14.6%. Good profitability with room for improvement. Consider optimizing costs."
+
+Use: "You're making a good profit of 14.6% on every sale. To make even more, look closely at where you can save money on your supplies or operations."
+
+For Sales Trends:
+
+Instead of: "Sales trend suggests this is the best time to invest in inventory."
+
+Use: "Good news! Your sales are picking up this month. This is a great time to stock up on your popular items so you don't run out."
+
+By following these guidelines, Donna's AI will truly act as an intelligent, accessible business advisor for every owner, regardless of their financial expertise.
+
+Thanks,
