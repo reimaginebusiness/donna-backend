@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell } from "recharts";
 import { 
   TrendingUp, 
   TrendingDown,
@@ -241,10 +241,10 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
             </Card>
           </div>
 
-          {/* Historical Chart */}
+          {/* Main Performance Chart */}
           <Card className="p-6">
-            <h4 className="text-lg font-semibold mb-4">Historical Performance</h4>
-            <div className="h-80">
+            <h4 className="text-lg font-semibold mb-4">Sales, Profit & Cash Flow Trends</h4>
+            <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={historicalTrends}>
                   <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
@@ -261,27 +261,122 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                   <Tooltip 
                     formatter={(value: any) => [`₹${parseFloat(value).toLocaleString()}`, '']}
                     labelFormatter={(label) => `Month: ${label}`}
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e2e8f0', 
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                    }}
                   />
                   <Line 
                     type="monotone" 
                     dataKey="sales" 
                     stroke="#3b82f6" 
                     strokeWidth={3}
-                    dot={{ fill: '#3b82f6', strokeWidth: 2, r: 4 }}
+                    dot={{ fill: '#3b82f6', strokeWidth: 2, r: 5 }}
                     name="Sales"
+                    activeDot={{ r: 7, fill: '#3b82f6' }}
                   />
                   <Line 
                     type="monotone" 
                     dataKey="profit" 
                     stroke="#10b981" 
                     strokeWidth={3}
-                    dot={{ fill: '#10b981', strokeWidth: 2, r: 4 }}
+                    dot={{ fill: '#10b981', strokeWidth: 2, r: 5 }}
                     name="Profit"
+                    activeDot={{ r: 7, fill: '#10b981' }}
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="cashFlow" 
+                    stroke="#8b5cf6" 
+                    strokeWidth={3}
+                    dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 5 }}
+                    name="Cash Flow"
+                    activeDot={{ r: 7, fill: '#8b5cf6' }}
                   />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </Card>
+
+          {/* Split Charts */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Sales vs Expenses */}
+            <Card className="p-6">
+              <h4 className="text-lg font-semibold mb-4">Sales vs Expenses</h4>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={historicalTrends}>
+                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                    <XAxis 
+                      dataKey="month" 
+                      tick={{ fontSize: 11 }}
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 11 }}
+                      tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                    />
+                    <Tooltip 
+                      formatter={(value: any) => [`₹${parseFloat(value).toLocaleString()}`, '']}
+                      labelFormatter={(label) => `Month: ${label}`}
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="sales" 
+                      stackId="1"
+                      stroke="#3b82f6" 
+                      fill="#3b82f6"
+                      fillOpacity={0.3}
+                      name="Sales"
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="expenses" 
+                      stackId="2"
+                      stroke="#ef4444" 
+                      fill="#ef4444"
+                      fillOpacity={0.3}
+                      name="Expenses"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+
+            {/* Profit Margin Chart */}
+            <Card className="p-6">
+              <h4 className="text-lg font-semibold mb-4">Monthly Profit Margins</h4>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={historicalTrends.map(trend => ({
+                    ...trend,
+                    profitMargin: trend.sales > 0 ? ((trend.profit / trend.sales) * 100) : 0
+                  }))}>
+                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                    <XAxis 
+                      dataKey="month" 
+                      tick={{ fontSize: 11 }}
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 11 }}
+                      tickFormatter={(value) => `${value.toFixed(0)}%`}
+                    />
+                    <Tooltip 
+                      formatter={(value: any) => [`${parseFloat(value).toFixed(1)}%`, 'Profit Margin']}
+                      labelFormatter={(label) => `Month: ${label}`}
+                    />
+                    <Bar 
+                      dataKey="profitMargin" 
+                      fill="#10b981"
+                      radius={[4, 4, 0, 0]}
+                      name="Profit Margin %"
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          </div>
         </div>
       )}
 
@@ -296,44 +391,173 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Predictions Visualization */}
               {aiPredictions && aiPredictions.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {aiPredictions.map((prediction: any, index: number) => (
-                    <Card key={index} className="p-6">
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-semibold text-slate-900">{prediction.period}</h4>
-                          <Badge variant="outline" className="text-xs">
-                            {prediction.confidence}% confidence
-                          </Badge>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-600">Projected Sales</span>
-                            <span className="font-semibold text-blue-600">
-                              ₹{prediction.projectedSales?.toLocaleString()}
-                            </span>
-                          </div>
-                          
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-600">Projected Profit</span>
-                            <span className="font-semibold text-green-600">
-                              ₹{prediction.projectedProfit?.toLocaleString()}
-                            </span>
-                          </div>
-                          
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-600">Cash Flow</span>
-                            <span className="font-semibold text-purple-600">
-                              ₹{prediction.projectedCashFlow?.toLocaleString()}
-                            </span>
-                          </div>
-                        </div>
+                <>
+                  {/* Prediction Charts */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Future Performance Trends */}
+                    <Card className="p-6">
+                      <h4 className="text-lg font-semibold mb-4">Projected Performance Trends</h4>
+                      <div className="h-80">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={aiPredictions}>
+                            <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                            <XAxis 
+                              dataKey="period" 
+                              tick={{ fontSize: 12 }}
+                              tickLine={{ stroke: '#e2e8f0' }}
+                            />
+                            <YAxis 
+                              tick={{ fontSize: 12 }}
+                              tickLine={{ stroke: '#e2e8f0' }}
+                              tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                            />
+                            <Tooltip 
+                              formatter={(value: any) => [`₹${parseFloat(value).toLocaleString()}`, '']}
+                              labelFormatter={(label) => `Period: ${label}`}
+                              contentStyle={{ 
+                                backgroundColor: 'white', 
+                                border: '1px solid #e2e8f0', 
+                                borderRadius: '8px',
+                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                              }}
+                            />
+                            <Line 
+                              type="monotone" 
+                              dataKey="projectedSales" 
+                              stroke="#3b82f6" 
+                              strokeWidth={3}
+                              strokeDasharray="5 5"
+                              dot={{ fill: '#3b82f6', strokeWidth: 2, r: 6 }}
+                              name="Projected Sales"
+                              activeDot={{ r: 8, fill: '#3b82f6' }}
+                            />
+                            <Line 
+                              type="monotone" 
+                              dataKey="projectedProfit" 
+                              stroke="#10b981" 
+                              strokeWidth={3}
+                              strokeDasharray="5 5"
+                              dot={{ fill: '#10b981', strokeWidth: 2, r: 6 }}
+                              name="Projected Profit"
+                              activeDot={{ r: 8, fill: '#10b981' }}
+                            />
+                            <Line 
+                              type="monotone" 
+                              dataKey="projectedCashFlow" 
+                              stroke="#8b5cf6" 
+                              strokeWidth={3}
+                              strokeDasharray="5 5"
+                              dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 6 }}
+                              name="Projected Cash Flow"
+                              activeDot={{ r: 8, fill: '#8b5cf6' }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
                       </div>
                     </Card>
-                  ))}
-                </div>
+
+                    {/* Confidence Levels */}
+                    <Card className="p-6">
+                      <h4 className="text-lg font-semibold mb-4">Prediction Confidence</h4>
+                      <div className="h-80">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={aiPredictions}>
+                            <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                            <XAxis 
+                              dataKey="period" 
+                              tick={{ fontSize: 12 }}
+                            />
+                            <YAxis 
+                              tick={{ fontSize: 12 }}
+                              tickFormatter={(value) => `${value}%`}
+                              domain={[0, 100]}
+                            />
+                            <Tooltip 
+                              formatter={(value: any) => [`${value}%`, 'Confidence']}
+                              labelFormatter={(label) => `Period: ${label}`}
+                            />
+                            <Bar 
+                              dataKey="confidence" 
+                              fill="#3b82f6"
+                              radius={[4, 4, 0, 0]}
+                              name="Confidence Level"
+                            >
+                              {aiPredictions.map((entry: any, index: number) => (
+                                <Cell 
+                                  key={`cell-${index}`} 
+                                  fill={entry.confidence >= 80 ? '#10b981' : entry.confidence >= 60 ? '#f59e0b' : '#ef4444'} 
+                                />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </Card>
+                  </div>
+
+                  {/* Prediction Summary Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {aiPredictions.map((prediction: any, index: number) => (
+                      <Card key={index} className={`p-6 border-l-4 ${
+                        prediction.confidence >= 80 ? 'border-l-green-500 bg-green-50' :
+                        prediction.confidence >= 60 ? 'border-l-yellow-500 bg-yellow-50' :
+                        'border-l-red-500 bg-red-50'
+                      }`}>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-slate-900">{prediction.period}</h4>
+                            <Badge 
+                              variant="outline" 
+                              className={`text-xs ${
+                                prediction.confidence >= 80 ? 'border-green-500 text-green-700' :
+                                prediction.confidence >= 60 ? 'border-yellow-500 text-yellow-700' :
+                                'border-red-500 text-red-700'
+                              }`}
+                            >
+                              {prediction.confidence}% confidence
+                            </Badge>
+                          </div>
+                          
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-slate-600">Projected Sales</span>
+                              <span className="font-semibold text-blue-600">
+                                ₹{prediction.projectedSales?.toLocaleString()}
+                              </span>
+                            </div>
+                            
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-slate-600">Projected Profit</span>
+                              <span className="font-semibold text-green-600">
+                                ₹{prediction.projectedProfit?.toLocaleString()}
+                              </span>
+                            </div>
+                            
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-slate-600">Cash Flow</span>
+                              <span className="font-semibold text-purple-600">
+                                ₹{prediction.projectedCashFlow?.toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+
+                          {prediction.keyFactors && prediction.keyFactors.length > 0 && (
+                            <div className="space-y-2">
+                              <p className="text-xs font-medium text-slate-700">Key Factors:</p>
+                              <ul className="text-xs text-slate-600 space-y-1">
+                                {prediction.keyFactors.slice(0, 2).map((factor: string, i: number) => (
+                                  <li key={i}>• {factor}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           )}
