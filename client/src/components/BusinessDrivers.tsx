@@ -147,6 +147,13 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
   const [newMetricUnit, setNewMetricUnit] = useState("");
   const queryClient = useQueryClient();
 
+  // Tab definitions
+  const tabs = [
+    { id: "overview", name: "Overview", icon: BookOpen },
+    { id: "entry", name: "Quick Entry", icon: Plus },
+    { id: "trends", name: "Trends", icon: TrendingUp }
+  ];
+
   // Initialize with current month for date filtering
   const [dateRange, setDateRange] = useState<DateRange>(() => {
     const now = new Date();
