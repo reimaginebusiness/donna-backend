@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell 
@@ -47,6 +48,33 @@ interface StoryCard {
 
 export function TrendAnalysis({ cashEntries, creditEntries, inventory, transactions }: TrendAnalysisProps) {
   const [selectedTimeframe, setSelectedTimeframe] = useState<'3m' | '6m' | '12m'>('6m');
+  
+  // Fetch AI-powered insights
+  const { data: aiInsights, isLoading: insightsLoading } = useQuery({
+    queryKey: ['ai-insights', selectedTimeframe],
+    queryFn: () => apiRequest('/api/ai/trend-insights', {
+      method: 'POST',
+      body: { timeframe: selectedTimeframe }
+    }).then(res => res.insights)
+  });
+  
+  // Fetch AI-powered predictions
+  const { data: aiPredictions, isLoading: predictionsLoading } = useQuery({
+    queryKey: ['ai-predictions', selectedTimeframe],
+    queryFn: () => apiRequest('/api/ai/predictions', {
+      method: 'POST',
+      body: { timeframe: selectedTimeframe }
+    }).then(res => res.predictions)
+  });
+  
+  // Fetch AI-powered scenarios
+  const { data: aiScenarios, isLoading: scenariosLoading } = useQuery({
+    queryKey: ['ai-scenarios', selectedTimeframe],
+    queryFn: () => apiRequest('/api/ai/scenarios', {
+      method: 'POST',
+      body: { timeframe: selectedTimeframe }
+    }).then(res => res.scenarios)
+  });
   
   // Calculate historical trends
   const historicalTrends = useMemo(() => {
@@ -129,8 +157,23 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
     return predictions;
   }, [historicalTrends]);
   
-  // Generate AI-powered story cards
+  // Use AI-powered story cards if available, otherwise fallback to rule-based
   const storyCards: StoryCard[] = useMemo(() => {
+    if (aiInsights && aiInsights.length > 0) {
+      return aiInsights.map((insight: any) => ({
+        id: insight.title.toLowerCase().replace(/\s+/g, '-'),
+        title: insight.title,
+        narrative: insight.narrative,
+        impact: insight.impact,
+        confidence: insight.confidence,
+        actionable: insight.actionable,
+        icon: insight.impact === 'positive' ? TrendingUp : 
+              insight.impact === 'negative' ? TrendingDown : 
+              Target
+      }));
+    }
+    
+    // Fallback to rule-based stories
     const stories: StoryCard[] = [];
     
     if (historicalTrends.length >= 2) {
@@ -158,7 +201,6 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
       }
       
       // Cash flow story
-      const cashFlowChange = latest.cashFlow - previous.cashFlow;
       if (latest.cashFlow < 0) {
         stories.push({
           id: 'cashflow-warning',
@@ -189,7 +231,7 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
     }
     
     return stories;
-  }, [historicalTrends]);
+  }, [aiInsights, historicalTrends]);
   
   // Calculate trend metrics
   const trendMetrics = useMemo(() => {
@@ -231,41 +273,65 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
         </div>
       </div>
       
-      {/* Story Cards */}
-      {storyCards.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {storyCards.map((story) => (
-            <Card key={story.id} className={`border-l-4 ${
-              story.impact === 'positive' ? 'border-l-green-500 bg-green-50' :
-              story.impact === 'negative' ? 'border-l-red-500 bg-red-50' :
-              'border-l-blue-500 bg-blue-50'
-            }`}>
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <story.icon className={`w-5 h-5 ${
-                      story.impact === 'positive' ? 'text-green-600' :
-                      story.impact === 'negative' ? 'text-red-600' :
-                      'text-blue-600'
-                    }`} />
-                    <CardTitle className="text-sm">{story.title}</CardTitle>
+      {/* AI Insights Loading State */}
+      {insightsLoading && (
+        <div className="flex items-center justify-center py-8">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p className="text-sm text-slate-600">AI is analyzing your business data...</p>
+          </div>
+        </div>
+      )}
+
+      {/* AI-Powered Story Cards */}
+      {!insightsLoading && storyCards.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+            <span className="text-sm font-medium text-slate-700">
+              {aiInsights ? 'AI-Powered Business Insights' : 'Business Insights'}
+            </span>
+            {aiInsights && (
+              <Badge variant="outline" className="text-xs">
+                Generated by AI
+              </Badge>
+            )}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {storyCards.map((story) => (
+              <Card key={story.id} className={`border-l-4 ${
+                story.impact === 'positive' ? 'border-l-green-500 bg-green-50' :
+                story.impact === 'negative' ? 'border-l-red-500 bg-red-50' :
+                'border-l-blue-500 bg-blue-50'
+              }`}>
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-2">
+                      <story.icon className={`w-5 h-5 ${
+                        story.impact === 'positive' ? 'text-green-600' :
+                        story.impact === 'negative' ? 'text-red-600' :
+                        'text-blue-600'
+                      }`} />
+                      <CardTitle className="text-sm">{story.title}</CardTitle>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      {story.confidence}% confidence
+                    </Badge>
                   </div>
-                  <Badge variant="secondary" className="text-xs">
-                    {story.confidence}% confidence
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-slate-700">{story.narrative}</p>
-                {story.actionable && (
-                  <div className="mt-3 flex items-center gap-1 text-xs text-slate-600">
-                    <Lightbulb className="w-3 h-3" />
-                    <span>Actionable insight</span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-700">{story.narrative}</p>
+                  {story.actionable && (
+                    <div className="mt-3 flex items-center gap-1 text-xs text-slate-600">
+                      <Lightbulb className="w-3 h-3" />
+                      <span>Actionable insight</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       )}
       
@@ -388,232 +454,338 @@ export function TrendAnalysis({ cashEntries, creditEntries, inventory, transacti
         </TabsContent>
         
         <TabsContent value="predictions" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sales Predictions</CardTitle>
-              <CardDescription>AI-powered forecasts for the next 3 months</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
-                <LineChart data={[...historicalTrends.slice(-3), ...predictions.map(p => ({ month: p.period, sales: p.projected, predicted: true }))]}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip 
-                    formatter={(value, name) => [
-                      `₹${Number(value).toLocaleString()}`, 
-                      name === 'sales' ? 'Historical Sales' : 'Predicted Sales'
-                    ]} 
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="sales" 
-                    stroke="#3b82f6" 
-                    strokeWidth={2} 
-                    name="Historical Sales"
-                    connectNulls={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="sales" 
-                    stroke="#f59e0b" 
-                    strokeWidth={2} 
-                    strokeDasharray="5 5"
-                    name="Predicted Sales"
-                    dot={{ fill: '#f59e0b' }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-          
-          {predictions.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {predictions.map((prediction, index) => (
-                <Card key={prediction.period}>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">{prediction.period}</CardTitle>
-                    <CardDescription>Predicted Sales</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <span className="text-2xl font-bold text-orange-600">
-                        ₹{prediction.projected.toLocaleString()}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-xs">
-                          {prediction.confidence}% confidence
-                        </Badge>
-                        <Clock className="w-3 h-3 text-slate-500" />
-                        <span className="text-xs text-slate-500">
-                          {index + 1} month{index > 0 ? 's' : ''} ahead
-                        </span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+          {predictionsLoading && (
+            <div className="flex items-center justify-center py-8">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600 mx-auto mb-2"></div>
+                <p className="text-sm text-slate-600">AI is generating predictions...</p>
+              </div>
             </div>
+          )}
+
+          {!predictionsLoading && (
+            <>
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>AI Sales Predictions</CardTitle>
+                      <CardDescription>Machine learning forecasts for the next 3 months</CardDescription>
+                    </div>
+                    {aiPredictions && (
+                      <Badge variant="outline" className="text-xs">
+                        <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                        AI Generated
+                      </Badge>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={400}>
+                    <LineChart data={[...historicalTrends.slice(-3), ...(aiPredictions || predictions).map(p => ({ month: p.period, sales: p.projectedSales || p.projected, predicted: true }))]}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip 
+                        formatter={(value, name) => [
+                          `₹${Number(value).toLocaleString()}`, 
+                          name === 'sales' ? 'Historical Sales' : 'AI Predicted Sales'
+                        ]} 
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="sales" 
+                        stroke="#3b82f6" 
+                        strokeWidth={2} 
+                        name="Historical Sales"
+                        connectNulls={false}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="sales" 
+                        stroke="#f59e0b" 
+                        strokeWidth={2} 
+                        strokeDasharray="5 5"
+                        name="AI Predicted Sales"
+                        dot={{ fill: '#f59e0b' }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+              
+              {(aiPredictions || predictions).length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {(aiPredictions || predictions).map((prediction: any, index: number) => (
+                    <Card key={prediction.period}>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm">{prediction.period}</CardTitle>
+                        <CardDescription>AI Predicted Sales</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          <span className="text-2xl font-bold text-orange-600">
+                            ₹{(prediction.projectedSales || prediction.projected).toLocaleString()}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs">
+                              {prediction.confidence}% confidence
+                            </Badge>
+                            <Clock className="w-3 h-3 text-slate-500" />
+                            <span className="text-xs text-slate-500">
+                              {index + 1} month{index > 0 ? 's' : ''} ahead
+                            </span>
+                          </div>
+                          
+                          {prediction.keyFactors && (
+                            <div>
+                              <p className="text-xs font-medium text-slate-700 mb-1">Key Factors:</p>
+                              <ul className="text-xs text-slate-600 space-y-1">
+                                {prediction.keyFactors.slice(0, 2).map((factor: string, i: number) => (
+                                  <li key={i}>• {factor}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </TabsContent>
         
         <TabsContent value="insights" className="space-y-6">
-          <div className="grid grid-cols-1 gap-4">
-            <Card className="border-l-4 border-l-blue-500">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Lightbulb className="w-5 h-5 text-blue-600" />
-                  <CardTitle>Key Business Insights</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
-                    <div>
-                      <p className="font-medium text-sm">Revenue Diversification Opportunity</p>
-                      <p className="text-sm text-slate-600">
-                        Your current sales are heavily concentrated in specific periods. Consider introducing subscription-based services or recurring revenue streams to smooth out cash flow variations.
-                      </p>
+          {insightsLoading && (
+            <div className="flex items-center justify-center py-8">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                <p className="text-sm text-slate-600">AI is analyzing business patterns...</p>
+              </div>
+            </div>
+          )}
+
+          {!insightsLoading && (
+            <div className="grid grid-cols-1 gap-4">
+              <Card className="border-l-4 border-l-blue-500">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Lightbulb className="w-5 h-5 text-blue-600" />
+                      <CardTitle>AI Business Intelligence</CardTitle>
                     </div>
+                    {aiInsights && (
+                      <Badge variant="outline" className="text-xs">
+                        <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                        Powered by AI
+                      </Badge>
+                    )}
                   </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                    <div>
-                      <p className="font-medium text-sm">Seasonal Pattern Detection</p>
-                      <p className="text-sm text-slate-600">
-                        Your business shows {historicalTrends.length > 0 && historicalTrends[historicalTrends.length - 1].sales > historicalTrends[0].sales ? 'growth' : 'fluctuation'} patterns. 
-                        Plan inventory and marketing campaigns accordingly to maximize these trends.
-                      </p>
-                    </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-4">
+                    {aiInsights && aiInsights.length > 0 ? (
+                      aiInsights.map((insight: any, index: number) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className={`w-2 h-2 rounded-full mt-2 ${
+                            insight.impact === 'positive' ? 'bg-green-500' :
+                            insight.impact === 'negative' ? 'bg-red-500' :
+                            'bg-blue-500'
+                          }`}></div>
+                          <div className="flex-1">
+                            <div className="flex items-start justify-between mb-1">
+                              <p className="font-medium text-sm">{insight.title}</p>
+                              <Badge variant="secondary" className="text-xs ml-2">
+                                {insight.priority} priority
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-slate-600 mb-2">{insight.narrative}</p>
+                            {insight.recommendations && insight.recommendations.length > 0 && (
+                              <div className="mt-2">
+                                <p className="text-xs font-medium text-slate-700 mb-1">Recommended Actions:</p>
+                                <ul className="text-xs text-slate-600 space-y-1">
+                                  {insight.recommendations.slice(0, 3).map((rec: string, i: number) => (
+                                    <li key={i} className="flex items-center gap-1">
+                                      <ArrowRight className="w-3 h-3" />
+                                      {rec}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      // Fallback to static insights
+                      <>
+                        <div className="flex items-start gap-3">
+                          <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                          <div>
+                            <p className="font-medium text-sm">Revenue Diversification Opportunity</p>
+                            <p className="text-sm text-slate-600">
+                              Your current sales are heavily concentrated in specific periods. Consider introducing subscription-based services or recurring revenue streams to smooth out cash flow variations.
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-start gap-3">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                          <div>
+                            <p className="font-medium text-sm">Seasonal Pattern Detection</p>
+                            <p className="text-sm text-slate-600">
+                              Your business shows {historicalTrends.length > 0 && historicalTrends[historicalTrends.length - 1].sales > historicalTrends[0].sales ? 'growth' : 'fluctuation'} patterns. 
+                              Plan inventory and marketing campaigns accordingly to maximize these trends.
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-start gap-3">
+                          <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
+                          <div>
+                            <p className="font-medium text-sm">Cash Flow Optimization</p>
+                            <p className="text-sm text-slate-600">
+                              Monitor your cash conversion cycle closely. Faster collection of receivables and strategic payment scheduling can improve cash flow significantly.
+                            </p>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
-                    <div>
-                      <p className="font-medium text-sm">Cash Flow Optimization</p>
-                      <p className="text-sm text-slate-600">
-                        Monitor your cash conversion cycle closely. Faster collection of receivables and strategic payment scheduling can improve cash flow significantly.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </TabsContent>
         
         <TabsContent value="scenarios" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="border-green-200 bg-green-50">
-              <CardHeader>
-                <CardTitle className="text-green-800 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4" />
-                  Optimistic Scenario
-                </CardTitle>
-                <CardDescription>+20% growth rate</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <p className="text-sm text-green-700">
-                    If current positive trends continue and you capture additional market share:
-                  </p>
-                  <ul className="text-xs space-y-1 text-green-600">
-                    <li>• Monthly sales could reach ₹{((historicalTrends[historicalTrends.length - 1]?.sales || 0) * 1.2).toLocaleString()}</li>
-                    <li>• Profit margins may improve to 25%+</li>
-                    <li>• Consider expansion opportunities</li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-blue-200 bg-blue-50">
-              <CardHeader>
-                <CardTitle className="text-blue-800 flex items-center gap-2">
-                  <Target className="w-4 h-4" />
-                  Realistic Scenario
-                </CardTitle>
-                <CardDescription>Current trajectory</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <p className="text-sm text-blue-700">
-                    Based on historical patterns and market conditions:
-                  </p>
-                  <ul className="text-xs space-y-1 text-blue-600">
-                    <li>• Steady growth of 5-10% monthly</li>
-                    <li>• Maintain current profit margins</li>
-                    <li>• Focus on operational efficiency</li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-orange-200 bg-orange-50">
-              <CardHeader>
-                <CardTitle className="text-orange-800 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4" />
-                  Conservative Scenario
-                </CardTitle>
-                <CardDescription>Market challenges</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <p className="text-sm text-orange-700">
-                    If market conditions become challenging:
-                  </p>
-                  <ul className="text-xs space-y-1 text-orange-600">
-                    <li>• Sales may plateau or decline 10%</li>
-                    <li>• Focus on cost optimization</li>
-                    <li>• Maintain cash reserves</li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Scenario Planning Actions</CardTitle>
-              <CardDescription>Recommended actions for each scenario</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-green-800">For Growth (Optimistic)</h4>
-                    <ul className="text-sm space-y-1 text-green-700">
-                      <li>→ Increase inventory levels</li>
-                      <li>→ Invest in marketing</li>
-                      <li>→ Consider hiring</li>
-                      <li>→ Expand product lines</li>
-                    </ul>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-blue-800">For Stability (Realistic)</h4>
-                    <ul className="text-sm space-y-1 text-blue-700">
-                      <li>→ Optimize operations</li>
-                      <li>→ Improve margins</li>
-                      <li>→ Customer retention</li>
-                      <li>→ Process automation</li>
-                    </ul>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-orange-800">For Challenges (Conservative)</h4>
-                    <ul className="text-sm space-y-1 text-orange-700">
-                      <li>→ Cut non-essential costs</li>
-                      <li>→ Preserve cash flow</li>
-                      <li>→ Renegotiate terms</li>
-                      <li>→ Focus on core products</li>
-                    </ul>
-                  </div>
-                </div>
+          {scenariosLoading && (
+            <div className="flex items-center justify-center py-8">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2"></div>
+                <p className="text-sm text-slate-600">AI is generating strategic scenarios...</p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          )}
+
+          {!scenariosLoading && (
+            <>
+              <div className="flex items-center gap-2 mb-4">
+                {aiScenarios && (
+                  <Badge variant="outline" className="text-xs">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    AI-Generated Scenarios
+                  </Badge>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {(aiScenarios || [
+                  {
+                    scenario: 'optimistic',
+                    description: 'If current positive trends continue and you capture additional market share',
+                    probability: 30,
+                    expectedOutcome: { salesGrowth: 20, profitMargin: 25, cashFlowImpact: 15 },
+                    actionPlan: ['Consider expansion opportunities', 'Increase inventory investment', 'Expand marketing efforts'],
+                    timeline: '3-6 months'
+                  },
+                  {
+                    scenario: 'realistic',
+                    description: 'Based on historical patterns and current market conditions',
+                    probability: 50,
+                    expectedOutcome: { salesGrowth: 8, profitMargin: 15, cashFlowImpact: 5 },
+                    actionPlan: ['Maintain current operations', 'Focus on efficiency', 'Gradual improvements'],
+                    timeline: '3-6 months'
+                  },
+                  {
+                    scenario: 'pessimistic',
+                    description: 'If market conditions become challenging or economic headwinds emerge',
+                    probability: 20,
+                    expectedOutcome: { salesGrowth: -10, profitMargin: 8, cashFlowImpact: -5 },
+                    actionPlan: ['Focus on cost optimization', 'Maintain cash reserves', 'Prioritize core customers'],
+                    timeline: '3-6 months'
+                  }
+                ]).map((scenario: any) => (
+                  <Card key={scenario.scenario} className={`${
+                    scenario.scenario === 'optimistic' ? 'border-green-200 bg-green-50' :
+                    scenario.scenario === 'realistic' ? 'border-blue-200 bg-blue-50' :
+                    'border-orange-200 bg-orange-50'
+                  }`}>
+                    <CardHeader>
+                      <CardTitle className={`flex items-center gap-2 ${
+                        scenario.scenario === 'optimistic' ? 'text-green-800' :
+                        scenario.scenario === 'realistic' ? 'text-blue-800' :
+                        'text-orange-800'
+                      }`}>
+                        {scenario.scenario === 'optimistic' ? <TrendingUp className="w-4 h-4" /> :
+                         scenario.scenario === 'realistic' ? <Target className="w-4 h-4" /> :
+                         <AlertTriangle className="w-4 h-4" />}
+                        {scenario.scenario.charAt(0).toUpperCase() + scenario.scenario.slice(1)} Scenario
+                      </CardTitle>
+                      <CardDescription>
+                        <div className="flex items-center gap-2">
+                          <span>+{scenario.expectedOutcome.salesGrowth}% growth</span>
+                          {scenario.probability && (
+                            <Badge variant="secondary" className="text-xs">
+                              {scenario.probability}% probability
+                            </Badge>
+                          )}
+                        </div>
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <p className={`text-sm ${
+                          scenario.scenario === 'optimistic' ? 'text-green-700' :
+                          scenario.scenario === 'realistic' ? 'text-blue-700' :
+                          'text-orange-700'
+                        }`}>
+                          {scenario.description}
+                        </p>
+                        
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <span className="font-medium">Sales Growth:</span>
+                            <span className={`ml-1 ${scenario.expectedOutcome.salesGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                              {scenario.expectedOutcome.salesGrowth >= 0 ? '+' : ''}{scenario.expectedOutcome.salesGrowth}%
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-medium">Profit Margin:</span>
+                            <span className="ml-1 text-blue-600">{scenario.expectedOutcome.profitMargin}%</span>
+                          </div>
+                        </div>
+
+                        {scenario.actionPlan && scenario.actionPlan.length > 0 && (
+                          <div>
+                            <p className="text-xs font-medium mb-1">Action Plan:</p>
+                            <ul className={`text-xs space-y-1 ${
+                              scenario.scenario === 'optimistic' ? 'text-green-600' :
+                              scenario.scenario === 'realistic' ? 'text-blue-600' :
+                              'text-orange-600'
+                            }`}>
+                              {scenario.actionPlan.slice(0, 3).map((action: string, i: number) => (
+                                <li key={i}>• {action}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {scenario.timeline && (
+                          <div className="flex items-center gap-1 text-xs text-slate-500">
+                            <Clock className="w-3 h-3" />
+                            <span>Timeline: {scenario.timeline}</span>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </>
+          )}
         </TabsContent>
       </Tabs>
     </div>

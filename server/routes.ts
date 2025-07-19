@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
+import { generateAIInsights, generateAIPredictions, generateAIScenarios } from "./ai-insights";
 import { exportCashFlowReport, exportInventoryReport, exportCreditReport, exportBusinessReport } from "./exports";
 import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertBusinessDriverSchema } from "@shared/schema";
 import { z } from "zod";
@@ -555,6 +556,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Export error:', error);
       res.status(500).json({ message: "Failed to export transactions report" });
+    }
+  });
+
+  // AI-powered trend insights endpoint
+  app.post("/api/ai/trend-insights", async (req, res) => {
+    try {
+      const { timeframe = '6m' } = req.body;
+      const inventory = await storage.getInventoryItems();
+      const cashEntries = await storage.getCashEntries();
+      const creditEntries = await storage.getCreditEntries();
+      const transactions = await storage.getTransactions();
+      
+      const insights = await generateAIInsights({
+        cashEntries,
+        creditEntries,
+        inventory,
+        transactions,
+        timeframe
+      });
+      
+      res.json({ insights });
+    } catch (error) {
+      console.error("Error generating AI trend insights:", error);
+      res.status(500).json({ message: "Failed to generate AI trend insights" });
+    }
+  });
+
+  // AI-powered predictions endpoint
+  app.post("/api/ai/predictions", async (req, res) => {
+    try {
+      const { timeframe = '6m' } = req.body;
+      const inventory = await storage.getInventoryItems();
+      const cashEntries = await storage.getCashEntries();
+      const creditEntries = await storage.getCreditEntries();
+      const transactions = await storage.getTransactions();
+      
+      const predictions = await generateAIPredictions({
+        cashEntries,
+        creditEntries,
+        inventory,
+        transactions,
+        timeframe
+      });
+      
+      res.json({ predictions });
+    } catch (error) {
+      console.error("Error generating AI predictions:", error);
+      res.status(500).json({ message: "Failed to generate AI predictions" });
+    }
+  });
+
+  // AI-powered scenarios endpoint
+  app.post("/api/ai/scenarios", async (req, res) => {
+    try {
+      const { timeframe = '6m' } = req.body;
+      const inventory = await storage.getInventoryItems();
+      const cashEntries = await storage.getCashEntries();
+      const creditEntries = await storage.getCreditEntries();
+      const transactions = await storage.getTransactions();
+      
+      const scenarios = await generateAIScenarios({
+        cashEntries,
+        creditEntries,
+        inventory,
+        transactions,
+        timeframe
+      });
+      
+      res.json({ scenarios });
+    } catch (error) {
+      console.error("Error generating AI scenarios:", error);
+      res.status(500).json({ message: "Failed to generate AI scenarios" });
     }
   });
 
