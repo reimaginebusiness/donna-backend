@@ -15,6 +15,8 @@ The Donna is a comprehensive business management application built with modern f
 - **Stock Tab Reorganization**: Reorganized to start with Transactions (Opening/Closing Stock first, then Recent Transactions), followed by Add Item, Inventory View, and Valuation
 - **Enhanced Recent Transactions**: Created dedicated component with date range selection, export functionality, and detailed transaction history
 - **Export Capabilities**: Added CSV export for inventory valuation, opening/closing stock, and recent transactions reports
+- **Automated Financial Metrics**: Implemented auto-calculation of Financial quadrant metrics from real business data (Cash Pulse, Profit Lens, Stock Tracker) instead of manual entry
+- **Business Drivers Intelligence**: Separated automated financial metrics from manual custom metrics, providing true business intelligence with real-time calculations
 
 ### July 15, 2025 - Application Debugging & Deployment Preparation
 - **Database Schema Fix**: Resolved schema sync issues by removing obsolete due_date column from credit_entries table

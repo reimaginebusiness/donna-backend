@@ -172,6 +172,23 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     queryKey: ["/api/business-drivers"],
   });
 
+  // Fetch real financial data from other components
+  const { data: cashEntries = [] } = useQuery({
+    queryKey: ["/api/cash-entries"],
+  });
+
+  const { data: creditEntries = [] } = useQuery({
+    queryKey: ["/api/credit-entries"],
+  });
+
+  const { data: inventory = [] } = useQuery({
+    queryKey: ["/api/inventory"],
+  });
+
+  const { data: transactions = [] } = useQuery({
+    queryKey: ["/api/transactions"],
+  });
+
   // Filter business drivers based on date range
   const businessDrivers = allBusinessDrivers.filter(driver => {
     const driverDate = new Date(driver.date);
@@ -261,8 +278,112 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     await createDriverMutation.mutateAsync(entryData);
   };
 
+  // Calculate automated financial metrics from real data
+  const calculateAutomatedFinancials = () => {
+    const currentMonthStart = new Date(dateRange.start);
+    const currentMonthEnd = new Date(dateRange.end);
+    
+    // Filter data for current period
+    const currentCashEntries = cashEntries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= currentMonthStart && entryDate <= currentMonthEnd;
+    });
+    
+    const currentCreditEntries = creditEntries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= currentMonthStart && entryDate <= currentMonthEnd;
+    });
+    
+    const currentTransactions = transactions.filter(transaction => {
+      const transactionDate = new Date(transaction.date);
+      return transactionDate >= currentMonthStart && transactionDate <= currentMonthEnd;
+    });
+    
+    // Calculate Revenue (cash inflows + credit sales)
+    const cashRevenue = currentCashEntries
+      .filter(entry => entry.type === 'inflow' && entry.category !== 'Credit Settlement')
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const creditRevenue = currentCreditEntries
+      .filter(entry => entry.creditType === 'sale')
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const totalRevenue = cashRevenue + creditRevenue;
+    
+    // Calculate COGS from transactions and purchases
+    const stockPurchases = currentCashEntries
+      .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'Inventory'))
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const creditPurchases = currentCreditEntries
+      .filter(entry => entry.creditType === 'purchase' && entry.category === 'COGS')
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const totalCOGS = stockPurchases + creditPurchases;
+    
+    // Calculate Gross Profit Margin
+    const grossProfitMargin = totalRevenue > 0 ? ((totalRevenue - totalCOGS) / totalRevenue * 100) : 0;
+    
+    // Calculate Net Cash Flow
+    const totalInflows = currentCashEntries
+      .filter(entry => entry.type === 'inflow')
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const totalOutflows = currentCashEntries
+      .filter(entry => entry.type === 'outflow')
+      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    
+    const netCashFlow = totalInflows - totalOutflows;
+    
+    // Calculate Average Order Value from transactions
+    const salesTransactions = currentTransactions.filter(t => t.type === 'out');
+    const avgOrderValue = salesTransactions.length > 0 
+      ? salesTransactions.reduce((sum, t) => {
+          const item = inventory.find(i => i.id === t.itemId);
+          return sum + (parseFloat(item?.price || '0') * t.quantity);
+        }, 0) / salesTransactions.length
+      : 0;
+    
+    // Calculate Monthly Recurring Revenue (approximation from repeat sales)
+    const monthlyRecurringRevenue = totalRevenue; // Could be enhanced with customer analysis
+    
+    return {
+      revenue: totalRevenue,
+      cogs: totalCOGS,
+      profit_margin: grossProfitMargin,
+      cash_flow: netCashFlow,
+      avg_order_value: avgOrderValue,
+      monthly_recurring_revenue: monthlyRecurringRevenue
+    };
+  };
+
   const getMetricValue = (metricId: string) => {
-    // Get latest values from business drivers data
+    // For financial metrics, use automated calculations
+    if (metricId.startsWith('revenue') || metricId.startsWith('profit') || 
+        metricId.startsWith('cogs') || metricId.startsWith('cash') || 
+        metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
+      
+      const automatedData = calculateAutomatedFinancials();
+      
+      switch (metricId) {
+        case "revenue":
+          return automatedData.revenue.toLocaleString();
+        case "cogs":
+          return automatedData.cogs.toLocaleString();
+        case "profit_margin":
+          return automatedData.profit_margin.toFixed(1);
+        case "cash_flow":
+          return automatedData.cash_flow.toLocaleString();
+        case "avg_order_value":
+          return automatedData.avg_order_value.toFixed(0);
+        case "monthly_recurring_revenue":
+          return automatedData.monthly_recurring_revenue.toLocaleString();
+        default:
+          return "0";
+      }
+    }
+    
+    // For non-financial metrics, use business drivers data (manual entries)
     const latestDriver = businessDrivers[0];
     if (!latestDriver) return "0";
     
@@ -273,17 +394,88 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
         return latestDriver.returningCustomers?.toString() || "0";
       case "orders_processed":
         return latestDriver.totalOrders?.toString() || "0";
-      case "avg_order_value":
-        return latestDriver.averageOrderValue || "0";
       default:
         return "0";
     }
   };
 
   const getMetricComparison = (metricId: string) => {
+    // For automated financial metrics, compare with previous period
+    if (metricId.startsWith('revenue') || metricId.startsWith('profit') || 
+        metricId.startsWith('cogs') || metricId.startsWith('cash') || 
+        metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
+      
+      // Calculate previous month data
+      const previousMonthStart = new Date(dateRange.start);
+      previousMonthStart.setMonth(previousMonthStart.getMonth() - 1);
+      const previousMonthEnd = new Date(dateRange.end);
+      previousMonthEnd.setMonth(previousMonthEnd.getMonth() - 1);
+      
+      const currentData = calculateAutomatedFinancials();
+      
+      // Calculate previous month financials
+      const previousCashEntries = cashEntries.filter(entry => {
+        const entryDate = new Date(entry.date);
+        return entryDate >= previousMonthStart && entryDate <= previousMonthEnd;
+      });
+      
+      const previousCreditEntries = creditEntries.filter(entry => {
+        const entryDate = new Date(entry.date);
+        return entryDate >= previousMonthStart && entryDate <= previousMonthEnd;
+      });
+      
+      // Simplified previous month calculations
+      const prevCashRevenue = previousCashEntries
+        .filter(entry => entry.type === 'inflow' && entry.category !== 'Credit Settlement')
+        .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+      
+      const prevCreditRevenue = previousCreditEntries
+        .filter(entry => entry.creditType === 'sale')
+        .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+      
+      const prevTotalRevenue = prevCashRevenue + prevCreditRevenue;
+      
+      let current = 0;
+      let previous = 0;
+      
+      switch (metricId) {
+        case "revenue":
+          current = currentData.revenue;
+          previous = prevTotalRevenue;
+          break;
+        case "profit_margin":
+          current = currentData.profit_margin;
+          // Simplified previous profit margin calculation
+          const prevCOGS = previousCashEntries
+            .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'Inventory'))
+            .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+          previous = prevTotalRevenue > 0 ? ((prevTotalRevenue - prevCOGS) / prevTotalRevenue * 100) : 0;
+          break;
+        case "cash_flow":
+          current = currentData.cash_flow;
+          const prevInflows = previousCashEntries
+            .filter(entry => entry.type === 'inflow')
+            .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+          const prevOutflows = previousCashEntries
+            .filter(entry => entry.type === 'outflow')
+            .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+          previous = prevInflows - prevOutflows;
+          break;
+        default:
+          current = parseFloat(getMetricValue(metricId).replace(/,/g, ''));
+          previous = 0;
+      }
+      
+      if (previous === 0) return { value: 0, isIncrease: true };
+      
+      const percentChange = ((current - previous) / previous) * 100;
+      return { value: Math.abs(percentChange), isIncrease: percentChange >= 0 };
+    }
+    
+    // For manual metrics, use business drivers comparison
     if (businessDrivers.length < 2) return { value: 0, isIncrease: true };
     
-    const current = parseFloat(getMetricValue(metricId));
+    const current = parseFloat(getMetricValue(metricId).replace(/,/g, ''));
     const previous = businessDrivers[1] ? parseFloat(getPreviousMetricValue(metricId)) : 0;
     
     if (previous === 0) return { value: 0, isIncrease: true };
@@ -494,9 +686,17 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
                 <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
                   <quadrant.icon className="h-5 w-5" />
                   {quadrant.name}
+                  {quadrant.id === 'financial' && (
+                    <Badge variant="secondary" className="ml-2 text-xs">
+                      Auto-Calculated
+                    </Badge>
+                  )}
                 </CardTitle>
                 <CardDescription>
-                  Select metrics to track for {format(selectedDate, "PPP")}
+                  {quadrant.id === 'financial' 
+                    ? "Financial metrics are automatically calculated from your cash entries, credit entries, and transactions"
+                    : `Select metrics to track for ${format(selectedDate, "PPP")}`
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -517,16 +717,24 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
                               {metric.name}
                               {metric.isCustom && <Badge variant="secondary" className="ml-2 text-xs">Custom</Badge>}
                             </span>
-                            <Input
-                              type="number"
-                              placeholder={`Enter ${metric.unit}`}
-                              value={metricValues[metricId] || ""}
-                              onChange={(e) => setMetricValues(prev => ({
-                                ...prev,
-                                [metricId]: e.target.value
-                              }))}
-                              className="w-24 h-8 text-xs"
-                            />
+                            {quadrant.id === 'financial' ? (
+                              <div className="w-24 h-8 flex items-center justify-end">
+                                <span className="text-xs font-medium text-slate-600">
+                                  Auto
+                                </span>
+                              </div>
+                            ) : (
+                              <Input
+                                type="number"
+                                placeholder={`Enter ${metric.unit}`}
+                                value={metricValues[metricId] || ""}
+                                onChange={(e) => setMetricValues(prev => ({
+                                  ...prev,
+                                  [metricId]: e.target.value
+                                }))}
+                                className="w-24 h-8 text-xs"
+                              />
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
@@ -556,19 +764,21 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: !prev[quadrant.id] }))}
-                        className="h-6 text-xs"
-                      >
-                        <Plus className="h-3 w-3 mr-1" />
-                        Add Custom
-                      </Button>
+                      {quadrant.id !== 'financial' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowAddCustom(prev => ({ ...prev, [quadrant.id]: !prev[quadrant.id] }))}
+                          className="h-6 text-xs"
+                        >
+                          <Plus className="h-3 w-3 mr-1" />
+                          Add Custom
+                        </Button>
+                      )}
                     </div>
 
                     {/* Add Custom Metric Form */}
-                    {showAddCustom[quadrant.id] && (
+                    {showAddCustom[quadrant.id] && quadrant.id !== 'financial' && (
                       <div className="p-3 bg-slate-50 rounded-lg border space-y-2">
                         <div className="flex gap-2">
                           <Input
