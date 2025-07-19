@@ -603,7 +603,6 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="Revenue">Revenue</SelectItem>
                           <SelectItem value="Sales">Sales</SelectItem>
                           <SelectItem value="COGS">COGS</SelectItem>
                           <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>

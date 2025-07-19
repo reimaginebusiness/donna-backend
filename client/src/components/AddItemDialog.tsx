@@ -22,6 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CategorySelector } from "@/components/ui/category-selector";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface AddItemDialogProps {
   open: boolean;
@@ -47,8 +48,11 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
 
   const createItemMutation = useMutation({
     mutationFn: async (data: InsertInventoryItem) => {
-      const response = await apiRequest("POST", "/api/inventory", data);
-      return response.json();
+      const response = await apiRequest("/api/inventory", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
@@ -116,9 +120,30 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Unit</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., pieces, kg, liters" {...field} />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select unit type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="pieces">Pieces</SelectItem>
+                      <SelectItem value="kg">Kilograms (kg)</SelectItem>
+                      <SelectItem value="grams">Grams (g)</SelectItem>
+                      <SelectItem value="liters">Liters (L)</SelectItem>
+                      <SelectItem value="ml">Milliliters (ml)</SelectItem>
+                      <SelectItem value="bags">Bags</SelectItem>
+                      <SelectItem value="boxes">Boxes</SelectItem>
+                      <SelectItem value="bottles">Bottles</SelectItem>
+                      <SelectItem value="packs">Packs</SelectItem>
+                      <SelectItem value="meters">Meters (m)</SelectItem>
+                      <SelectItem value="feet">Feet (ft)</SelectItem>
+                      <SelectItem value="tons">Tons</SelectItem>
+                      <SelectItem value="dozen">Dozen</SelectItem>
+                      <SelectItem value="units">Units</SelectItem>
+                      <SelectItem value="sets">Sets</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
