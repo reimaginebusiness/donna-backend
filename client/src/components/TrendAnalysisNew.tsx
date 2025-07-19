@@ -466,8 +466,13 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 <p className="text-slate-600">Advice from your business friend to grow your business</p>
               </div>
 
+              {/* Debug info */}
+              <div className="text-xs text-gray-500 mb-4">
+                Debug: aiInsights = {JSON.stringify(aiInsights)}
+              </div>
+
               {/* Simplified AI Insights */}
-              {aiInsights && aiInsights.length > 0 && (
+              {aiInsights && aiInsights.length > 0 ? (
                 <div className="grid gap-6">
                   {aiInsights.map((insight: any, index: number) => (
                     <Card key={index} className="p-6">
@@ -478,20 +483,21 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                           </div>
                           <div className="flex-1">
                             <h5 className="font-semibold text-lg mb-2">
-                              {insight.category === 'expenses' ? 'Cut Down on Extra Spending' :
-                               insight.category === 'cash_flow' ? 'Make Cash Last Longer' :
-                               insight.category === 'profit' ? 'Keep More Money' :
-                               'Grow Your Business'}
+                              {insight.title || 
+                               (insight.category === 'expenses' ? 'Cut Down on Extra Spending' :
+                                insight.category === 'cash_flow' ? 'Make Cash Last Longer' :
+                                insight.category === 'profit' ? 'Keep More Money' :
+                                'Grow Your Business')}
                             </h5>
                             <p className="text-slate-700 mb-4">
-                              {insight.description || insight.insight}
+                              {insight.narrative || insight.description || insight.insight || 'Business insight advice'}
                             </p>
                             
-                            {insight.actions && insight.actions.length > 0 && (
+                            {(insight.recommendations || insight.actions) && (insight.recommendations || insight.actions).length > 0 && (
                               <div className="space-y-2">
                                 <p className="font-medium text-sm text-slate-600">What you can do:</p>
                                 <ul className="space-y-1">
-                                  {insight.actions.map((action: string, actionIndex: number) => (
+                                  {(insight.recommendations || insight.actions).map((action: string, actionIndex: number) => (
                                     <li key={actionIndex} className="flex items-start gap-2 text-sm">
                                       <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                                       <span>{action}</span>
@@ -505,6 +511,10 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                       </div>
                     </Card>
                   ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-slate-600">No AI insights available. Debug: {aiInsights ? `Found ${JSON.stringify(aiInsights)}` : 'aiInsights is null/undefined'}</p>
                 </div>
               )}
             </div>
@@ -528,8 +538,13 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 <p className="text-slate-600">Three ways your business might grow - be ready for anything!</p>
               </div>
 
+              {/* Debug info */}
+              <div className="text-xs text-gray-500 mb-4">
+                Debug: aiScenarios = {JSON.stringify(aiScenarios)}
+              </div>
+
               {/* Scenario Comparison Chart */}
-              {aiScenarios && aiScenarios.length > 0 && (
+              {aiScenarios && aiScenarios.length > 0 ? (
                 <>
                   <Card className="p-6">
                     <h4 className="text-lg font-semibold mb-4">Compare Different Futures</h4>
@@ -634,6 +649,10 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                     ))}
                   </div>
                 </>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-slate-600">No scenarios available. Debug: {aiScenarios ? `Found ${JSON.stringify(aiScenarios)}` : 'aiScenarios is null/undefined'}</p>
+                </div>
               )}
             </div>
           )}
