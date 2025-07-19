@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AddItemDialog } from "./AddItemDialog";
 import { EditItemDialog } from "./EditItemDialog";
+import { InventoryValuation } from "./InventoryValuation";
 import { formatCurrency } from "@/lib/utils";
 import type { InventoryItem, Transaction } from "@shared/schema";
 
@@ -358,6 +359,16 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
         >
           📊 COGS
         </button>
+        <button 
+          onClick={() => setStockSubTab("valuation")}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            stockSubTab === "valuation" 
+              ? "bg-white text-slate-900 shadow-sm" 
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          💰 Valuation
+        </button>
       </nav>
 
       {/* Tab Content */}
@@ -365,6 +376,7 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
       {stockSubTab === "transactions" && renderTransactionsTab()}
       {stockSubTab === "add-item" && renderAddItemTab()}
       {stockSubTab === "cogs" && renderCOGSTab()}
+      {stockSubTab === "valuation" && <InventoryValuation />}
 
       {/* Dialogs */}
       <AddItemDialog 
