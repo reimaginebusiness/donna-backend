@@ -6,6 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import { 
   DollarSign, 
   Users, 
@@ -14,7 +18,7 @@ import {
   Receipt, 
   ArrowUpDown, 
   ShoppingCart, 
-  Calendar,
+  Calendar as CalendarIcon,
   UserPlus,
   UserCheck,
   Heart,
@@ -28,7 +32,12 @@ import {
   Zap,
   Target,
   BookOpen,
-  Smile
+  Smile,
+  Plus,
+  Minus,
+  ChevronUp,
+  ChevronDown,
+  Edit3
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { BusinessDriver, InsertBusinessDriver } from "@shared/schema";
@@ -113,8 +122,14 @@ interface BusinessDriversProps {
 
 export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
   const [activeTab, setActiveTab] = useState("overview");
-  const [selectedMetrics, setSelectedMetrics] = useState<string[]>([]);
+  const [selectedMetrics, setSelectedMetrics] = useState<Record<string, string[]>>({
+    financial: [],
+    customers: [],
+    operations: [],
+    people: []
+  });
   const [metricValues, setMetricValues] = useState<Record<string, string>>({});
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const queryClient = useQueryClient();
 
   // Initialize with current month for date filtering
@@ -158,24 +173,31 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     },
   });
 
-  const toggleMetric = (metricId: string) => {
-    setSelectedMetrics(prev => 
-      prev.includes(metricId) 
-        ? prev.filter(id => id !== metricId)
-        : [...prev, metricId]
-    );
+  const addMetricToQuadrant = (quadrantId: string, metricId: string) => {
+    setSelectedMetrics(prev => ({
+      ...prev,
+      [quadrantId]: prev[quadrantId].includes(metricId) 
+        ? prev[quadrantId] 
+        : [...prev[quadrantId], metricId]
+    }));
+  };
+
+  const removeMetricFromQuadrant = (quadrantId: string, metricId: string) => {
+    setSelectedMetrics(prev => ({
+      ...prev,
+      [quadrantId]: prev[quadrantId].filter(id => id !== metricId)
+    }));
   };
 
   const handleSubmitEntry = async () => {
-    const today = new Date().toISOString();
     const entryData: InsertBusinessDriver = {
-      date: today,
-      newCustomers: selectedMetrics.includes("new_customers") ? parseInt(metricValues.new_customers) || 0 : 0,
-      returningCustomers: selectedMetrics.includes("returning_customers") ? parseInt(metricValues.returning_customers) || 0 : 0,
-      totalOrders: selectedMetrics.includes("orders_processed") ? parseInt(metricValues.orders_processed) || 0 : 0,
-      averageOrderValue: selectedMetrics.includes("avg_order_value") ? metricValues.avg_order_value || "0" : "0",
-      totalInquiries: selectedMetrics.includes("referral_count") ? parseInt(metricValues.referral_count) || 0 : 0,
-      notes: "Quick entry from Business Drivers dashboard"
+      date: selectedDate.toISOString(),
+      newCustomers: metricValues.new_customers ? parseInt(metricValues.new_customers) || 0 : 0,
+      returningCustomers: metricValues.returning_customers ? parseInt(metricValues.returning_customers) || 0 : 0,
+      totalOrders: metricValues.orders_processed ? parseInt(metricValues.orders_processed) || 0 : 0,
+      averageOrderValue: metricValues.avg_order_value || "0",
+      totalInquiries: metricValues.referral_count ? parseInt(metricValues.referral_count) || 0 : 0,
+      notes: `Quick entry for ${format(selectedDate, "PPP")}`
     };
 
     await createDriverMutation.mutateAsync(entryData);
@@ -195,6 +217,36 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
         return latestDriver.totalOrders?.toString() || "0";
       case "avg_order_value":
         return latestDriver.averageOrderValue || "0";
+      default:
+        return "0";
+    }
+  };
+
+  const getMetricComparison = (metricId: string) => {
+    if (businessDrivers.length < 2) return { value: 0, isIncrease: true };
+    
+    const current = parseFloat(getMetricValue(metricId));
+    const previous = businessDrivers[1] ? parseFloat(getPreviousMetricValue(metricId)) : 0;
+    
+    if (previous === 0) return { value: 0, isIncrease: true };
+    
+    const percentChange = ((current - previous) / previous) * 100;
+    return { value: Math.abs(percentChange), isIncrease: percentChange >= 0 };
+  };
+
+  const getPreviousMetricValue = (metricId: string) => {
+    const previousDriver = businessDrivers[1];
+    if (!previousDriver) return "0";
+    
+    switch (metricId) {
+      case "new_customers":
+        return previousDriver.newCustomers?.toString() || "0";
+      case "returning_customers":
+        return previousDriver.returningCustomers?.toString() || "0";
+      case "orders_processed":
+        return previousDriver.totalOrders?.toString() || "0";
+      case "avg_order_value":
+        return previousDriver.averageOrderValue || "0";
       default:
         return "0";
     }
@@ -259,26 +311,64 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
           <div className="grid md:grid-cols-2 gap-6">
             {BUSINESS_QUADRANTS.map((quadrant) => (
               <Card key={quadrant.id} className={`${quadrant.color} ${quadrant.borderColor} border-2`}>
-                <CardHeader>
-                  <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
-                    <quadrant.icon className="h-5 w-5" />
-                    {quadrant.name}
-                  </CardTitle>
-                  <CardDescription>{quadrant.description}</CardDescription>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
+                      <quadrant.icon className="h-5 w-5" />
+                      {quadrant.name}
+                    </CardTitle>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-6 w-6 p-0"
+                      onClick={() => setActiveTab("entry")}
+                    >
+                      <Edit3 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <CardDescription className="text-xs">{quadrant.description}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-0">
                   <div className="space-y-3">
-                    {PREDEFINED_METRICS[quadrant.id].slice(0, 3).map((metric) => (
-                      <div key={metric.id} className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <metric.icon className="h-4 w-4 text-slate-500" />
-                          <span className="text-sm text-slate-700">{metric.name}</span>
+                    {PREDEFINED_METRICS[quadrant.id].slice(0, 5).map((metric) => {
+                      const value = getMetricValue(metric.id);
+                      const comparison = getMetricComparison(metric.id);
+                      
+                      return (
+                        <div key={metric.id} className="flex items-center justify-between py-1">
+                          <div className="flex items-center gap-2 flex-1">
+                            <metric.icon className={`h-3 w-3 ${quadrant.textColor}`} />
+                            <span className="text-xs text-slate-700 truncate">{metric.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-sm font-bold ${quadrant.textColor}`}>
+                              {value} {metric.unit}
+                            </span>
+                            {comparison.value > 0 && (
+                              <div className={`flex items-center gap-1 ${comparison.isIncrease ? 'text-green-600' : 'text-red-600'}`}>
+                                {comparison.isIncrease ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                                <span className="text-xs font-medium">
+                                  {comparison.value.toFixed(0)}%
+                                </span>
+                              </div>
+                            )}
+                            {comparison.value === 0 && (
+                              <span className="text-xs text-slate-400">— (No Change)</span>
+                            )}
+                          </div>
                         </div>
-                        <span className={`text-sm font-medium ${quadrant.textColor}`}>
-                          {getMetricValue(metric.id)} {metric.unit}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-slate-200">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full text-xs"
+                      onClick={() => setActiveTab("entry")}
+                    >
+                      [Manage Drivers] (Quick Entry)
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -322,62 +412,127 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
 
       {/* Quick Entry Tab */}
       {activeTab === "entry" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Entry</CardTitle>
-            <CardDescription>Select metrics to track for today</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              {BUSINESS_QUADRANTS.map((quadrant) => (
-                <div key={quadrant.id} className="space-y-3">
-                  <h4 className={`font-medium ${quadrant.textColor} flex items-center gap-2`}>
-                    <quadrant.icon className="h-4 w-4" />
-                    {quadrant.name}
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {PREDEFINED_METRICS[quadrant.id].map((metric) => (
-                      <div key={metric.id} className="flex items-center space-x-3">
-                        <input
-                          type="checkbox"
-                          id={metric.id}
-                          checked={selectedMetrics.includes(metric.id)}
-                          onChange={() => toggleMetric(metric.id)}
-                          className="rounded border-slate-300"
-                        />
-                        <label htmlFor={metric.id} className="text-sm font-medium text-slate-700">
-                          {metric.name}
-                        </label>
-                        {selectedMetrics.includes(metric.id) && (
-                          <Input
-                            type="number"
-                            placeholder={`Enter ${metric.unit}`}
-                            value={metricValues[metric.id] || ""}
-                            onChange={(e) => setMetricValues(prev => ({
-                              ...prev,
-                              [metric.id]: e.target.value
-                            }))}
-                            className="w-20 h-8 text-xs"
-                          />
-                        )}
-                      </div>
-                    ))}
+        <div className="space-y-6">
+          {/* Date Selection */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Select Date for Entry</CardTitle>
+              <CardDescription>Choose the date to add business driver metrics</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-[280px] justify-start text-left font-normal",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => date && setSelectedDate(date)}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </CardContent>
+          </Card>
+
+          {/* Metrics by Quadrant */}
+          {BUSINESS_QUADRANTS.map((quadrant) => (
+            <Card key={quadrant.id} className={`${quadrant.color} ${quadrant.borderColor} border-2`}>
+              <CardHeader>
+                <CardTitle className={`flex items-center gap-2 ${quadrant.textColor}`}>
+                  <quadrant.icon className="h-5 w-5" />
+                  {quadrant.name}
+                </CardTitle>
+                <CardDescription>
+                  Select metrics to track for {format(selectedDate, "PPP")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Selected Metrics */}
+                  {selectedMetrics[quadrant.id].length > 0 && (
+                    <div className="space-y-3">
+                      <h5 className="text-sm font-medium text-slate-900">Active Metrics:</h5>
+                      {selectedMetrics[quadrant.id].map((metricId) => {
+                        const metric = PREDEFINED_METRICS[quadrant.id].find(m => m.id === metricId);
+                        if (!metric) return null;
+                        
+                        return (
+                          <div key={metricId} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+                            <metric.icon className="h-4 w-4 text-slate-600" />
+                            <span className="text-sm font-medium flex-1">{metric.name}</span>
+                            <Input
+                              type="number"
+                              placeholder={`Enter ${metric.unit}`}
+                              value={metricValues[metricId] || ""}
+                              onChange={(e) => setMetricValues(prev => ({
+                                ...prev,
+                                [metricId]: e.target.value
+                              }))}
+                              className="w-24 h-8 text-xs"
+                            />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeMetricFromQuadrant(quadrant.id, metricId)}
+                              className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Available Metrics */}
+                  <div className="space-y-3">
+                    <h5 className="text-sm font-medium text-slate-900">Available Metrics:</h5>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {PREDEFINED_METRICS[quadrant.id]
+                        .filter(metric => !selectedMetrics[quadrant.id].includes(metric.id))
+                        .map((metric) => (
+                          <Button
+                            key={metric.id}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => addMetricToQuadrant(quadrant.id, metric.id)}
+                            className="justify-start h-8 text-xs"
+                          >
+                            <Plus className="h-3 w-3 mr-2" />
+                            {metric.name}
+                          </Button>
+                        ))}
+                    </div>
                   </div>
                 </div>
-              ))}
-              
-              <div className="pt-4 border-t">
-                <Button 
-                  onClick={handleSubmitEntry} 
-                  className="w-full"
-                  disabled={selectedMetrics.length === 0 || createDriverMutation.isPending}
-                >
-                  {createDriverMutation.isPending ? "Saving..." : "Save Today's Metrics"}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          ))}
+
+          {/* Submit Button */}
+          <Card>
+            <CardContent className="pt-6">
+              <Button 
+                onClick={handleSubmitEntry} 
+                className="w-full"
+                disabled={Object.values(selectedMetrics).every(arr => arr.length === 0) || createDriverMutation.isPending}
+              >
+                {createDriverMutation.isPending ? "Saving..." : `Save Metrics for ${format(selectedDate, "MMM d, yyyy")}`}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {/* Trends Tab */}
