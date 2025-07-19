@@ -88,6 +88,13 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   // Calculate financial ratios
   const netProfitMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
   const grossMargin = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
+  
+  // Calculate Cash Flow Ratio (Cash Inflows / Cash Outflows)
+  const cashFlowRatio = totalOutflow > 0 ? (totalInflow / totalOutflow) : 0;
+  
+  // Calculate Revenue Per Day (for the selected period)
+  const daysDifference = Math.max(1, Math.ceil((dateRange.end.getTime() - dateRange.start.getTime()) / (1000 * 60 * 60 * 24)));
+  const revenuePerDay = revenue / daysDifference;
 
   const financialData = [
     { label: "Revenue", value: revenue, color: "text-green-600" },
@@ -100,8 +107,8 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   const metrics = [
     { label: "Net Profit Margin", value: `${netProfitMargin.toFixed(1)}%`, color: "text-blue-900" },
     { label: "Gross Margin", value: `${grossMargin.toFixed(1)}%`, color: "text-green-900" },
-    { label: "Current Ratio", value: "0.0", color: "text-purple-900" },
-    { label: "ROI", value: "0.0%", color: "text-orange-900" },
+    { label: "Cash Flow Ratio", value: cashFlowRatio.toFixed(2), color: "text-purple-900" },
+    { label: "Daily Revenue", value: `${formatCurrency(revenuePerDay)}`, color: "text-orange-900" },
   ];
 
   return (
