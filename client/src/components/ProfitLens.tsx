@@ -105,8 +105,8 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   ];
 
   const metrics = [
-    { label: "Net Profit Margin", value: `${netProfitMargin.toFixed(1)}%`, color: "text-blue-900" },
     { label: "Gross Margin", value: `${grossMargin.toFixed(1)}%`, color: "text-green-900" },
+    { label: "Net Profit Margin", value: `${netProfitMargin.toFixed(1)}%`, color: "text-blue-900" },
     { label: "Cash Flow Ratio", value: cashFlowRatio.toFixed(2), color: "text-purple-900" },
     { label: "Daily Revenue", value: `${formatCurrency(revenuePerDay)}`, color: "text-orange-900" },
   ];
