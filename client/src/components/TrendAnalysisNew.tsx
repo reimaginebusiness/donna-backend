@@ -484,43 +484,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                     </div>
                   </Card>
 
-                  {/* Month-by-Month Prediction Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {aiPredictions.map((prediction: any, index: number) => (
-                      <Card key={index} className="p-4 border-l-4 border-blue-500">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <h5 className="font-semibold text-lg">{prediction.period || `Month ${index + 1}`}</h5>
-                            <div className="flex items-center gap-1">
-                              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                {prediction.confidence || 85}% sure
-                              </span>
-                            </div>
-                          </div>
-                          
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                              <Package className="w-4 h-4 text-blue-600" />
-                              <span className="text-sm font-medium">Sales:</span>
-                              <span className="text-blue-600 font-semibold">₹{(prediction.projectedSales || 0).toLocaleString()}</span>
-                            </div>
-                            
-                            <div className="flex items-center gap-2">
-                              <DollarSign className="w-4 h-4 text-green-600" />
-                              <span className="text-sm font-medium">Profit:</span>
-                              <span className="text-green-600 font-semibold">₹{(prediction.projectedProfit || 0).toLocaleString()}</span>
-                            </div>
-                            
-                            <div className="flex items-center gap-2">
-                              <Wallet className="w-4 h-4 text-purple-600" />
-                              <span className="text-sm font-medium">Cash Flow:</span>
-                              <span className="text-purple-600 font-semibold">₹{(prediction.projectedCashFlow || 0).toLocaleString()}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
+
                 </>
               ) : (
                 <div className="text-center py-8">
