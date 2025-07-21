@@ -96,6 +96,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       itemId: undefined,
       type: "in",
       quantity: "0",
+      rate: "",
       notes: "",
       date: new Date(),
     },
@@ -754,6 +755,28 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
+                {/* Rate field - only show for Stock In */}
+                {stockForm.watch("type") === "in" && (
+                  <FormField
+                    control={stockForm.control}
+                    name="rate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Rate per Unit</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="0.00"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+                
                 <FormField
                   control={stockForm.control}
                   name="quantity"
@@ -772,6 +795,15 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     </FormItem>
                   )}
                 />
+                
+                {/* Show calculated total value for Stock In */}
+                {stockForm.watch("type") === "in" && stockForm.watch("rate") && stockForm.watch("quantity") && (
+                  <div className="bg-blue-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-blue-800">
+                      Total Value: ₹{(parseFloat(stockForm.watch("rate") || "0") * parseFloat(stockForm.watch("quantity") || "0")).toFixed(2)}
+                    </p>
+                  </div>
+                )}
                 
                 <FormField
                   control={stockForm.control}

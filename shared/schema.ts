@@ -20,6 +20,8 @@ export const transactions = pgTable("transactions", {
   itemId: integer("item_id").references(() => inventoryItems.id),
   type: text("type").notNull(), // 'in' or 'out'
   quantity: decimal("quantity", { precision: 10, scale: 2 }).notNull(),
+  rate: decimal("rate", { precision: 10, scale: 2 }), // Purchase rate for stock-in transactions
+  totalValue: decimal("total_value", { precision: 10, scale: 2 }), // Auto-calculated: quantity * rate
   notes: text("notes"),
   date: timestamp("date"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -117,11 +119,14 @@ export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
+  totalValue: true, // Auto-calculated field
 }).extend({
   date: z.union([
     z.date(),
     z.string().transform(val => new Date(val))
   ]).optional(),
+  rate: z.string().optional().transform(str => str ? str : null),
+  quantity: z.string().min(1, "Quantity is required"),
 });
 
 export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({

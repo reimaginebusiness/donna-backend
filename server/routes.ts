@@ -120,6 +120,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/transactions", async (req, res) => {
     try {
       const transaction = insertTransactionSchema.parse(req.body);
+      
+      // Calculate total value for stock-in transactions with rate
+      if (transaction.type === 'in' && transaction.rate && transaction.quantity) {
+        const rate = parseFloat(transaction.rate);
+        const quantity = parseFloat(transaction.quantity);
+        transaction.totalValue = (rate * quantity).toFixed(2);
+      }
+      
       const newTransaction = await storage.createTransaction(transaction);
       res.status(201).json(newTransaction);
     } catch (error) {
