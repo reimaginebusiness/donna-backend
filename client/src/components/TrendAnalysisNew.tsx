@@ -208,7 +208,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                 <p className="text-sm font-medium text-slate-600">Avg Monthly Sales</p>
                 <div className="flex items-center justify-between">
                   <span className="text-xl font-bold text-blue-600">
-                    ₹{trendMetrics?.avgMonthlySales?.toLocaleString() || '0'}
+                    ₹{Math.round(trendMetrics?.avgMonthlySales || 0).toLocaleString()}
                   </span>
                   {trendMetrics?.isRecordSalesMonth && (
                     <Trophy className="w-5 h-5 text-yellow-500" />
@@ -221,8 +221,8 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
               <div className="space-y-2">
                 <p className="text-sm font-medium text-slate-600">Avg Monthly Profit</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-xl font-bold text-green-600">
-                    ₹{trendMetrics?.avgMonthlyProfit?.toLocaleString() || '0'}
+                  <span className={`text-xl font-bold ${(trendMetrics?.avgMonthlyProfit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    ₹{Math.round(trendMetrics?.avgMonthlyProfit || 0).toLocaleString()}
                   </span>
                   {trendMetrics?.isRecordProfitMonth && (
                     <Trophy className="w-5 h-5 text-yellow-500" />
@@ -296,9 +296,9 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                     formatter={(value: any, name: string) => {
                       const val = parseFloat(value);
                       if (name === 'Sales' || name === 'Profit') {
-                        return [`₹${val.toLocaleString()}`, name];
+                        return [`₹${Math.round(val).toLocaleString()}`, name];
                       }
-                      return [`₹${val.toLocaleString()}`, name];
+                      return [`₹${Math.round(val).toLocaleString()}`, name];
                     }}
                     labelFormatter={(label) => `Month: ${label}`}
                     contentStyle={{ 
@@ -368,7 +368,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="text-sm text-slate-600 mb-1">Avg Expected Sales</p>
-                                <p className="text-2xl font-bold text-blue-600">₹{avgSales.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                                <p className="text-2xl font-bold text-blue-600">₹{Math.round(avgSales).toLocaleString()}</p>
                               </div>
                               <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                                 <Package className="w-5 h-5 text-blue-600" />
@@ -380,7 +380,7 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="text-sm text-slate-600 mb-1">Avg Expected Profit</p>
-                                <p className="text-2xl font-bold text-green-600">₹{avgProfit.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                                <p className={`text-2xl font-bold ${avgProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>₹{Math.round(avgProfit).toLocaleString()}</p>
                               </div>
                               <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
                                 <DollarSign className="w-5 h-5 text-green-600" />
