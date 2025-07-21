@@ -6,6 +6,19 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 21, 2025 - Agent Dashboard AI Integration & Tone Enhancement
+- **Agent Dashboard Data Integration**: Fixed Agent Dashboard to read real financial data from same calculations as ProfitLens and CashPulse
+  - Cash Flow Guardian now uses actual cash flow, receivables, and payables data
+  - Profit Maximizer analyzes real sales, COGS, and profit margin calculations
+  - Sales Coach tracks actual sales transactions and customer spending patterns  
+  - Efficiency Orchestrator monitors real inventory levels and cost ratios
+  - All agents now provide insights based on authentic business data instead of separate calculations
+- **Complete AI Tone Transformation**: Updated all AI agents to use warm, motherly/fatherly communication style
+  - Agent Dashboard agents now speak like caring mentors: "Look at you go!" and "I need to talk to you about something important..."
+  - Recommendations use everyday language: "Give those customers a friendly call" instead of "Send payment reminders"
+  - Both Business Drivers insights and Agent Dashboard now provide encouraging, supportive guidance
+- **Data Consistency**: Ensured Agent Dashboard uses identical calculation logic as ProfitLens for sales, COGS, and profit margins
+
 ### July 19, 2025 - Production Deployment Ready 
 - **AI Language Enhancement**: Implemented plain language communication guidelines for small business owners
   - Replaced business jargon with everyday language ("money coming in" vs "cash flow")

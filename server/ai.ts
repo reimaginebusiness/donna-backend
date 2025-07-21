@@ -73,21 +73,42 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     // Generate specialized insights for each agent
     const insights: BusinessInsight[] = [];
     
-    // Calculate revenue and costs for more accurate insights
-    const periodRevenue = cashEntries
-      .filter(entry => entry.type === "inflow" && (entry.category === "Sales" || entry.category === "Revenue"))
+    // Calculate sales using the EXACT same logic as ProfitLens component
+    const cashSales = cashEntries
+      .filter(entry => entry.type === "inflow" && (entry.category === "Revenue" || entry.category === "Sales"))
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
-    
-    const periodCOGS = cashEntries
-      .filter(entry => entry.type === "outflow" && entry.category === "COGS")
+
+    const creditSales = creditEntries
+      .filter(entry => entry.category === "Sales")
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+    const totalSales = cashSales + creditSales;
     
-    const periodExpenses = cashEntries
-      .filter(entry => entry.type === "outflow" && entry.category === "Others")
+    // Calculate COGS using the EXACT same logic as ProfitLens component
+    const cashCOGS = cashEntries
+      .filter(entry => entry.type === "outflow" && (entry.category === "COGS" || entry.category === "COGS/COS"))
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+    const creditCOGS = creditEntries
+      .filter(entry => entry.category === "COGS")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+    const totalCOGS = cashCOGS + creditCOGS;
     
-    const grossProfit = periodRevenue - periodCOGS;
-    const netProfit = grossProfit - periodExpenses;
+    // Calculate operating expenses using the EXACT same logic as ProfitLens component
+    const cashOperatingExpenses = cashEntries
+      .filter(entry => entry.type === "outflow" && entry.category !== "COGS" && entry.category !== "COGS/COS")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+    const creditOperatingExpenses = creditEntries
+      .filter(entry => ["Operating Expenses", "Assets", "Others"].includes(entry.category))
+      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+
+    const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
+    
+    const grossProfit = totalSales - totalCOGS;
+    const netProfit = grossProfit - operatingExpenses;
+    const netProfitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
     
     // Cash Flow Guardian Insights
     if (overdueCredits.length > 0) {
@@ -150,12 +171,11 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     }
 
     // Profit Maximizer Insights
-    if (periodRevenue > 0) {
-      const profitMargin = (netProfit / periodRevenue) * 100;
+    if (totalSales > 0) {
       insights.push({
         agent: "Profit Maximizer",
         priority: "Medium Priority" as const,
-        message: `Look at you go! You brought in ₹${periodRevenue.toFixed(0)} in sales and you're keeping ${profitMargin.toFixed(1)}% as profit. That's fantastic! Your hard work is really paying off and your business is growing strong.`,
+        message: `Look at you go! You brought in ₹${totalSales.toFixed(0)} in sales and you're keeping ${netProfitMargin.toFixed(1)}% as profit. That's fantastic! Your hard work is really paying off and your business is growing strong.`,
         actionsTaken: 4,
         savingsGenerated: netProfit * 0.1,
         recommendations: [
@@ -201,20 +221,17 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     }
 
     // Sales Coach Insights  
-    if (periodRevenue > 0) {
+    if (totalSales > 0) {
       const salesTransactionCount = cashEntries.filter(entry => entry.type === "inflow" && (entry.category === "Sales" || entry.category === "Revenue")).length;
-      const avgSaleValue = salesTransactionCount > 0 ? periodRevenue / salesTransactionCount : 0;
-      
-      // Count all transactions (including credit sales)
-      const allSalesTransactions = transactions.filter(tx => tx.type === "out");
-      const totalSalesCount = allSalesTransactions.length + salesTransactionCount;
+      const creditSalesCount = creditEntries.filter(entry => entry.category === "Sales").length;
+      const totalSalesCount = salesTransactionCount + creditSalesCount;
       
       insights.push({
         agent: "Sales Coach",
         priority: "High Priority" as const,
-        message: `Wow, your sales are looking amazing! You made ₹${periodRevenue.toFixed(0)} from ${totalSalesCount} sales, which means each customer spent about ₹${totalSalesCount > 0 ? (periodRevenue / totalSalesCount).toFixed(0) : '0'} on average. You're really connecting with your customers!`,
+        message: `Wow, your sales are looking amazing! You made ₹${totalSales.toFixed(0)} from ${totalSalesCount} sales, which means each customer spent about ₹${totalSalesCount > 0 ? (totalSales / totalSalesCount).toFixed(0) : '0'} on average. You're really connecting with your customers!`,
         actionsTaken: totalSalesCount,
-        savingsGenerated: periodRevenue * 0.05,
+        savingsGenerated: totalSales * 0.05,
         recommendations: [
           "Reach out to other cafés or businesses that might want to buy in bulk - they often pay well",
           "Create special pricing for customers who buy a lot - everyone loves a good deal for bigger orders",
@@ -265,14 +282,14 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
           "Keep just enough stock - not too much that it goes bad, not too little that you run out"
         ]
       });
-    } else if (periodCOGS > 0) {
-      const cogsPercentage = (periodCOGS / periodRevenue) * 100;
+    } else if (totalCOGS > 0) {
+      const cogsPercentage = totalSales > 0 ? (totalCOGS / totalSales) * 100 : 0;
       insights.push({
         agent: "Efficiency Orchestrator",
         priority: "Low Priority" as const,
         message: `You're doing a great job managing your costs! You're spending ${cogsPercentage.toFixed(1)}% of your sales money on ingredients and supplies, which shows you're being smart about your purchasing. There might be some opportunities to save even more.`,
         actionsTaken: 1,
-        savingsGenerated: periodCOGS * 0.05,
+        savingsGenerated: totalCOGS * 0.05,
         recommendations: [
           "Have a friendly chat with your suppliers about better prices - sometimes they can offer discounts you don't know about",
           "If you can afford it, buying more at once usually gets you better prices per item",
