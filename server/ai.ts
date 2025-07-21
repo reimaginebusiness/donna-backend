@@ -272,7 +272,7 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
         priority: "Low Priority" as const,
         message: `⚙️ Cost Optimization: Your COGS is ${cogsPercentage.toFixed(1)}% of revenue. Well-managed supply chain with room for bulk purchasing advantages.`,
         actionsTaken: 1,
-        savingsGenerated: monthlyCOGS * 0.05,
+        savingsGenerated: periodCOGS * 0.05,
         recommendations: [
           "Negotiate better rates with coffee bean suppliers",
           "Consider bulk purchasing for better unit costs",
