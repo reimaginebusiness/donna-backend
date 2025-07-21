@@ -117,14 +117,14 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     const netProfit = grossProfit - operatingExpenses;
     const netProfitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
     
-    // Cash Flow Guardian Insights
+    // The CFO (Financial Analysis & Cash Flow Management)
     if (overdueCredits.length > 0) {
       const overdueAmount = overdueCredits.reduce((sum, credit) => {
         const remainingAmount = parseFloat(credit.remainingAmount || credit.amount);
         return sum + remainingAmount;
       }, 0);
       insights.push({
-        agent: "Cash Flow Guardian",
+        agent: "The CFO",
         priority: "High Priority" as const,
         message: `I need to talk to you about something important - you have ₹${overdueAmount.toFixed(0)} that customers haven't paid you yet from ${overdueCredits.length} sales. Don't worry, this happens to every business! Let's get this money back into your pocket where it belongs.`,
         actionsTaken: overdueCredits.length,
@@ -137,7 +137,7 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       });
     } else if (totalReceivables > 0) {
       insights.push({
-        agent: "Cash Flow Guardian",
+        agent: "The CFO",
         priority: "Medium Priority" as const,
         message: `You're doing great managing your credit sales! You have ₹${totalReceivables.toFixed(0)} that customers will pay you soon, and your overall money flow is ₹${netCashFlow.toFixed(0)}. That shows you're being smart about when to offer credit.`,
         actionsTaken: creditEntries.filter(entry => entry.creditType === 'sale' && !entry.isSettled).length,
@@ -154,9 +154,9 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
         : `negative cash flow of ₹${Math.abs(netCashFlow).toFixed(0)}`;
       
       insights.push({
-        agent: "Cash Flow Guardian",
+        agent: "The CFO",
         priority: "Info" as const,
-        message: `💸 Period Analysis: ${flowMessage} with no outstanding receivables from selected period. Total cash on hand: ₹${totalCashOnHand.toFixed(0)}.`,
+        message: `Your cash flow this period shows you're ${flowMessage}. I'm keeping an eye on your overall financial health and things are looking ${netCashFlow > 0 ? 'great!' : 'like they need some attention.'}`,
         actionsTaken: cashEntries.length,
         savingsGenerated: 0,
         recommendations: [
@@ -167,9 +167,9 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       });
     } else {
       insights.push({
-        agent: "Cash Flow Guardian",
+        agent: "The CFO",
         priority: "Info" as const,
-        message: `💸 No cash or credit activity in selected period. Total cash on hand: ₹${totalCashOnHand.toFixed(0)}.`,
+        message: `It looks like there wasn't much financial activity during this time period. That's okay - every business has quieter periods!`,
         actionsTaken: 0,
         savingsGenerated: 0,
         recommendations: [
@@ -180,10 +180,10 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       });
     }
 
-    // Profit Maximizer Insights
+    // The Accountant (Profitability Analysis)
     if (totalSales > 0) {
       insights.push({
-        agent: "Profit Maximizer",
+        agent: "The Accountant",
         priority: "Medium Priority" as const,
         message: `Look at you go! You brought in ₹${totalSales.toFixed(0)} in sales and you're keeping ${netProfitMargin.toFixed(1)}% as profit. That's fantastic! Your hard work is really paying off and your business is growing strong.`,
         actionsTaken: 4,
@@ -203,9 +203,9 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
         }, 0) / highMarginItems.length;
 
         insights.push({
-          agent: "Profit Maximizer",
+          agent: "The Accountant",
           priority: "Low Priority" as const,
-          message: `📈 No revenue in selected period. However, your ${highMarginItems.length} high-margin products average ${avgMargin.toFixed(1)}% margins. Focus on these when business activity resumes!`,
+          message: `I notice there weren't many sales this period, but that's okay! You have ${highMarginItems.length} items that make really good profit - about ${avgMargin.toFixed(1)}% on average. When things pick up, let's focus on selling more of those!`,
           actionsTaken: 0,
           savingsGenerated: 0,
           recommendations: [
@@ -216,9 +216,9 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
         });
       } else {
         insights.push({
-          agent: "Profit Maximizer",
+          agent: "The Accountant",
           priority: "Info" as const,
-          message: `📈 No revenue in selected period. Consider expanding date range or review business activity for this timeframe.`,
+          message: `It looks like there weren't any sales during this time. That happens sometimes! Maybe try looking at a longer time period or think about what was happening during these dates.`,
           actionsTaken: 0,
           savingsGenerated: 0,
           recommendations: [
@@ -230,14 +230,14 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       }
     }
 
-    // Sales Coach Insights  
+    // The Growth Strategist (Sales & Customer Analysis)
     if (totalSales > 0) {
       const salesTransactionCount = cashEntries.filter(entry => entry.type === "inflow" && (entry.category === "Sales" || entry.category === "Revenue")).length;
       const creditSalesCount = creditEntries.filter(entry => entry.category === "Sales").length;
       const totalSalesCount = salesTransactionCount + creditSalesCount;
       
       insights.push({
-        agent: "Sales Coach",
+        agent: "The Growth Strategist",
         priority: "High Priority" as const,
         message: `Wow, your sales are looking amazing! You made ₹${totalSales.toFixed(0)} from ${totalSalesCount} sales, which means each customer spent about ₹${totalSalesCount > 0 ? (totalSales / totalSalesCount).toFixed(0) : '0'} on average. You're really connecting with your customers!`,
         actionsTaken: totalSalesCount,
@@ -252,9 +252,9 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       const avgOrderValue = transactions.reduce((sum, tx) => sum + parseFloat(tx.quantity), 0) / transactions.length;
       
       insights.push({
-        agent: "Sales Coach",
+        agent: "The Growth Strategist",
         priority: "Medium Priority" as const,
-        message: `🚀 Activity detected! You've processed ${transactions.length} stock transactions with an average quantity of ${avgOrderValue.toFixed(0)} units in selected period.`,
+        message: `I see you've been busy with your inventory! You handled ${transactions.length} stock movements with about ${avgOrderValue.toFixed(0)} items per transaction on average. That shows good business activity!`,
         actionsTaken: transactions.length,
         savingsGenerated: 0,
         recommendations: [
@@ -265,9 +265,9 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       });
     } else {
       insights.push({
-        agent: "Sales Coach",
+        agent: "The Growth Strategist",
         priority: "Info" as const,
-        message: `🚀 No sales activity in selected period. Consider expanding date range or reviewing business activity for this timeframe.`,
+        message: `It looks pretty quiet on the sales front during this period. That's perfectly normal - every business has slower times!`,
         actionsTaken: 0,
         savingsGenerated: 0,
         recommendations: [
@@ -278,7 +278,7 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       });
     }
 
-    // Efficiency Orchestrator Insights
+    // Efficiency Orchestrator Insights (Inventory & Operations Focus)
     if (lowStockItems.length > 0) {
       insights.push({
         agent: "Efficiency Orchestrator",

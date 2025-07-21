@@ -327,10 +327,7 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     
     const totalCOGS = stockPurchases + creditPurchases;
     
-    // Calculate profit margins - match ProfitLens exactly
-    const grossProfit = totalSales - totalCOGS;
-    
-    // Calculate operating expenses (excluding COGS) - match ProfitLens logic
+    // Calculate Operating Expenses - match ProfitLens logic
     const cashOperatingExpenses = currentCashEntries
       .filter(entry => entry.type === 'outflow' && entry.category !== 'COGS' && entry.category !== 'COGS/COS')
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
@@ -340,46 +337,63 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
     const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
+    
+    // Calculate Profit Metrics - match ProfitLens logic
+    const grossProfit = totalSales - totalCOGS;
     const netProfit = grossProfit - operatingExpenses;
+    const grossProfitMargin = totalSales > 0 ? (grossProfit / totalSales) * 100 : 0;
+    const netProfitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
     
-    // Calculate Net Profit Margin (matches ProfitLens exactly)
-    const netProfitMargin = totalSales > 0 ? (netProfit / totalSales * 100) : 0;
-    
-    // Calculate Net Cash Flow
-    const totalInflows = currentCashEntries
+    // Calculate Cash Flow Metrics - match CashPulse logic
+    const cashInflow = currentCashEntries
       .filter(entry => entry.type === 'inflow')
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
-    const totalOutflows = currentCashEntries
+    const cashOutflow = currentCashEntries
       .filter(entry => entry.type === 'outflow')
       .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
     
-    const netCashFlow = totalInflows - totalOutflows;
+    const operatingCashFlow = cashInflow - cashOutflow;
     
-    // Calculate Average Order Value from transactions
-    const salesTransactions = currentTransactions.filter(t => t.type === 'out');
-    const avgOrderValue = salesTransactions.length > 0 
-      ? salesTransactions.reduce((sum, t) => {
-          const item = inventory.find(i => i.id === t.itemId);
-          return sum + (parseFloat(item?.price || '0') * t.quantity);
-        }, 0) / salesTransactions.length
-      : 0;
+    // Calculate Receivables/Payables Turnover - match CashPulse logic
+    const totalReceivables = creditEntries
+      .filter(entry => entry.category === 'Sales' && !entry.isSettled)
+      .reduce((sum, entry) => {
+        const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+        return sum + remainingAmount;
+      }, 0);
     
-    // Calculate Monthly Recurring Sales (approximation from repeat sales)
-    const monthlyRecurringSales = totalSales; // Could be enhanced with customer analysis
+    const totalPayables = creditEntries
+      .filter(entry => ['COGS', 'Operating Expenses', 'Assets', 'Others'].includes(entry.category) && !entry.isSettled)
+      .reduce((sum, entry) => {
+        const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+        return sum + remainingAmount;
+      }, 0);
+    
+    // Calculate Average Transaction Value
+    const salesTransactionCount = currentCashEntries.filter(entry => entry.type === 'inflow' && (entry.category === 'Sales' || entry.category === 'Revenue')).length;
+    const creditSalesCount = currentCreditEntries.filter(entry => entry.category === 'Sales').length;
+    const totalSalesCount = salesTransactionCount + creditSalesCount;
+    const avgTransactionValue = totalSalesCount > 0 ? totalSales / totalSalesCount : 0;
     
     return {
-      sales: totalSales,
-      cogs: totalCOGS,
-      net_profit_margin: netProfitMargin,
-      net_cash_flow: netCashFlow,
-      avg_order_value: avgOrderValue,
-      monthly_recurring_sales: monthlyRecurringSales
+      totalSales,
+      totalCOGS,
+      grossProfit,
+      netProfit,
+      grossProfitMargin,
+      netProfitMargin,
+      operatingCashFlow,
+      totalReceivables,
+      totalPayables,
+      avgTransactionValue,
+      totalSalesCount
     };
   };
-
+  
+  // Get automated financial metrics for display
   const getMetricValue = (metricId: string) => {
-    // For financial metrics, use automated calculations
+    // For financial metrics, use automated calculations from real data
     if (metricId.startsWith('sales') || metricId.startsWith('revenue') || metricId.startsWith('profit') || 
         metricId.startsWith('net_profit') || metricId.startsWith('cogs') || metricId.startsWith('cash') || 
         metricId.startsWith('net_cash') || metricId.startsWith('avg_order') || metricId.startsWith('monthly_recurring')) {
@@ -389,20 +403,21 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       switch (metricId) {
         case "sales":
         case "revenue":
-          return automatedData.sales.toLocaleString();
+          return automatedData.totalSales.toLocaleString();
         case "cogs":
-          return automatedData.cogs.toLocaleString();
+          return automatedData.totalCOGS.toLocaleString();
         case "profit_margin":
         case "net_profit_margin":
-          return automatedData.net_profit_margin.toFixed(1);
+          return automatedData.netProfitMargin.toFixed(1);
         case "cash_flow":
         case "net_cash_flow":
-          return automatedData.net_cash_flow.toLocaleString();
+          return automatedData.operatingCashFlow.toLocaleString();
         case "avg_order_value":
-          return automatedData.avg_order_value.toFixed(0);
-        case "monthly_recurring_sales":
-        case "monthly_recurring_revenue":
-          return automatedData.monthly_recurring_sales.toLocaleString();
+          return automatedData.avgTransactionValue.toFixed(0);
+        case "receivables":
+          return automatedData.totalReceivables.toLocaleString();
+        case "payables":
+          return automatedData.totalPayables.toLocaleString();
         default:
           return "0";
       }
