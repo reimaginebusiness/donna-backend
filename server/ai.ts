@@ -47,15 +47,22 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     const lowStockItems = items.filter(item => parseFloat(item.currentStock) <= parseFloat(item.minStock));
     const outOfStockItems = items.filter(item => parseFloat(item.currentStock) === 0);
     
-    // Filter overdue credits from the selected period only
-    const overdueCredits = creditEntries.filter(entry => 
-      !entry.isSettled && new Date(entry.date) < new Date()
-    );
+    // Filter overdue credits using EXACT same logic as CashPulse component
+    const overdueCredits = creditEntries.filter(entry => {
+      if (entry.isSettled || entry.category !== "Sales") return false;
+      const entryDate = new Date(entry.date);
+      const now = new Date();
+      const daysDifference = Math.floor((now.getTime() - entryDate.getTime()) / (1000 * 60 * 60 * 24));
+      return daysDifference > 30; // Consider overdue after 30 days
+    });
     
-    // Calculate receivables from the selected period only
+    // Calculate receivables using EXACT same logic as CashPulse component
     const totalReceivables = creditEntries
-      .filter(entry => entry.creditType === 'sale' && !entry.isSettled)
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+      .filter(entry => entry.category === "Sales" && !entry.isSettled)
+      .reduce((sum, entry) => {
+        const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+        return sum + remainingAmount;
+      }, 0);
 
     const periodInflow = cashEntries
       .filter(entry => entry.type === "inflow")
@@ -112,7 +119,10 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
     
     // Cash Flow Guardian Insights
     if (overdueCredits.length > 0) {
-      const overdueAmount = overdueCredits.reduce((sum, credit) => sum + parseFloat(credit.amount), 0);
+      const overdueAmount = overdueCredits.reduce((sum, credit) => {
+        const remainingAmount = parseFloat(credit.remainingAmount || credit.amount);
+        return sum + remainingAmount;
+      }, 0);
       insights.push({
         agent: "Cash Flow Guardian",
         priority: "High Priority" as const,
