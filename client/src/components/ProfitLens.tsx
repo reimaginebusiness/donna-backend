@@ -17,10 +17,11 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     queryKey: ["/api/credit-entries"],
   });
 
-  // Initialize with July 2024 (where our data is)
+  // Initialize with current month
   const [dateRange, setDateRange] = useState<DateRange>(() => {
-    const start = new Date(2024, 6, 1); // July 1, 2024
-    const end = new Date(2024, 6, 31); // July 31, 2024
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
 
