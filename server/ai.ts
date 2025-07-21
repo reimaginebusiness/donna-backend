@@ -95,26 +95,26 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Cash Flow Guardian",
         priority: "High Priority" as const,
-        message: `🚨 Urgent Cash Alert: ₹${overdueAmount.toFixed(0)} in receivables are overdue from ${overdueCredits.length} clients. Prompt follow-up can boost your immediate cash by 15%.`,
+        message: `I need to talk to you about something important - you have ₹${overdueAmount.toFixed(0)} that customers haven't paid you yet from ${overdueCredits.length} sales. Don't worry, this happens to every business! Let's get this money back into your pocket where it belongs.`,
         actionsTaken: overdueCredits.length,
         savingsGenerated: overdueAmount * 0.15,
         recommendations: [
-          "Send payment reminders to overdue clients",
-          "Offer early payment discounts",
-          "Review credit terms for future sales"
+          "Give those customers a friendly call or send a gentle reminder - sometimes people just forget!",
+          "Consider offering a small discount if they pay this week - everyone loves a deal",
+          "Maybe ask for payment upfront or half upfront for future orders to avoid this"
         ]
       });
     } else if (totalReceivables > 0) {
       insights.push({
         agent: "Cash Flow Guardian",
         priority: "Medium Priority" as const,
-        message: `💸 Active receivables: ₹${totalReceivables.toFixed(0)} outstanding from selected period. Net cash flow: ₹${netCashFlow.toFixed(0)}.`,
+        message: `You're doing great managing your credit sales! You have ₹${totalReceivables.toFixed(0)} that customers will pay you soon, and your overall money flow is ₹${netCashFlow.toFixed(0)}. That shows you're being smart about when to offer credit.`,
         actionsTaken: creditEntries.filter(entry => entry.creditType === 'sale' && !entry.isSettled).length,
         savingsGenerated: 0,
         recommendations: [
-          "Monitor payment timelines for outstanding receivables",
-          "Follow up with customers for timely payments",
-          "Consider payment terms optimization"
+          "Keep a simple calendar to track when payments are due - it helps you stay on top of things",
+          "Check in with customers in a friendly way about when they plan to pay",
+          "Think about what payment terms work best for both you and your customers"
         ]
       });
     } else if (netCashFlow !== 0) {
@@ -155,13 +155,13 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Profit Maximizer",
         priority: "Medium Priority" as const,
-        message: `📈 Strong Performance! ₹${periodRevenue.toFixed(0)} revenue with ${profitMargin.toFixed(1)}% profit margin. Your coffee business is showing solid profitability fundamentals.`,
+        message: `Look at you go! You brought in ₹${periodRevenue.toFixed(0)} in sales and you're keeping ${profitMargin.toFixed(1)}% as profit. That's fantastic! Your hard work is really paying off and your business is growing strong.`,
         actionsTaken: 4,
         savingsGenerated: netProfit * 0.1,
         recommendations: [
-          "Analyze which products drive the highest margins",
-          "Consider premium pricing for specialty items",
-          "Optimize supplier costs for better COGS ratios"
+          "Take a look at which items make you the most money and focus on selling more of those",
+          "Your special or unique items could probably sell for a bit more - customers love quality",
+          "Shop around with different suppliers to see if you can get better prices on what you buy"
         ]
       });
     } else if (items.length > 0) {
@@ -212,13 +212,13 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Sales Coach",
         priority: "High Priority" as const,
-        message: `🚀 Excellent sales performance! ₹${periodRevenue.toFixed(0)} from ${totalSalesCount} transactions (₹${totalSalesCount > 0 ? (periodRevenue / totalSalesCount).toFixed(0) : '0'} average). Strong B2B potential with diverse product range!`,
+        message: `Wow, your sales are looking amazing! You made ₹${periodRevenue.toFixed(0)} from ${totalSalesCount} sales, which means each customer spent about ₹${totalSalesCount > 0 ? (periodRevenue / totalSalesCount).toFixed(0) : '0'} on average. You're really connecting with your customers!`,
         actionsTaken: totalSalesCount,
         savingsGenerated: periodRevenue * 0.05,
         recommendations: [
-          "Target similar businesses for bulk orders",
-          "Develop wholesale pricing tiers",
-          "Create customer retention programs for repeat buyers"
+          "Reach out to other cafés or businesses that might want to buy in bulk - they often pay well",
+          "Create special pricing for customers who buy a lot - everyone loves a good deal for bigger orders",
+          "Think of ways to keep your best customers coming back - maybe a loyalty card or special offers"
         ]
       });
     } else if (transactions.length > 0) {
@@ -256,13 +256,13 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Efficiency Orchestrator",
         priority: "High Priority" as const,
-        message: `⚙️ Process Alert: ${lowStockItems.length} items are running low on stock. Automate reordering to prevent stockouts and save 3 hours weekly!`,
+        message: `You're such a good planner, but I noticed ${lowStockItems.length} items are getting low in your kitchen! Let's make sure you don't run out of the things your customers love. Running out of stock is never fun for anyone.`,
         actionsTaken: lowStockItems.length,
         savingsGenerated: 1500, // Value of time saved
         recommendations: [
-          "Set up automated reorder points",
-          "Review supplier lead times",
-          "Implement just-in-time inventory management"
+          "Set up a simple system to remind yourself when to reorder things - maybe notes on your calendar",
+          "Find out how long your suppliers take to deliver so you can order with plenty of time",
+          "Keep just enough stock - not too much that it goes bad, not too little that you run out"
         ]
       });
     } else if (periodCOGS > 0) {
@@ -270,13 +270,13 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Efficiency Orchestrator",
         priority: "Low Priority" as const,
-        message: `⚙️ Cost Optimization: Your COGS is ${cogsPercentage.toFixed(1)}% of revenue. Well-managed supply chain with room for bulk purchasing advantages.`,
+        message: `You're doing a great job managing your costs! You're spending ${cogsPercentage.toFixed(1)}% of your sales money on ingredients and supplies, which shows you're being smart about your purchasing. There might be some opportunities to save even more.`,
         actionsTaken: 1,
         savingsGenerated: periodCOGS * 0.05,
         recommendations: [
-          "Negotiate better rates with coffee bean suppliers",
-          "Consider bulk purchasing for better unit costs",
-          "Track cost trends to optimize inventory timing"
+          "Have a friendly chat with your suppliers about better prices - sometimes they can offer discounts you don't know about",
+          "If you can afford it, buying more at once usually gets you better prices per item",
+          "Keep track of when prices change so you can buy at the best times"
         ]
       });
     }
@@ -286,13 +286,13 @@ export async function generateBusinessInsights(dateRange?: { start: Date; end: D
       insights.push({
         agent: "Growth Catalyst",
         priority: "Medium Priority" as const,
-        message: `🌟 Growth Ready! ₹${netCashFlow.toFixed(0)} positive cash flow and strong profit margins create perfect conditions for scaling your coffee business.`,
+        message: `This is so exciting! You have ₹${netCashFlow.toFixed(0)} extra money flowing in and your profits are looking strong. Your business is ready to grow - you've built such a solid foundation!`,
         actionsTaken: 2,
         savingsGenerated: netCashFlow * 0.15,
         recommendations: [
-          "Expand product line with tea variants and accessories",
-          "Develop subscription model for regular customers",
-          "Partner with more cafés for consistent bulk orders"
+          "Try adding some new items that go well with what you already sell - your customers might love the variety",
+          "Think about offering regular customers a subscription or monthly deal - they love convenience",
+          "Connect with other local businesses that might want to order from you regularly"
         ]
       });
     }
