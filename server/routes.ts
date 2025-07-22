@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
 import { generateAIInsights, generateAIPredictions, generateAIScenarios } from "./ai-insights";
+import { generateAllGenerativeInsights, generatePatternInsights, generatePredictiveScenarios, generateStrategicHypotheses, generateCrossFunctionalSynthesis, generateOpportunityInsights, type GenerativeInsight } from "./generative-insights";
 import { exportCashFlowReport, exportInventoryReport, exportCreditReport, exportBusinessReport } from "./exports";
 import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertBusinessDriverSchema } from "@shared/schema";
 import { z } from "zod";
@@ -407,6 +408,121 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error in AI chat:', error);
       res.status(500).json({ message: "Failed to generate chat response" });
+    }
+  });
+
+  // Generative Business Insights Endpoints
+  app.get("/api/ai/generative-insights", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const insights = await generateAllGenerativeInsights(dateRange);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating generative insights:", error);
+      res.status(500).json({ 
+        message: "Failed to generate generative insights",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  app.get("/api/ai/pattern-insights", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const insights = await generatePatternInsights(dateRange);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating pattern insights:", error);
+      res.status(500).json({ 
+        message: "Failed to generate pattern insights",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  app.get("/api/ai/predictive-scenarios", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const insights = await generatePredictiveScenarios(dateRange);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating predictive scenarios:", error);
+      res.status(500).json({ 
+        message: "Failed to generate predictive scenarios",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  app.get("/api/ai/strategic-hypotheses", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const insights = await generateStrategicHypotheses(dateRange);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating strategic hypotheses:", error);
+      res.status(500).json({ 
+        message: "Failed to generate strategic hypotheses",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  app.get("/api/ai/cross-functional-synthesis", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const insights = await generateCrossFunctionalSynthesis(dateRange);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating cross-functional synthesis:", error);
+      res.status(500).json({ 
+        message: "Failed to generate cross-functional synthesis",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  app.get("/api/ai/opportunity-insights", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const insights = await generateOpportunityInsights(dateRange);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating opportunity insights:", error);
+      res.status(500).json({ 
+        message: "Failed to generate opportunity insights",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
     }
   });
 

@@ -5,11 +5,12 @@ import { StockTracker } from "./StockTracker";
 import { CashPulse } from "./CashPulse";
 import { ProfitLens } from "./ProfitLens";
 import { BusinessDrivers } from "./BusinessDrivers";
+import { GenerativeInsights } from "./GenerativeInsights";
 import { ChatBotToggle } from "./ChatBot";
 import { Button } from "@/components/ui/button";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge } from "lucide-react";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles } from "lucide-react";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights";
 
 export function DonnaApp() {
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
@@ -30,6 +31,7 @@ export function DonnaApp() {
     { id: "profit-lens", label: "Profit Lens", icon: BarChart3 },
     { id: "business-drivers", label: "Business Drivers", icon: Gauge },
     { id: "agent", label: "Agent Dashboard", icon: Bot },
+    { id: "generative-insights", label: "Generative AI", icon: Sparkles },
   ] as const;
 
   return (
@@ -62,13 +64,14 @@ export function DonnaApp() {
         </nav>
 
         {/* Content */}
-        <div className="bg-white rounded-xl shadow-sm border">
+        <div className={activeTab === "generative-insights" ? "" : "bg-white rounded-xl shadow-sm border"}>
           {activeTab === "agent" && <AgentDashboard onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "daily-entries" && <DailyEntries onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "stock-tracker" && <StockTracker onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "cash-pulse" && <CashPulse onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "profit-lens" && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "business-drivers" && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "generative-insights" && <GenerativeInsights />}
         </div>
       </div>
       
