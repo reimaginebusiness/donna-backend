@@ -14,6 +14,7 @@ export interface IStorage {
   getTransactions(): Promise<Transaction[]>;
   getTransactionsByItem(itemId: number): Promise<Transaction[]>;
   createTransaction(transaction: InsertTransaction): Promise<Transaction>;
+  updateTransaction(id: number, transaction: Partial<InsertTransaction>): Promise<Transaction | undefined>;
   deleteTransaction(id: number): Promise<boolean>;
   
   // Cash Entries
@@ -105,6 +106,64 @@ export class DatabaseStorage implements IStorage {
     }
     
     return newTransaction;
+  }
+
+  async updateTransaction(id: number, transaction: Partial<InsertTransaction>): Promise<Transaction | undefined> {
+    // First get the original transaction to reverse stock changes
+    const [originalTransaction] = await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.id, id));
+    
+    if (!originalTransaction) {
+      return undefined;
+    }
+    
+    // Reverse the original stock update
+    if (originalTransaction.itemId) {
+      const item = await this.getInventoryItem(originalTransaction.itemId);
+      if (item) {
+        const currentStock = parseFloat(item.currentStock);
+        const originalQuantity = parseFloat(originalTransaction.quantity);
+        // Reverse the original stock update
+        const reversedStock = originalTransaction.type === 'in' 
+          ? currentStock - originalQuantity 
+          : currentStock + originalQuantity;
+        
+        await this.updateInventoryItem(originalTransaction.itemId, {
+          currentStock: reversedStock.toString()
+        });
+      }
+    }
+    
+    // Update the transaction
+    const [updatedTransaction] = await db
+      .update(transactions)
+      .set(transaction)
+      .where(eq(transactions.id, id))
+      .returning();
+    
+    if (!updatedTransaction) {
+      return undefined;
+    }
+    
+    // Apply the new stock update
+    if (updatedTransaction.itemId) {
+      const item = await this.getInventoryItem(updatedTransaction.itemId);
+      if (item) {
+        const currentStock = parseFloat(item.currentStock);
+        const newQuantity = parseFloat(updatedTransaction.quantity);
+        const newStock = updatedTransaction.type === 'in' 
+          ? currentStock + newQuantity 
+          : currentStock - newQuantity;
+        
+        await this.updateInventoryItem(updatedTransaction.itemId, {
+          currentStock: newStock.toString()
+        });
+      }
+    }
+    
+    return updatedTransaction;
   }
 
   async deleteTransaction(id: number): Promise<boolean> {

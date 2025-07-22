@@ -138,6 +138,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/transactions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const transaction = insertTransactionSchema.partial().parse(req.body);
+      
+      // Calculate total value for stock-in transactions with rate
+      if (transaction.type === 'in' && transaction.rate && transaction.quantity) {
+        const rate = parseFloat(transaction.rate);
+        const quantity = parseFloat(transaction.quantity);
+        transaction.totalValue = (rate * quantity).toFixed(2);
+      }
+      
+      const updatedTransaction = await storage.updateTransaction(id, transaction);
+      if (!updatedTransaction) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+      res.json(updatedTransaction);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid transaction data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update transaction" });
+    }
+  });
+
   app.delete("/api/transactions/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

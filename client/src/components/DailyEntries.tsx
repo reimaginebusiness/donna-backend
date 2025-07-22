@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -23,7 +24,7 @@ import {
 } from "@/components/ui/form";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
-import { CalendarIcon, Download, Trash2, Filter, FileText } from "lucide-react";
+import { CalendarIcon, Download, Trash2, Filter, FileText, Edit3 } from "lucide-react";
 
 interface DailyEntriesProps {
   onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
@@ -44,6 +45,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Calendar popover state
   const [financialDateOpen, setFinancialDateOpen] = useState(false);
   const [stockDateOpen, setStockDateOpen] = useState(false);
+  
+  // Edit state management
+  const [editingEntry, setEditingEntry] = useState<any>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   // Initialize with current month for date filtering
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>(() => {
@@ -193,6 +198,85 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
     },
   });
 
+  // Update mutations for editing entries
+  const updateCashEntryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: InsertCashEntry }) => {
+      const response = await apiRequest(`/api/cash-entries/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
+      setEditDialogOpen(false);
+      setEditingEntry(null);
+      toast({
+        title: "Success",
+        description: "Entry updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update entry",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateTransactionMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: InsertTransaction }) => {
+      const response = await apiRequest(`/api/transactions/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
+      setEditDialogOpen(false);
+      setEditingEntry(null);
+      toast({
+        title: "Success",
+        description: "Transaction updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update transaction",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateCreditEntryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: InsertCreditEntry }) => {
+      const response = await apiRequest(`/api/credit-entries/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
+      setEditDialogOpen(false);
+      setEditingEntry(null);
+      toast({
+        title: "Success",
+        description: "Credit entry updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update credit entry",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Delete mutations
   const deleteCashEntryMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -253,6 +337,60 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       });
     },
   });
+
+  // Edit handlers
+  const handleEditEntry = (entry: any) => {
+    setEditingEntry(entry);
+    setEditDialogOpen(true);
+    
+    // Pre-fill the appropriate form with existing data
+    if (entry.entryType === "financial") {
+      financialForm.reset({
+        type: entry.type,
+        amount: entry.amount,
+        category: entry.category,
+        description: entry.description || "",
+        paymentMethod: entry.paymentMethod || "None",
+        customerSupplier: entry.customerSupplier || "",
+        tag: entry.tag || "",
+        date: new Date(entry.date),
+      });
+    } else if (entry.entryType === "stock") {
+      stockForm.reset({
+        itemId: entry.itemId,
+        type: entry.type,
+        quantity: entry.quantity,
+        rate: entry.rate || "",
+        notes: entry.notes || "",
+        date: new Date(entry.date),
+      });
+    } else if (entry.entryType === "credit") {
+      creditForm.reset({
+        creditType: entry.creditType,
+        amount: entry.amount,
+        category: entry.category,
+        description: entry.description || "",
+        customerSupplier: entry.customerSupplier,
+        date: new Date(entry.date),
+      });
+    }
+  };
+
+  const handleUpdateEntry = async (formData: any) => {
+    if (!editingEntry) return;
+    
+    try {
+      if (editingEntry.entryType === "financial") {
+        await updateCashEntryMutation.mutateAsync({ id: editingEntry.id, data: formData });
+      } else if (editingEntry.entryType === "stock") {
+        await updateTransactionMutation.mutateAsync({ id: editingEntry.id, data: formData });
+      } else if (editingEntry.entryType === "credit") {
+        await updateCreditEntryMutation.mutateAsync({ id: editingEntry.id, data: formData });
+      }
+    } catch (error) {
+      console.error("Failed to update entry:", error);
+    }
+  };
 
   // Delete handlers
   const handleDeleteEntry = async (entry: any) => {
@@ -989,14 +1127,24 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                         }
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleDeleteEntry(entry)}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEditEntry(entry)}
+                            className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDeleteEntry(entry)}
+                            className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -1036,14 +1184,24 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                         }
                       </Badge>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDeleteEntry(entry)}
-                      className="text-red-600 hover:text-red-800 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEditEntry(entry)}
+                        className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDeleteEntry(entry)}
+                        className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                   <div className="text-sm text-slate-900 mb-1">
                     {entry.entryType === "financial" 
@@ -1068,6 +1226,308 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
           </div>
         </div>
       </div>
+
+      {/* Edit Entry Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Edit {editingEntry?.entryType === "financial" ? "Financial" : 
+                    editingEntry?.entryType === "credit" ? "Credit" : "Stock"} Entry
+            </DialogTitle>
+          </DialogHeader>
+          
+          {editingEntry?.entryType === "financial" && (
+            <Form {...financialForm}>
+              <form onSubmit={financialForm.handleSubmit(handleUpdateEntry)} className="space-y-4">
+                <FormField
+                  control={financialForm.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="inflow">Cash Inflow</SelectItem>
+                          <SelectItem value="outflow">Cash Outflow</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={financialForm.control}
+                  name="amount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amount (₹)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="0.00"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={financialForm.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter category" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={financialForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter description..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditDialogOpen(false)}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    disabled={updateCashEntryMutation.isPending}
+                  >
+                    {updateCashEntryMutation.isPending ? "Updating..." : "Update Entry"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
+
+          {editingEntry?.entryType === "stock" && (
+            <Form {...stockForm}>
+              <form onSubmit={stockForm.handleSubmit(handleUpdateEntry)} className="space-y-4">
+                <FormField
+                  control={stockForm.control}
+                  name="itemId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Item</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select item" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {items.map(item => (
+                            <SelectItem key={item.id} value={item.id.toString()}>
+                              {item.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={stockForm.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Transaction Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="in">Stock In</SelectItem>
+                          <SelectItem value="out">Stock Out</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={stockForm.control}
+                  name="quantity"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Quantity</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="1"
+                          placeholder="0"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={stockForm.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notes</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter notes..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditDialogOpen(false)}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    disabled={updateTransactionMutation.isPending}
+                  >
+                    {updateTransactionMutation.isPending ? "Updating..." : "Update Transaction"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
+
+          {editingEntry?.entryType === "credit" && (
+            <Form {...creditForm}>
+              <form onSubmit={creditForm.handleSubmit(handleUpdateEntry)} className="space-y-4">
+                <FormField
+                  control={creditForm.control}
+                  name="creditType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Credit Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="sale">Credit Sale</SelectItem>
+                          <SelectItem value="purchase">Credit Purchase</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={creditForm.control}
+                  name="amount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amount (₹)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="0.00"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={creditForm.control}
+                  name="customerSupplier"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Customer/Supplier</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={creditForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter description..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditDialogOpen(false)}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    disabled={updateCreditEntryMutation.isPending}
+                  >
+                    {updateCreditEntryMutation.isPending ? "Updating..." : "Update Credit Entry"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
