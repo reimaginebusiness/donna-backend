@@ -43,7 +43,7 @@ Analyze this business data and discover hidden patterns that would help a small 
 Business Data Context:
 ${JSON.stringify(businessData, null, 2)}
 
-Create 2-3 pattern discovery insights. For each insight, respond with exactly this structure:
+Create 2-3 pattern discovery insights. For each insight, respond with exactly this JSON structure:
 
 {
   "insights": [
@@ -67,7 +67,7 @@ Create 2-3 pattern discovery insights. For each insight, respond with exactly th
   ]
 }
 
-Use encouraging tone like "Look at what I discovered..." Focus on patterns the owner might not notice. Include specific numbers from their actual business data.`;
+Use encouraging tone like "Look at what I discovered..." Focus on patterns the owner might not notice. Include specific numbers from their actual business data. Return valid JSON format.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -102,7 +102,7 @@ Based on this business data, create 2-3 predictive scenarios for the next 3 mont
 Business Data Context:
 ${JSON.stringify(businessData, null, 2)}
 
-Create scenarios using exactly this JSON structure:
+Create scenarios using exactly this JSON structure format:
 
 {
   "insights": [
@@ -126,7 +126,7 @@ Create scenarios using exactly this JSON structure:
   ]
 }
 
-Use encouraging tone like "Here's what I see coming..." Include optimistic, realistic, and conservative scenarios. Base predictions on current trends with specific numbers.`;
+Use encouraging tone like "Here's what I see coming..." Include optimistic, realistic, and conservative scenarios. Base predictions on current trends with specific numbers. Return valid JSON.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o", 
@@ -161,7 +161,7 @@ Based on this business data, generate strategic hypotheses they could test.
 Business Data Context:
 ${JSON.stringify(businessData, null, 2)}
 
-Create strategic hypotheses using exactly this JSON structure:
+Create strategic hypotheses using exactly this JSON structure format:
 
 {
   "insights": [
@@ -185,7 +185,7 @@ Create strategic hypotheses using exactly this JSON structure:
   ]
 }
 
-Use supportive mentor tone like "I have an idea that could transform your business..." Focus on growth opportunities. Suggest testable hypotheses with clear success metrics.`;
+Use supportive mentor tone like "I have an idea that could transform your business..." Focus on growth opportunities. Suggest testable hypotheses with clear success metrics. Return valid JSON.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -220,7 +220,7 @@ Analyze this business data to find insights that span across different business 
 Business Data Context:
 ${JSON.stringify(businessData, null, 2)}
 
-Create cross-functional insights using exactly this JSON structure:
+Create cross-functional insights using exactly this JSON structure format:
 
 {
   "insights": [
@@ -244,7 +244,7 @@ Create cross-functional insights using exactly this JSON structure:
   ]
 }
 
-Use caring advisor tone like "I noticed something interesting..." Connect patterns between sales, operations, finance, and inventory. Show how improvements in one area benefit others.`;
+Use caring advisor tone like "I noticed something interesting..." Connect patterns between sales, operations, finance, and inventory. Show how improvements in one area benefit others. Return valid JSON.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -279,7 +279,7 @@ Analyze this business data to identify hidden opportunities for growth and optim
 Business Data Context:
 ${JSON.stringify(businessData, null, 2)}
 
-Create opportunity insights using exactly this JSON structure:
+Create opportunity insights using exactly this JSON structure format:
 
 {
   "insights": [
@@ -303,7 +303,7 @@ Create opportunity insights using exactly this JSON structure:
   ]
 }
 
-Use excited mentor tone like "I found some hidden gems..." Identify untapped revenue opportunities and efficiency improvements. Use actual business metrics to quantify potential.`;
+Use excited mentor tone like "I found some hidden gems..." Identify untapped revenue opportunities and efficiency improvements. Use actual business metrics to quantify potential. Return valid JSON.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",

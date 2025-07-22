@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
 import { generateAIInsights, generateAIPredictions, generateAIScenarios } from "./ai-insights";
 import { generateAllGenerativeInsights, generatePatternInsights, generatePredictiveScenarios, generateStrategicHypotheses, generateCrossFunctionalSynthesis, generateOpportunityInsights, type GenerativeInsight } from "./generative-insights";
+import { generateIntelligentKPIs, generateDynamicDashboard, type GeneratedKPI, type GeneratedDashboard } from "./generative-dashboards";
 import { exportCashFlowReport, exportInventoryReport, exportCreditReport, exportBusinessReport } from "./exports";
 import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertBusinessDriverSchema } from "@shared/schema";
 import { z } from "zod";
@@ -521,6 +522,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error generating opportunity insights:", error);
       res.status(500).json({ 
         message: "Failed to generate opportunity insights",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  // Generative Dashboard & KPI Endpoints
+  app.get("/api/ai/intelligent-kpis", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const kpis = await generateIntelligentKPIs(dateRange);
+      res.json(kpis);
+    } catch (error) {
+      console.error("Error generating intelligent KPIs:", error);
+      res.status(500).json({ 
+        message: "Failed to generate intelligent KPIs",
+        error: process.env.NODE_ENV === 'development' ? error : undefined
+      });
+    }
+  });
+
+  app.get("/api/ai/dynamic-dashboard", async (req, res) => {
+    try {
+      const { start, end, focus } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : undefined;
+
+      const dashboard = await generateDynamicDashboard(focus as string, dateRange);
+      res.json(dashboard);
+    } catch (error) {
+      console.error("Error generating dynamic dashboard:", error);
+      res.status(500).json({ 
+        message: "Failed to generate dynamic dashboard",
         error: process.env.NODE_ENV === 'development' ? error : undefined
       });
     }

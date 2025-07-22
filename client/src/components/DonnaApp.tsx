@@ -6,11 +6,12 @@ import { CashPulse } from "./CashPulse";
 import { ProfitLens } from "./ProfitLens";
 import { BusinessDrivers } from "./BusinessDrivers";
 import { GenerativeInsights } from "./GenerativeInsights";
+import { GenerativeDashboards } from "./GenerativeDashboards";
 import { ChatBotToggle } from "./ChatBot";
 import { Button } from "@/components/ui/button";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles } from "lucide-react";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target } from "lucide-react";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards";
 
 export function DonnaApp() {
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
@@ -32,6 +33,7 @@ export function DonnaApp() {
     { id: "business-drivers", label: "Business Drivers", icon: Gauge },
     { id: "agent", label: "Agent Dashboard", icon: Bot },
     { id: "generative-insights", label: "Generative AI", icon: Sparkles },
+    { id: "ai-dashboards", label: "AI Dashboards", icon: Target },
   ] as const;
 
   return (
@@ -64,7 +66,7 @@ export function DonnaApp() {
         </nav>
 
         {/* Content */}
-        <div className={activeTab === "generative-insights" ? "" : "bg-white rounded-xl shadow-sm border"}>
+        <div className={activeTab === "generative-insights" || activeTab === "ai-dashboards" ? "" : "bg-white rounded-xl shadow-sm border"}>
           {activeTab === "agent" && <AgentDashboard onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "daily-entries" && <DailyEntries onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "stock-tracker" && <StockTracker onDateRangeChange={handleDateRangeChange} />}
@@ -72,6 +74,7 @@ export function DonnaApp() {
           {activeTab === "profit-lens" && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "business-drivers" && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "generative-insights" && <GenerativeInsights />}
+          {activeTab === "ai-dashboards" && <GenerativeDashboards />}
         </div>
       </div>
       
