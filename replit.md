@@ -6,6 +6,16 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 23, 2025 - Cash vs Bank Transaction Breakdown
+- **Enhanced Cash Pulse with Payment Method Tracking**: Added separate cash vs bank transaction analysis to help business owners understand their money flows by payment type
+- **Real-Time Payment Method Breakdown**: Shows individual cash inflow/outflow and bank inflow/outflow with net calculations for each payment method
+- **Intelligent Payment Method Categorization**: Automatically groups Cash vs Bank Transfer/UPI/Online payments with support for other payment methods
+- **Visual Cash Flow Analysis**: Clear breakdown cards showing cash and bank transactions separately with color-coded positive/negative indicators
+- **Advanced Generative AI Dashboard System**: Implemented cutting-edge AI-powered KPI generation and dynamic dashboard creation following 2025 BI trends
+- **Intelligent KPI Generation**: AI creates meaningful business metrics with targets, trends, confidence scores, and actionable recommendations based on real business data
+- **Dynamic Dashboard Creation**: Customizable dashboard layouts focused on Financial, Operational, Customer, or Growth analytics with AI-generated insights
+- **Enhanced OpenAI Integration**: Fixed API compatibility issues and improved JSON response formatting for reliable AI-powered business intelligence
+
 ### July 21, 2025 - Agent Dashboard AI Integration & Tone Enhancement
 - **Agent Dashboard Data Integration**: Fixed Agent Dashboard to read real financial data from same calculations as ProfitLens and CashPulse
   - Cash Flow Guardian now uses actual cash flow, receivables, and payables data

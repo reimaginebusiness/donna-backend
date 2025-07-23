@@ -81,15 +81,36 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
-  const cashInflow = filteredEntries
-    .filter(entry => entry.type === "inflow")
-    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+  // Calculate cash flow metrics by payment method
+  const calculateFlowByMethod = (entries: CashEntry[], type: "inflow" | "outflow") => {
+    const filtered = entries.filter(entry => entry.type === type);
+    
+    const cash = filtered
+      .filter(entry => entry.paymentMethod === "Cash")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    
+    const bank = filtered
+      .filter(entry => entry.paymentMethod === "Bank Transfer" || entry.paymentMethod === "Online" || entry.paymentMethod === "UPI")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    
+    const other = filtered
+      .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI"].includes(entry.paymentMethod))
+      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    
+    return { cash, bank, other, total: cash + bank + other };
+  };
 
-  const cashOutflow = filteredEntries
-    .filter(entry => entry.type === "outflow")
-    .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
-
+  const inflow = calculateFlowByMethod(filteredEntries, "inflow");
+  const outflow = calculateFlowByMethod(filteredEntries, "outflow");
+  
+  // Legacy calculations for backward compatibility
+  const cashInflow = inflow.total;
+  const cashOutflow = outflow.total;
   const netCashFlow = cashInflow - cashOutflow;
+  
+  // New calculations by payment method
+  const netCashFlowCash = inflow.cash - outflow.cash;
+  const netCashFlowBank = inflow.bank - outflow.bank;
 
   // Calculate receivables and payables from credit entries
   // Receivables: Sales category entries (money owed to us)
@@ -221,6 +242,75 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Payment Method Breakdown */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold text-slate-900 mb-4">Cash vs Bank Breakdown</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          {/* Cash Transactions */}
+          <div className="bg-white border rounded-lg p-6">
+            <h4 className="font-medium text-slate-900 mb-4 flex items-center gap-2">
+              💵 Cash Transactions
+            </h4>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                <span className="text-sm font-medium text-green-700">Cash Inflow</span>
+                <span className="text-lg font-bold text-green-900">{formatCurrency(inflow.cash)}</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                <span className="text-sm font-medium text-red-700">Cash Outflow</span>
+                <span className="text-lg font-bold text-red-900">{formatCurrency(outflow.cash)}</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
+                <span className="text-sm font-medium text-slate-700">Net Cash Flow</span>
+                <span className={`text-lg font-bold ${netCashFlowCash >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                  {netCashFlowCash >= 0 ? '+' : ''}{formatCurrency(netCashFlowCash)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bank Transactions */}
+          <div className="bg-white border rounded-lg p-6">
+            <h4 className="font-medium text-slate-900 mb-4 flex items-center gap-2">
+              🏦 Bank Transactions
+            </h4>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                <span className="text-sm font-medium text-green-700">Bank Inflow</span>
+                <span className="text-lg font-bold text-green-900">{formatCurrency(inflow.bank)}</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                <span className="text-sm font-medium text-red-700">Bank Outflow</span>
+                <span className="text-lg font-bold text-red-900">{formatCurrency(outflow.bank)}</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
+                <span className="text-sm font-medium text-slate-700">Net Bank Flow</span>
+                <span className={`text-lg font-bold ${netCashFlowBank >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                  {netCashFlowBank >= 0 ? '+' : ''}{formatCurrency(netCashFlowBank)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Summary Row */}
+        {(inflow.other > 0 || outflow.other > 0) && (
+          <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-medium text-amber-700">Other Payment Methods</span>
+              <div className="flex gap-4 text-sm">
+                <span className="text-green-700">Inflow: {formatCurrency(inflow.other)}</span>
+                <span className="text-red-700">Outflow: {formatCurrency(outflow.other)}</span>
+                <span className="font-bold text-amber-800">
+                  Net: {formatCurrency(inflow.other - outflow.other)}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Receivables & Payables */}
