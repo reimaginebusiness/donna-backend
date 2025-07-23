@@ -91,6 +91,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       customerSupplier: "",
       tag: "",
       date: new Date(),
+      isGstEntry: false,
+      taxableAmount: "",
+      gstRate: "",
+      gstAmount: "",
     },
   });
 
@@ -596,6 +600,38 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
           <div className="bg-white border rounded-lg p-4 md:p-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Financial Entry</h3>
             
+            {/* GST Toggle */}
+            <div className="flex space-x-1 bg-slate-100 rounded-lg p-1 mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setFinancialEntriesType("non-gst");
+                  financialForm.setValue("isGstEntry", false);
+                }}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  financialEntriesType === "non-gst"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Non-GST
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFinancialEntriesType("gst");
+                  financialForm.setValue("isGstEntry", true);
+                }}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  financialEntriesType === "gst"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                GST
+              </button>
+            </div>
+            
             {/* Unified Entry Form */}
             <Form {...financialForm}>
               <form onSubmit={financialForm.handleSubmit(handleUnifiedSubmit)} className="space-y-4">
@@ -684,25 +720,106 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   )}
                 />
                 
-                {/* Amount */}
-                <FormField
-                  control={financialForm.control}
-                  name="amount"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Amount (₹)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          placeholder="0"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Amount/GST Fields */}
+                {financialEntriesType === "non-gst" ? (
+                  <FormField
+                    control={financialForm.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Amount (₹)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="0"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : (
+                  <div className="grid grid-cols-3 gap-3">
+                    <FormField
+                      control={financialForm.control}
+                      name="taxableAmount"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Taxable Amount (₹)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="0"
+                              {...field}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                // Calculate total amount when taxable amount or GST rate changes
+                                const taxable = parseFloat(e.target.value) || 0;
+                                const rate = parseFloat(financialForm.getValues("gstRate") || "0");
+                                const gstAmount = (taxable * rate) / 100;
+                                const totalAmount = taxable + gstAmount;
+                                financialForm.setValue("gstAmount", gstAmount.toFixed(2));
+                                financialForm.setValue("amount", totalAmount.toFixed(2));
+                              }}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={financialForm.control}
+                      name="gstRate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>GST Rate (%)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="18"
+                              {...field}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                // Calculate total amount when GST rate or taxable amount changes
+                                const rate = parseFloat(e.target.value) || 0;
+                                const taxable = parseFloat(financialForm.getValues("taxableAmount") || "0");
+                                const gstAmount = (taxable * rate) / 100;
+                                const totalAmount = taxable + gstAmount;
+                                financialForm.setValue("gstAmount", gstAmount.toFixed(2));
+                                financialForm.setValue("amount", totalAmount.toFixed(2));
+                              }}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={financialForm.control}
+                      name="amount"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Total Amount (₹)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="0"
+                              {...field}
+                              readOnly
+                              className="bg-gray-50"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
                 
                 {/* Payment Method - moved above Category */}
                 <FormField

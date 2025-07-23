@@ -37,6 +37,13 @@ export const cashEntries = pgTable("cash_entries", {
   customerSupplier: text("customer_supplier"), // For party name (optional)
   tag: text("tag"), // For categorization/tagging
   date: timestamp("date").notNull(),
+  
+  // GST fields
+  isGstEntry: boolean("is_gst_entry").default(false),
+  taxableAmount: decimal("taxable_amount", { precision: 10, scale: 2 }),
+  gstRate: decimal("gst_rate", { precision: 5, scale: 2 }), // percentage
+  gstAmount: decimal("gst_amount", { precision: 10, scale: 2 }),
+  
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -137,6 +144,10 @@ export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
     z.date(),
     z.string().transform(val => new Date(val))
   ]).optional(),
+  isGstEntry: z.boolean().default(false),
+  taxableAmount: z.string().optional(),
+  gstRate: z.string().optional(),
+  gstAmount: z.string().optional(),
 });
 
 export const insertCreditEntrySchema = z.object({
