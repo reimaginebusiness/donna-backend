@@ -95,7 +95,7 @@ export function DonnaApp() {
                   /* Fallback for users without company branding */
                   <div className="flex items-center gap-3 bg-white/80 backdrop-blur rounded-lg px-4 py-2 border shadow-sm">
                     <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                      {user.username.charAt(0).toUpperCase()}
+                      {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900">{user.username}</p>

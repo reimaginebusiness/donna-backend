@@ -46,7 +46,45 @@ export function CompanyBrandingSettings({ onClose }: CompanyBrandingSettingsProp
     },
   });
 
-  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImage = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        // Calculate optimal dimensions (max 200x200 for logos)
+        const maxSize = 200;
+        let { width, height } = img;
+        
+        if (width > height) {
+          if (width > maxSize) {
+            height = (height * maxSize) / width;
+            width = maxSize;
+          }
+        } else {
+          if (height > maxSize) {
+            width = (width * maxSize) / height;
+            height = maxSize;
+          }
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        ctx?.drawImage(img, 0, 0, width, height);
+        
+        // Convert to base64 with compression
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        resolve(compressedDataUrl);
+      };
+      
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -60,23 +98,23 @@ export function CompanyBrandingSettings({ onClose }: CompanyBrandingSettingsProp
       return;
     }
 
-    // Validate file size (2MB max)
-    if (file.size > 2 * 1024 * 1024) {
+    try {
+      // Compress the image automatically
+      const compressedImage = await compressImage(file);
+      setCompanyLogo(compressedImage);
+      setLogoPreview(compressedImage);
+      
       toast({
-        title: "File too large",
-        description: "Please select an image smaller than 2MB",
+        title: "Logo uploaded",
+        description: "Image has been optimized and is ready to save.",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: "Failed to process the image. Please try a different file.",
         variant: "destructive",
       });
-      return;
     }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const base64String = e.target?.result as string;
-      setCompanyLogo(base64String);
-      setLogoPreview(base64String);
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleSave = () => {
