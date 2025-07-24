@@ -62,9 +62,10 @@ export function DonnaApp() {
   if (user?.role === "admin") {
     console.log("Admin user detected:", user.username);
     console.log("Admin feature access:", user.featureAccess);
-    console.log("Filtered tabs:", tabs.map(t => t.label));
+    console.log("Filtered tabs:", tabs.map(t => `${t.label} (${t.id})`));
     console.log("Has admin_panel access:", hasFeatureAccess("admin_panel"));
     console.log("Is loading user data:", isLoading);
+    console.log("Total tabs for admin:", tabs.length, "Expected: 10");
   }
 
   // Don't render tabs until user data is fully loaded
@@ -192,7 +193,13 @@ export function DonnaApp() {
 
         {/* Navigation - Mobile Responsive with Horizontal Scroll */}
         <nav className="bg-white rounded-xl p-1 border mb-6 md:mb-8 shadow-sm">
-          <div className="flex gap-1 overflow-x-auto scrollbar-hide">
+          {/* Show total tabs count for admin users */}
+          {user?.role === "admin" && (
+            <div className="text-xs text-slate-500 px-2 pb-1">
+              Showing {tabs.length} features • Scroll right to see all tabs →
+            </div>
+          )}
+          <div className="flex gap-1 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin' }}>
             {tabs.map(({ id, label, icon: Icon }) => (
               <Button
                 key={id}
@@ -203,7 +210,7 @@ export function DonnaApp() {
                   activeTab === id
                     ? "bg-primary text-white shadow-sm"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
+                } ${(id === "admin-panel" || id === "ai-testing") ? "border-2 border-orange-300" : ""}`}
               >
                 <Icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2 flex-shrink-0" />
                 <span className="whitespace-nowrap text-xs md:text-sm">{label}</span>
