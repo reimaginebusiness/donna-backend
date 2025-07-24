@@ -149,7 +149,10 @@ export function DonnaApp() {
                   )}
                   
                   {/* Available to all users */}
-                  <DropdownMenuItem onClick={() => setActiveTab("account-settings")}>
+                  <DropdownMenuItem onClick={() => {
+                    console.log("Setting activeTab to account-settings");
+                    setActiveTab("account-settings");
+                  }}>
                     <Settings className="mr-2 h-4 w-4" />
                     Account Settings
                   </DropdownMenuItem>
@@ -218,7 +221,10 @@ export function DonnaApp() {
           )}
           
           {activeTab === "account-settings" && (
-            <AccountSettings user={user!} />
+            <div>
+              {console.log("Rendering AccountSettings, user:", user)}
+              <AccountSettings user={user!} />
+            </div>
           )}
         </div>
       </div>
