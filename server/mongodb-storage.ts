@@ -1,0 +1,341 @@
+import { Types } from 'mongoose';
+import {
+  User, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
+  IUser, IBusinessProfile, IInventoryItem, ITransaction, ICashEntry, ICreditEntry, IBusinessDriver, ILead
+} from './mongodb-models';
+import { connectMongoDB } from './mongodb-connection';
+import bcrypt from 'bcrypt';
+
+export class MongoDBStorage {
+  constructor() {
+    connectMongoDB();
+  }
+
+  // User Management
+  async getUsers(): Promise<IUser[]> {
+    return User.find({ isActive: true }).select('-password').sort({ createdAt: -1 });
+  }
+
+  async getUserById(id: string): Promise<IUser | null> {
+    return User.findById(id).select('-password');
+  }
+
+  async getUserByUsername(username: string): Promise<IUser | null> {
+    return User.findOne({ username, isActive: true });
+  }
+
+  async getUserByUsernameWithPassword(username: string): Promise<IUser | null> {
+    return User.findOne({ username, isActive: true });
+  }
+
+  async createUser(userData: {
+    username: string;
+    email: string;
+    password: string;
+    role?: string;
+    companyName?: string;
+    companyLogo?: string;
+  }): Promise<IUser> {
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+    
+    // Set default feature access based on role
+    let featureAccess: string[] = [];
+    switch (userData.role) {
+      case 'admin':
+        featureAccess = [
+          'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
+          'business_drivers', 'agent_dashboard', 'ai_dashboards', 'generative_ai',
+          'admin_panel', 'ai_testing'
+        ];
+        break;
+      case 'business_user':
+        featureAccess = [
+          'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
+          'business_drivers', 'agent_dashboard'
+        ];
+        break;
+      case 'viewer':
+        featureAccess = ['cash_pulse', 'profit_lens', 'business_drivers'];
+        break;
+      default:
+        featureAccess = [
+          'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
+          'business_drivers', 'agent_dashboard'
+        ];
+    }
+
+    const user = new User({
+      ...userData,
+      password: hashedPassword,
+      featureAccess
+    });
+    
+    return user.save();
+  }
+
+  async updateUser(id: string, updates: Partial<IUser>): Promise<IUser | null> {
+    if (updates.password) {
+      updates.password = await bcrypt.hash(updates.password, 10);
+    }
+    return User.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).select('-password');
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    const result = await User.findByIdAndUpdate(id, { isActive: false });
+    return !!result;
+  }
+
+  async changeUserPassword(id: string, currentPassword: string, newPassword: string): Promise<boolean> {
+    const user = await User.findById(id);
+    if (!user) return false;
+
+    const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+    if (!isValidPassword) return false;
+
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    await User.findByIdAndUpdate(id, { password: hashedNewPassword });
+    return true;
+  }
+
+  // Business Profiles
+  async getBusinessProfiles(userId?: string): Promise<IBusinessProfile[]> {
+    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+    return BusinessProfile.find(filter).populate('userId', 'username email').sort({ createdAt: -1 });
+  }
+
+  async createBusinessProfile(profileData: any): Promise<IBusinessProfile> {
+    const profile = new BusinessProfile({
+      ...profileData,
+      userId: new Types.ObjectId(profileData.userId)
+    });
+    return profile.save();
+  }
+
+  async updateBusinessProfile(id: string, updates: Partial<IBusinessProfile>): Promise<IBusinessProfile | null> {
+    return BusinessProfile.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  // Inventory Items
+  async getInventoryItems(userId?: string): Promise<IInventoryItem[]> {
+    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+    return InventoryItem.find(filter).sort({ createdAt: -1 });
+  }
+
+  async getInventoryItem(id: string): Promise<IInventoryItem | null> {
+    return InventoryItem.findById(id);
+  }
+
+  async createInventoryItem(itemData: any): Promise<IInventoryItem> {
+    const item = new InventoryItem({
+      ...itemData,
+      userId: new Types.ObjectId(itemData.userId),
+      businessProfileId: itemData.businessProfileId ? new Types.ObjectId(itemData.businessProfileId) : undefined,
+      currentStock: parseFloat(itemData.currentStock || '0'),
+      minStock: parseFloat(itemData.minStock || '0'),
+      maxStock: parseFloat(itemData.maxStock || '0'),
+      unitPrice: parseFloat(itemData.unitPrice || '0')
+    });
+    return item.save();
+  }
+
+  async updateInventoryItem(id: string, updates: any): Promise<IInventoryItem | null> {
+    if (updates.currentStock) updates.currentStock = parseFloat(updates.currentStock);
+    if (updates.minStock) updates.minStock = parseFloat(updates.minStock);
+    if (updates.maxStock) updates.maxStock = parseFloat(updates.maxStock);
+    if (updates.unitPrice) updates.unitPrice = parseFloat(updates.unitPrice);
+    
+    return InventoryItem.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  async deleteInventoryItem(id: string): Promise<boolean> {
+    const result = await InventoryItem.findByIdAndDelete(id);
+    return !!result;
+  }
+
+  // Transactions
+  async getTransactions(userId?: string): Promise<ITransaction[]> {
+    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+    return Transaction.find(filter)
+      .populate('itemId', 'name category unit')
+      .sort({ createdAt: -1 });
+  }
+
+  async getTransactionsByItem(itemId: string): Promise<ITransaction[]> {
+    return Transaction.find({ itemId: new Types.ObjectId(itemId) })
+      .populate('itemId', 'name category unit')
+      .sort({ createdAt: -1 });
+  }
+
+  async createTransaction(transactionData: any): Promise<ITransaction> {
+    // Calculate total value if rate and quantity provided
+    let totalValue = transactionData.totalValue;
+    if (transactionData.type === 'in' && transactionData.rate && transactionData.quantity) {
+      totalValue = parseFloat(transactionData.rate) * parseFloat(transactionData.quantity);
+    }
+
+    const transaction = new Transaction({
+      ...transactionData,
+      userId: new Types.ObjectId(transactionData.userId),
+      businessProfileId: transactionData.businessProfileId ? new Types.ObjectId(transactionData.businessProfileId) : undefined,
+      itemId: new Types.ObjectId(transactionData.itemId),
+      quantity: parseFloat(transactionData.quantity),
+      rate: transactionData.rate ? parseFloat(transactionData.rate) : undefined,
+      totalValue: totalValue ? parseFloat(totalValue.toString()) : undefined
+    });
+
+    const savedTransaction = await transaction.save();
+
+    // Update inventory stock levels
+    await this.updateInventoryStock(transactionData.itemId, transactionData.type, parseFloat(transactionData.quantity));
+
+    return savedTransaction;
+  }
+
+  async updateTransaction(id: string, updates: any): Promise<ITransaction | null> {
+    if (updates.quantity) updates.quantity = parseFloat(updates.quantity);
+    if (updates.rate) updates.rate = parseFloat(updates.rate);
+    if (updates.totalValue) updates.totalValue = parseFloat(updates.totalValue);
+
+    return Transaction.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  async deleteTransaction(id: string): Promise<boolean> {
+    const result = await Transaction.findByIdAndDelete(id);
+    return !!result;
+  }
+
+  private async updateInventoryStock(itemId: string, type: 'in' | 'out', quantity: number): Promise<void> {
+    const item = await InventoryItem.findById(itemId);
+    if (!item) return;
+
+    const currentStock = item.currentStock;
+    const newStock = type === 'in' 
+      ? currentStock + quantity 
+      : Math.max(0, currentStock - quantity);
+
+    await InventoryItem.findByIdAndUpdate(itemId, { currentStock: newStock });
+  }
+
+  // Cash Entries
+  async getCashEntries(): Promise<ICashEntry[]> {
+    return CashEntry.find().sort({ date: -1, createdAt: -1 });
+  }
+
+  async createCashEntry(entryData: any): Promise<ICashEntry> {
+    const entry = new CashEntry({
+      ...entryData,
+      userId: new Types.ObjectId(entryData.userId),
+      businessProfileId: entryData.businessProfileId ? new Types.ObjectId(entryData.businessProfileId) : undefined,
+      amount: parseFloat(entryData.amount),
+      taxableAmount: entryData.taxableAmount ? parseFloat(entryData.taxableAmount) : undefined,
+      gstRate: entryData.gstRate ? parseFloat(entryData.gstRate) : undefined,
+      gstAmount: entryData.gstAmount ? parseFloat(entryData.gstAmount) : undefined,
+      date: new Date(entryData.date)
+    });
+    return entry.save();
+  }
+
+  async updateCashEntry(id: string, updates: any): Promise<ICashEntry | null> {
+    if (updates.amount) updates.amount = parseFloat(updates.amount);
+    if (updates.taxableAmount) updates.taxableAmount = parseFloat(updates.taxableAmount);
+    if (updates.gstRate) updates.gstRate = parseFloat(updates.gstRate);
+    if (updates.gstAmount) updates.gstAmount = parseFloat(updates.gstAmount);
+    if (updates.date) updates.date = new Date(updates.date);
+
+    return CashEntry.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  async deleteCashEntry(id: string): Promise<boolean> {
+    const result = await CashEntry.findByIdAndDelete(id);
+    return !!result;
+  }
+
+  // Credit Entries
+  async getCreditEntries(): Promise<ICreditEntry[]> {
+    return CreditEntry.find().sort({ date: -1, createdAt: -1 });
+  }
+
+  async createCreditEntry(entryData: any): Promise<ICreditEntry> {
+    const entry = new CreditEntry({
+      ...entryData,
+      userId: new Types.ObjectId(entryData.userId),
+      businessProfileId: entryData.businessProfileId ? new Types.ObjectId(entryData.businessProfileId) : undefined,
+      amount: parseFloat(entryData.amount),
+      settlementAmount: entryData.settlementAmount ? parseFloat(entryData.settlementAmount) : 0,
+      remainingAmount: entryData.remainingAmount ? parseFloat(entryData.remainingAmount) : parseFloat(entryData.amount),
+      stockItemId: entryData.stockItemId ? new Types.ObjectId(entryData.stockItemId) : undefined,
+      quantity: entryData.quantity ? parseFloat(entryData.quantity) : undefined,
+      date: new Date(entryData.date),
+      settlementDate: entryData.settlementDate ? new Date(entryData.settlementDate) : undefined
+    });
+    return entry.save();
+  }
+
+  async updateCreditEntry(id: string, updates: any): Promise<ICreditEntry | null> {
+    if (updates.amount) updates.amount = parseFloat(updates.amount);
+    if (updates.settlementAmount) updates.settlementAmount = parseFloat(updates.settlementAmount);
+    if (updates.remainingAmount) updates.remainingAmount = parseFloat(updates.remainingAmount);
+    if (updates.quantity) updates.quantity = parseFloat(updates.quantity);
+    if (updates.date) updates.date = new Date(updates.date);
+    if (updates.settlementDate) updates.settlementDate = new Date(updates.settlementDate);
+
+    return CreditEntry.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  async deleteCreditEntry(id: string): Promise<boolean> {
+    const result = await CreditEntry.findByIdAndDelete(id);
+    return !!result;
+  }
+
+  // Business Drivers
+  async getBusinessDrivers(): Promise<IBusinessDriver[]> {
+    return BusinessDriver.find().sort({ date: -1, createdAt: -1 });
+  }
+
+  async createBusinessDriver(driverData: any): Promise<IBusinessDriver> {
+    const driver = new BusinessDriver({
+      ...driverData,
+      userId: new Types.ObjectId(driverData.userId),
+      businessProfileId: driverData.businessProfileId ? new Types.ObjectId(driverData.businessProfileId) : undefined,
+      date: new Date(driverData.date),
+      averageOrderValue: parseFloat(driverData.averageOrderValue || '0'),
+      conversionRate: parseFloat(driverData.conversionRate || '0')
+    });
+    return driver.save();
+  }
+
+  async updateBusinessDriver(id: string, updates: any): Promise<IBusinessDriver | null> {
+    if (updates.averageOrderValue) updates.averageOrderValue = parseFloat(updates.averageOrderValue);
+    if (updates.conversionRate) updates.conversionRate = parseFloat(updates.conversionRate);
+    if (updates.date) updates.date = new Date(updates.date);
+
+    return BusinessDriver.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  async deleteBusinessDriver(id: string): Promise<boolean> {
+    const result = await BusinessDriver.findByIdAndDelete(id);
+    return !!result;
+  }
+
+  // CRM - Leads
+  async getLeads(): Promise<ILead[]> {
+    return Lead.find().sort({ createdAt: -1 });
+  }
+
+  async createLead(leadData: any): Promise<ILead> {
+    const lead = new Lead(leadData);
+    return lead.save();
+  }
+
+  async updateLead(id: string, updates: any): Promise<ILead | null> {
+    if (updates.lastInteractionDate) updates.lastInteractionDate = new Date(updates.lastInteractionDate);
+    return Lead.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+  }
+
+  async deleteLead(id: string): Promise<boolean> {
+    const result = await Lead.findByIdAndDelete(id);
+    return !!result;
+  }
+}
+
+export const mongoStorage = new MongoDBStorage();
