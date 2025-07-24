@@ -40,7 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return await res.json();
     },
     onSuccess: (user: SelectUser) => {
+      // Clear all queries first to ensure fresh data
+      queryClient.clear();
+      // Set the new user data
       queryClient.setQueryData(["/api/user"], user);
+      // Refetch user data to ensure we have the latest information
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
       toast({
         title: "Welcome back!",
         description: `Good to see you again, ${user.username}!`,
@@ -65,6 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return await res.json();
     },
     onSuccess: (user: SelectUser) => {
+      // Clear all queries for fresh start
+      queryClient.clear();
       queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Account created successfully!",
@@ -88,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     onSuccess: () => {
+      // Clear all cached data on logout
+      queryClient.clear();
       queryClient.setQueryData(["/api/user"], null);
       toast({
         title: "Logged out",
