@@ -50,28 +50,28 @@ export default function AIAgentTesting() {
       name: "Cash Flow Guardian",
       icon: TrendingUp,
       color: "text-blue-600",
-      description: "Your caring financial advisor who watches over your money flows like a protective parent"
+      description: "Your dedicated financial advisor who monitors cash flows and provides proactive guidance"
     },
     {
       id: "profit_maximizer",
       name: "Profit Maximizer",
       icon: Sparkles,
       color: "text-green-600", 
-      description: "Your encouraging business coach focused on growing your profits with gentle guidance"
+      description: "Your strategic business coach focused on growing profits with data-driven insights"
     },
     {
       id: "sales_coach",
       name: "Sales Coach",
       icon: MessageSquare,
       color: "text-purple-600",
-      description: "Your supportive sales mentor who helps you connect better with customers"
+      description: "Your experienced sales mentor who helps optimize customer relationships and conversions"
     },
     {
       id: "efficiency_orchestrator",
       name: "Efficiency Orchestrator", 
       icon: Brain,
       color: "text-orange-600",
-      description: "Your organized helper who finds ways to make your business run smoother"
+      description: "Your operations specialist who optimizes processes and reduces inefficiencies"
     }
   ];
 
@@ -254,10 +254,10 @@ export default function AIAgentTesting() {
             <div className="space-y-2">
               <h4 className="font-medium text-green-800">✓ Tone Verification</h4>
               <ul className="text-sm text-gray-600 space-y-1">
-                <li>• Warm, motherly/fatherly communication</li>
-                <li>• Encouraging and supportive language</li>
+                <li>• Professional and supportive communication</li>
+                <li>• Encouraging and constructive language</li>
                 <li>• Personal pronouns ("you", "your business")</li>
-                <li>• Gentle guidance, not harsh criticism</li>
+                <li>• Expert guidance, not harsh criticism</li>
               </ul>
             </div>
             <div className="space-y-2">

@@ -167,7 +167,7 @@ export default function AuthPage() {
         <div className="max-w-lg text-center">
           <h2 className="text-4xl font-bold mb-6">AI-Powered Business Intelligence</h2>
           <p className="text-xl mb-8 text-blue-100">
-            Transform your business with Donna's intelligent insights, automated tracking, and motherly guidance.
+            Transform your business with Donna's intelligent insights, automated tracking, and expert guidance.
           </p>
           
           <div className="grid grid-cols-2 gap-4 mb-8">
