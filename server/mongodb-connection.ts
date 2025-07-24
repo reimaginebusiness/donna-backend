@@ -1,9 +1,13 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://alfred:NtNowNTqojC5H75f@donna-dev.ijsxz8h.mongodb.net/?retryWrites=true&w=majority&appName=donna-dev';
+const MONGODB_URI = process.env.MONGODB_URI;
 
 export async function connectMongoDB() {
   try {
+    if (!MONGODB_URI) {
+      throw new Error('MONGODB_URI environment variable is not set');
+    }
+    
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(MONGODB_URI, {
         dbName: 'donna_production'
