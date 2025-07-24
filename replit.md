@@ -6,15 +6,16 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
-### July 24, 2025 - Multi-User Authentication System Complete
-- **Full Authentication Implementation**: Successfully deployed passport.js-based authentication with session management
-- **Multi-User Database Architecture**: Transformed entire application from single-user to multi-user with proper data isolation
-- **Role-Based Access Control**: Implemented Admin, Business User, and Viewer roles with appropriate permissions
-- **Admin Management Panel**: Created comprehensive admin dashboard for user management and business profile oversight
-- **AI Agent Testing Dashboard**: Built testing interface for user acceptance testing of AI agent responses and tone
-- **Sample Business Profiles**: Added Donald's Fresh Market, Khraw Engineering Works, and Babit Fashion Boutique for testing
-- **Professional Tone Refinement**: Updated all AI communications to use professional, supportive business language
-- **Production-Ready Authentication**: System now requires login and properly protects all business data by user context
+### July 24, 2025 - Per-User Feature Access Control System Complete
+- **Granular Feature Permissions**: Implemented comprehensive per-user feature access control allowing admins to toggle individual features for each user
+- **Database Schema Enhancement**: Added featureAccess JSON field to users table for storing individual user permissions
+- **Feature Management UI**: Created FeatureAccessControl component with role-based defaults and toggle switches for all 10 features
+- **Admin Panel Integration**: Added "Features" button to user management table with inline feature access count display
+- **Navigation Protection**: Updated main app navigation to dynamically show only accessible tabs based on user permissions
+- **Permission Components**: Built FeatureProtectedRoute and PermissionDenied components for secure feature access control
+- **Role-Based Defaults**: Implemented intelligent default feature sets - Admin (all features), Business User (core 6 features), Viewer (3 read-only features)
+- **Multi-User Authentication System**: Successfully deployed passport.js-based authentication with session management and proper data isolation
+- **Production-Ready Testing Environment**: Clean test accounts ready for real-user onboarding and feature validation
 
 ### July 23, 2025 - Cash vs Bank Transaction Breakdown
 - **Enhanced Cash Pulse with Payment Method Tracking**: Added separate cash vs bank transaction analysis to help business owners understand their money flows by payment type
