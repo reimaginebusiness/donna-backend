@@ -52,7 +52,7 @@ export default function AuthPage() {
               />
             </div>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Welcome to The Donna</h1>
-            <p className="text-sm md:text-base text-gray-600 mt-2">Your AI-powered business management assistant</p>
+            <p className="text-sm md:text-base text-gray-600 mt-2">Reimagine Business</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
