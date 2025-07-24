@@ -36,16 +36,16 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left side - Auth forms */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex-1 flex items-center justify-center p-4 md:p-8">
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
+          <div className="text-center mb-6 md:mb-8">
             <div className="flex items-center justify-center mb-4">
-              <Brain className="h-12 w-12 text-blue-600" />
+              <Brain className="h-10 w-10 md:h-12 md:w-12 text-blue-600" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">Welcome to Donna</h1>
-            <p className="text-gray-600 mt-2">Your AI-powered business management assistant</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Welcome to Donna</h1>
+            <p className="text-sm md:text-base text-gray-600 mt-2">Your AI-powered business management assistant</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
@@ -162,8 +162,8 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* Right side - Hero section */}
-      <div className="flex-1 bg-gradient-to-br from-blue-600 via-purple-600 to-blue-800 text-white p-8 flex items-center justify-center">
+      {/* Right side - Hero section - Hidden on mobile, visible on large screens */}
+      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-blue-600 via-purple-600 to-blue-800 text-white p-8 items-center justify-center">
         <div className="max-w-lg text-center">
           <h2 className="text-4xl font-bold mb-6">AI-Powered Business Intelligence</h2>
           <p className="text-xl mb-8 text-blue-100">
@@ -198,6 +198,18 @@ export default function AuthPage() {
             <Badge variant="secondary" className="bg-white/20 text-white">Role-based Access</Badge>
             <Badge variant="secondary" className="bg-white/20 text-white">AI Insights</Badge>
             <Badge variant="secondary" className="bg-white/20 text-white">Real-time Data</Badge>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile footer with key features - Only visible on mobile */}
+      <div className="lg:hidden bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4">
+        <div className="text-center">
+          <p className="text-sm font-medium mb-3">Trusted by businesses worldwide</p>
+          <div className="flex flex-wrap gap-2 justify-center">
+            <Badge variant="secondary" className="bg-white/20 text-white text-xs">AI Insights</Badge>
+            <Badge variant="secondary" className="bg-white/20 text-white text-xs">Real-time Data</Badge>
+            <Badge variant="secondary" className="bg-white/20 text-white text-xs">Multi-user Support</Badge>
           </div>
         </div>
       </div>
