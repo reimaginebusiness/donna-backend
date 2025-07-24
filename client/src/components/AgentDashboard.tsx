@@ -300,7 +300,7 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
       <div className="mb-8">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900 mb-2">Agent Dashboard</h2>
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">Finance Agent</h2>
             <p className="text-slate-600 text-lg">Your AI-powered business intelligence team</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-4">

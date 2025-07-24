@@ -39,7 +39,7 @@ export function DonnaApp() {
     { id: "cash-pulse", feature: "cash_pulse" as const, label: "Cash Pulse", icon: TrendingUp },
     { id: "profit-lens", feature: "profit_lens" as const, label: "Profit Lens", icon: BarChart3 },
     { id: "business-drivers", feature: "business_drivers" as const, label: "Business Drivers", icon: Gauge },
-    { id: "agent", feature: "agent_dashboard" as const, label: "Agent Dashboard", icon: Bot },
+    { id: "agent", feature: "agent_dashboard" as const, label: "Finance Agent", icon: Bot },
     { id: "generative-insights", feature: "generative_ai" as const, label: "Generative AI", icon: Sparkles },
     { id: "ai-dashboards", feature: "ai_dashboards" as const, label: "AI Dashboards", icon: Target },
     { id: "admin-panel", feature: "admin_panel" as const, label: "Admin Panel", icon: Shield },
