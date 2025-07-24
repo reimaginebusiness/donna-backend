@@ -70,24 +70,41 @@ export function DonnaApp() {
           <div className="flex items-center gap-4">
             {user && (
               <>
-                <div className="flex items-center gap-3">
-                  {user.companyLogo && (
-                    <img
-                      src={user.companyLogo}
-                      alt="Company logo"
-                      className="w-8 h-8 object-contain rounded border bg-white"
-                    />
-                  )}
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-gray-900">{user.username}</p>
-                    {user.companyName && (
-                      <p className="text-xs text-gray-600">{user.companyName}</p>
+                {/* Company Branding - Show when available */}
+                {(user.companyName || user.companyLogo) ? (
+                  <div className="flex items-center gap-4 bg-white/80 backdrop-blur rounded-lg px-4 py-2 border shadow-sm">
+                    {user.companyLogo && (
+                      <img
+                        src={user.companyLogo}
+                        alt="Company logo"
+                        className="w-10 h-10 object-contain rounded border bg-white"
+                      />
                     )}
-                    <Badge variant={user.role === "admin" ? "destructive" : "default"} className="text-xs">
-                      {user.role}
-                    </Badge>
+                    <div>
+                      {user.companyName && (
+                        <p className="text-lg font-semibold text-gray-900">{user.companyName}</p>
+                      )}
+                      {user.role === "admin" && (
+                        <Badge variant="destructive" className="text-xs">
+                          Admin Access
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  /* Fallback for users without company branding */
+                  <div className="flex items-center gap-3 bg-white/80 backdrop-blur rounded-lg px-4 py-2 border shadow-sm">
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
+                      {user.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{user.username}</p>
+                      <Badge variant={user.role === "admin" ? "destructive" : "secondary"} className="text-xs">
+                        {user.role === "admin" ? "Admin" : user.role}
+                      </Badge>
+                    </div>
+                  </div>
+                )}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="icon">
