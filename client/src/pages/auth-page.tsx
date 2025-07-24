@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Brain, TrendingUp, Shield, Users, BarChart3, DollarSign } from "lucide-react";
+import logoPath from "@assets/logo_1753346454575.png";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -42,9 +43,13 @@ export default function AuthPage() {
         <div className="w-full max-w-md">
           <div className="text-center mb-6 md:mb-8">
             <div className="flex items-center justify-center mb-4">
-              <Brain className="h-10 w-10 md:h-12 md:w-12 text-blue-600" />
+              <img 
+                src={logoPath} 
+                alt="The Donna Logo" 
+                className="h-16 w-16 md:h-20 md:w-20 object-contain"
+              />
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Welcome to Donna</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Welcome to The Donna</h1>
             <p className="text-sm md:text-base text-gray-600 mt-2">Your AI-powered business management assistant</p>
           </div>
 
