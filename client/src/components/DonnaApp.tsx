@@ -66,39 +66,39 @@ export function DonnaApp() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Company-Branded Header */}
-        <div className="mb-8 flex items-center justify-between">
+      <div className="container mx-auto px-2 md:px-4 py-4 md:py-8 max-w-7xl">
+        {/* Company-Branded Header - Mobile Responsive */}
+        <div className="mb-6 md:mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           {/* Company Branding Section */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
             {user?.companyLogo && (
-              <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center">
+              <div className="w-12 h-12 md:w-16 md:h-16 bg-black rounded-full flex items-center justify-center flex-shrink-0">
                 <img
                   src={user.companyLogo}
                   alt="Company logo"
-                  className="w-12 h-12 object-contain"
+                  className="w-8 h-8 md:w-12 md:h-12 object-contain"
                 />
               </div>
             )}
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900">
+            <div className="min-w-0">
+              <h1 className="text-xl md:text-3xl font-bold text-slate-900 truncate">
                 {user?.companyName || "The Donna"}
               </h1>
-              <p className="text-sm text-slate-600">
+              <p className="text-xs md:text-sm text-slate-600">
                 {user?.companyName ? "Powered by The Donna" : "Reimagine business"}
               </p>
             </div>
           </div>
 
           {/* Settings Dropdown */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4 self-end sm:self-auto">
             {user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="flex items-center gap-2">
-                    <Settings className="h-4 w-4" />
-                    Settings
-                    <ChevronDown className="h-4 w-4" />
+                  <Button variant="outline" size="sm" className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
+                    <Settings className="h-3 w-3 md:h-4 md:w-4" />
+                    <span className="hidden sm:inline">Settings</span>
+                    <ChevronDown className="h-3 w-3 md:h-4 md:w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -112,7 +112,7 @@ export function DonnaApp() {
                         Add Users
                       </DropdownMenuItem>
                     </DialogTrigger>
-                    <DialogContent className="max-w-2xl">
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
                       <UserManagement onClose={() => setUserManagementOpen(false)} />
                     </DialogContent>
                   </Dialog>
@@ -124,7 +124,7 @@ export function DonnaApp() {
                         Change Password
                       </DropdownMenuItem>
                     </DialogTrigger>
-                    <DialogContent className="max-w-md">
+                    <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto mx-4">
                       <PasswordChange onClose={() => setPasswordChangeOpen(false)} />
                     </DialogContent>
                   </Dialog>
@@ -136,7 +136,7 @@ export function DonnaApp() {
                         Account Settings
                       </DropdownMenuItem>
                     </DialogTrigger>
-                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto mx-4">
                       <CompanyBrandingSettings onClose={() => setBrandingDialogOpen(false)} />
                     </DialogContent>
                   </Dialog>
@@ -148,7 +148,7 @@ export function DonnaApp() {
                         Raise Ticket
                       </DropdownMenuItem>
                     </DialogTrigger>
-                    <DialogContent className="max-w-2xl">
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
                       <RaiseTicket onClose={() => setTicketRaiseOpen(false)} />
                     </DialogContent>
                   </Dialog>
@@ -169,22 +169,23 @@ export function DonnaApp() {
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex flex-wrap gap-1 bg-white rounded-xl p-1 border mb-8 shadow-sm">
+        {/* Navigation - Mobile Responsive */}
+        <nav className="flex flex-wrap gap-1 bg-white rounded-xl p-1 border mb-6 md:mb-8 shadow-sm">
           {tabs.map(({ id, label, icon: Icon }) => (
             <Button
               key={id}
               variant={activeTab === id ? "default" : "ghost"}
               size="sm"
               onClick={() => setActiveTab(id as TabType)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              className={`px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 ${
                 activeTab === id
                   ? "bg-primary text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               }`}
             >
-              <Icon className="w-4 h-4 mr-2" />
-              {label}
+              <Icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2 flex-shrink-0" />
+              <span className="hidden sm:inline md:inline">{label}</span>
+              <span className="sm:hidden">{label.split(' ')[0]}</span>
             </Button>
           ))}
         </nav>

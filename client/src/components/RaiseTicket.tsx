@@ -156,8 +156,8 @@ export default function RaiseTicket({ onClose }: RaiseTicketProps) {
             </p>
           </div>
 
-          {/* Category and Priority */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Category and Priority - Mobile Responsive */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="category">Category *</Label>
               <Select value={ticket.category} onValueChange={(value) => setTicket({ ...ticket, category: value })}>
@@ -235,19 +235,19 @@ export default function RaiseTicket({ onClose }: RaiseTicketProps) {
             </ul>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-4">
+          {/* Action Buttons - Mobile Responsive */}
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <Button
               onClick={handleSubmitTicket}
               disabled={submitTicketMutation.isPending}
-              className="flex-1"
+              className="flex-1 order-2 sm:order-1"
             >
               {submitTicketMutation.isPending ? "Submitting Ticket..." : "Submit Ticket"}
             </Button>
             <Button
               variant="outline"
               onClick={onClose}
-              className="flex-1"
+              className="flex-1 order-1 sm:order-2"
             >
               Cancel
             </Button>

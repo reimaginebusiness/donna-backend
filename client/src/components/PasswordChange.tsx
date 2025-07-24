@@ -199,19 +199,19 @@ export default function PasswordChange({ onClose }: PasswordChangeProps) {
             </ul>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-4">
+          {/* Action Buttons - Mobile Responsive */}
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <Button
               onClick={handlePasswordChange}
               disabled={changePasswordMutation.isPending}
-              className="flex-1"
+              className="flex-1 order-2 sm:order-1"
             >
               {changePasswordMutation.isPending ? "Changing Password..." : "Change Password"}
             </Button>
             <Button
               variant="outline"
               onClick={onClose}
-              className="flex-1"
+              className="flex-1 order-1 sm:order-2"
             >
               Cancel
             </Button>
