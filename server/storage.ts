@@ -56,6 +56,8 @@ export interface IStorage {
   updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
   updateUserLastLogin(id: number): Promise<void>;
   deleteUser(id: number): Promise<boolean>;
+  changeUserPassword(id: number, currentPassword: string, newPassword: string): Promise<boolean>;
+  getUsers(): Promise<User[]>;
   
   // Business Profiles
   getBusinessProfiles(userId?: number): Promise<BusinessProfile[]>;
@@ -193,6 +195,51 @@ export class DatabaseStorage implements IStorage {
   async deleteUser(id: number): Promise<boolean> {
     const result = await db.delete(users).where(eq(users.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async getUsers(): Promise<User[]> {
+    return this.getAllUsers();
+  }
+
+  async changeUserPassword(id: number, currentPassword: string, newPassword: string): Promise<boolean> {
+    // First get the user to verify current password
+    const user = await this.getUser(id);
+    if (!user) {
+      return false;
+    }
+
+    // Import password comparison functions (these should be available from auth.ts)
+    const { scrypt, randomBytes, timingSafeEqual } = await import("crypto");
+    const { promisify } = await import("util");
+    const scryptAsync = promisify(scrypt);
+
+    // Verify current password
+    try {
+      const [hashed, salt] = user.password.split(".");
+      const hashedBuf = Buffer.from(hashed, "hex");
+      const suppliedBuf = (await scryptAsync(currentPassword, salt, 64)) as Buffer;
+      const passwordMatches = timingSafeEqual(hashedBuf, suppliedBuf);
+      
+      if (!passwordMatches) {
+        return false;
+      }
+
+      // Hash new password
+      const newSalt = randomBytes(16).toString("hex");
+      const newHashedBuf = (await scryptAsync(newPassword, newSalt, 64)) as Buffer;
+      const newHashedPassword = `${newHashedBuf.toString("hex")}.${newSalt}`;
+
+      // Update password
+      await db
+        .update(users)
+        .set({ password: newHashedPassword, updatedAt: new Date() })
+        .where(eq(users.id, id));
+
+      return true;
+    } catch (error) {
+      console.error('Error changing password:', error);
+      return false;
+    }
   }
 
   // Business Profiles

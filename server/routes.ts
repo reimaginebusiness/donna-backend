@@ -72,6 +72,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new user (admin only)
+  app.post("/api/admin/users", requireAdmin, async (req, res) => {
+    try {
+      const { username, email, password, role } = req.body;
+      
+      if (!username || !email || !password) {
+        return res.status(400).json({ message: "Username, email, and password are required" });
+      }
+
+      const newUser = await storage.createUser({
+        username,
+        email,
+        password,
+        role: role || "business_user"
+      });
+      
+      res.status(201).json(newUser);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("already exists")) {
+        res.status(400).json({ message: "Username or email already exists" });
+      } else {
+        res.status(500).json({ message: "Failed to create user" });
+      }
+    }
+  });
+
+  // Change password
+  app.put("/api/user/password", requireAuth, async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+
+      const success = await storage.changeUserPassword(req.user!.id, currentPassword, newPassword);
+      if (!success) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+      
+      res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
+  // Support ticket submission
+  app.post("/api/support/tickets", requireAuth, async (req, res) => {
+    try {
+      const { subject, category, priority, description, userInfo } = req.body;
+      
+      if (!subject || !category || !description) {
+        return res.status(400).json({ message: "Subject, category, and description are required" });
+      }
+
+      // For now, we'll just log the ticket and return success
+      // In a real implementation, this would integrate with a ticketing system
+      const ticket = {
+        id: Date.now().toString(),
+        subject,
+        category,
+        priority: priority || "medium",
+        description,
+        userInfo,
+        createdAt: new Date().toISOString(),
+        status: "submitted"
+      };
+
+      console.log("Support ticket submitted:", ticket);
+      
+      res.status(201).json({ 
+        message: "Support ticket submitted successfully",
+        ticketId: ticket.id
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to submit support ticket" });
+    }
+  });
+
   // User profile/branding routes
   app.put("/api/user/profile", requireAuth, async (req, res) => {
     try {

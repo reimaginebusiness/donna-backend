@@ -14,10 +14,13 @@ import AdminPanel from "./AdminPanel";
 import AIAgentTesting from "./AIAgentTesting";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, Building2 } from "lucide-react";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, Building2, ChevronDown, UserPlus, Key, MessageSquare } from "lucide-react";
 import { CompanyBrandingSettings } from "./CompanyBrandingSettings";
+import UserManagement from "./UserManagement";
+import PasswordChange from "./PasswordChange";
+import RaiseTicket from "./RaiseTicket";
 
 type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing";
 
@@ -30,6 +33,9 @@ export function DonnaApp() {
     end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
   });
   const [brandingDialogOpen, setBrandingDialogOpen] = useState(false);
+  const [userManagementOpen, setUserManagementOpen] = useState(false);
+  const [passwordChangeOpen, setPasswordChangeOpen] = useState(false);
+  const [ticketRaiseOpen, setTicketRaiseOpen] = useState(false);
 
   // Handle date range changes from child components
   const handleDateRangeChange = (dateRange: { start: Date; end: Date }) => {
@@ -61,84 +67,104 @@ export function DonnaApp() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Header */}
+        {/* Company-Branded Header */}
         <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-slate-900 mb-2">The Donna</h1>
-            <p className="text-xl text-slate-600">Reimagine business</p>
+          {/* Company Branding Section */}
+          <div className="flex items-center gap-4">
+            {user?.companyLogo && (
+              <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center">
+                <img
+                  src={user.companyLogo}
+                  alt="Company logo"
+                  className="w-12 h-12 object-contain"
+                />
+              </div>
+            )}
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">
+                {user?.companyName || "The Donna"}
+              </h1>
+              <p className="text-sm text-slate-600">
+                {user?.companyName ? "Powered by The Donna" : "Reimagine business"}
+              </p>
+            </div>
           </div>
+
+          {/* Settings Dropdown */}
           <div className="flex items-center gap-4">
             {user && (
-              <>
-                {/* Company Branding - Show when available */}
-                {(user.companyName || user.companyLogo) ? (
-                  <div className="flex items-center gap-4 bg-white/80 backdrop-blur rounded-lg px-4 py-2 border shadow-sm">
-                    {user.companyLogo && (
-                      <img
-                        src={user.companyLogo}
-                        alt="Company logo"
-                        className="w-10 h-10 object-contain rounded border bg-white"
-                      />
-                    )}
-                    <div>
-                      {user.companyName && (
-                        <p className="text-lg font-semibold text-gray-900">{user.companyName}</p>
-                      )}
-                      {user.role === "admin" && (
-                        <Badge variant="destructive" className="text-xs">
-                          Admin Access
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  /* Fallback for users without company branding */
-                  <div className="flex items-center gap-3 bg-white/80 backdrop-blur rounded-lg px-4 py-2 border shadow-sm">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                      {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{user.username}</p>
-                      <Badge variant={user.role === "admin" ? "destructive" : "secondary"} className="text-xs">
-                        {user.role === "admin" ? "Admin" : user.role}
-                      </Badge>
-                    </div>
-                  </div>
-                )}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon">
-                      <User className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem disabled>
-                      <User className="mr-2 h-4 w-4" />
-                      {user.email}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <Dialog open={brandingDialogOpen} onOpenChange={setBrandingDialogOpen}>
-                      <DialogTrigger asChild>
-                        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                          <Building2 className="mr-2 h-4 w-4" />
-                          Company Branding
-                        </DropdownMenuItem>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-                        <CompanyBrandingSettings onClose={() => setBrandingDialogOpen(false)} />
-                      </DialogContent>
-                    </Dialog>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem 
-                      onClick={() => logoutMutation.mutate()}
-                      disabled={logoutMutation.isPending}
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Logout
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="flex items-center gap-2">
+                    <Settings className="h-4 w-4" />
+                    Settings
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>Account Settings</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  
+                  <Dialog open={userManagementOpen} onOpenChange={setUserManagementOpen}>
+                    <DialogTrigger asChild>
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        Add Users
+                      </DropdownMenuItem>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <UserManagement onClose={() => setUserManagementOpen(false)} />
+                    </DialogContent>
+                  </Dialog>
+                  
+                  <Dialog open={passwordChangeOpen} onOpenChange={setPasswordChangeOpen}>
+                    <DialogTrigger asChild>
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <Key className="mr-2 h-4 w-4" />
+                        Change Password
+                      </DropdownMenuItem>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md">
+                      <PasswordChange onClose={() => setPasswordChangeOpen(false)} />
+                    </DialogContent>
+                  </Dialog>
+                  
+                  <Dialog open={brandingDialogOpen} onOpenChange={setBrandingDialogOpen}>
+                    <DialogTrigger asChild>
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <Building2 className="mr-2 h-4 w-4" />
+                        Account Settings
+                      </DropdownMenuItem>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                      <CompanyBrandingSettings onClose={() => setBrandingDialogOpen(false)} />
+                    </DialogContent>
+                  </Dialog>
+                  
+                  <Dialog open={ticketRaiseOpen} onOpenChange={setTicketRaiseOpen}>
+                    <DialogTrigger asChild>
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        Raise Ticket
+                      </DropdownMenuItem>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <RaiseTicket onClose={() => setTicketRaiseOpen(false)} />
+                    </DialogContent>
+                  </Dialog>
+                  
+                  <DropdownMenuSeparator />
+                  
+                  <DropdownMenuItem 
+                    onClick={() => logoutMutation.mutate()}
+                    disabled={logoutMutation.isPending}
+                    className="text-red-600"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
