@@ -257,7 +257,7 @@ export default function AuthPage() {
       </div>
 
       {/* Right side - Hero section - Hidden on mobile, visible on large screens */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white p-12 items-center justify-center overflow-y-auto relative">
+      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white p-6 items-center justify-center relative">
         {/* Background Pattern */}
         <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-purple-600/5 to-indigo-800/10"></div>
         <div className="absolute inset-0" style={{
@@ -265,139 +265,114 @@ export default function AuthPage() {
                            radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.1) 0%, transparent 50%)`
         }}></div>
         
-        <div className="max-w-2xl w-full relative z-10">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 rounded-full px-4 py-2 mb-6">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium text-blue-200">Trusted by 10,000+ businesses worldwide</span>
+        <div className="max-w-xl w-full relative z-10">
+          {/* Compact Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 rounded-full px-3 py-1 mb-4">
+              <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+              <span className="text-xs font-medium text-blue-200">10,000+ businesses worldwide</span>
             </div>
-            <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+            <h2 className="text-2xl xl:text-3xl font-bold mb-3 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
               Transform Your Business Intelligence
             </h2>
-            <p className="text-xl text-slate-300 leading-relaxed max-w-xl mx-auto">
-              Join thousands of businesses making smarter decisions with AI-powered insights and real-time analytics.
+            <p className="text-sm text-slate-300 leading-relaxed">
+              AI-powered insights and real-time analytics for smarter decisions.
             </p>
           </div>
           
-          {/* Features Grid */}
-          <div className="grid gap-4 mb-12">
+          {/* Compact Features Grid */}
+          <div className="grid gap-3 mb-8">
             {/* Cash Pulse */}
-            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl hover:bg-white/10 hover:border-blue-400/30 transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10">
-              <div className="flex items-center gap-4">
-                <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Zap className="h-5 w-5 text-white" />
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-blue-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <Zap className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-white mb-1">Cash Pulse</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    Real-time cash flow forecasting with intelligent insights
-                  </p>
-                </div>
-                <div className="text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <TrendingUp className="h-5 w-5" />
+                  <h3 className="font-semibold text-white mb-0.5">Cash Pulse</h3>
+                  <p className="text-slate-300 text-xs">Real-time cash flow forecasting</p>
                 </div>
               </div>
             </div>
 
             {/* Profit Lens */}
-            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl hover:bg-white/10 hover:border-green-400/30 transition-all duration-500 hover:shadow-2xl hover:shadow-green-500/10">
-              <div className="flex items-center gap-4">
-                <div className="bg-gradient-to-br from-green-400 to-green-600 p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Target className="h-5 w-5 text-white" />
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-green-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-green-400 to-green-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <Target className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-white mb-1">Profit Lens</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    Pinpoint exactly where your business makes money
-                  </p>
-                </div>
-                <div className="text-green-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <DollarSign className="h-5 w-5" />
+                  <h3 className="font-semibold text-white mb-0.5">Profit Lens</h3>
+                  <p className="text-slate-300 text-xs">Pinpoint where you make money</p>
                 </div>
               </div>
             </div>
 
             {/* Finance Agent */}
-            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl hover:bg-white/10 hover:border-purple-400/30 transition-all duration-500 hover:shadow-2xl hover:shadow-purple-500/10">
-              <div className="flex items-center gap-4">
-                <div className="bg-gradient-to-br from-purple-400 to-purple-600 p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Bot className="h-5 w-5 text-white" />
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-purple-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-purple-400 to-purple-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <Bot className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-white mb-1">AI Finance Agent</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    24/7 intelligent financial advisor powered by AI
-                  </p>
-                </div>
-                <div className="text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <Brain className="h-5 w-5" />
+                  <h3 className="font-semibold text-white mb-0.5">AI Finance Agent</h3>
+                  <p className="text-slate-300 text-xs">24/7 intelligent financial advisor</p>
                 </div>
               </div>
             </div>
 
             {/* Stock Tracker */}
-            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl hover:bg-white/10 hover:border-orange-400/30 transition-all duration-500 hover:shadow-2xl hover:shadow-orange-500/10">
-              <div className="flex items-center gap-4">
-                <div className="bg-gradient-to-br from-orange-400 to-orange-600 p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Package className="h-5 w-5 text-white" />
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-orange-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-orange-400 to-orange-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <Package className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-white mb-1">Smart Inventory</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    Real-time stock tracking with predictive analytics
-                  </p>
-                </div>
-                <div className="text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <BarChart3 className="h-5 w-5" />
+                  <h3 className="font-semibold text-white mb-0.5">Smart Inventory</h3>
+                  <p className="text-slate-300 text-xs">Real-time stock tracking</p>
                 </div>
               </div>
             </div>
 
             {/* Business Drivers */}
-            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl hover:bg-white/10 hover:border-yellow-400/30 transition-all duration-500 hover:shadow-2xl hover:shadow-yellow-500/10">
-              <div className="flex items-center gap-4">
-                <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Lightbulb className="h-5 w-5 text-white" />
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-yellow-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <Lightbulb className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-white mb-1">Growth Analytics</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    Identify key drivers that impact your bottom line
-                  </p>
-                </div>
-                <div className="text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <TrendingUp className="h-5 w-5" />
+                  <h3 className="font-semibold text-white mb-0.5">Growth Analytics</h3>
+                  <p className="text-slate-300 text-xs">Key business drivers</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Social Proof & CTA */}
+          {/* Compact Social Proof */}
           <div className="text-center">
-            <div className="flex items-center justify-center gap-8 mb-6">
+            <div className="flex items-center justify-center gap-6 mb-4">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">99.9%</div>
+                <div className="text-lg font-bold text-white">99.9%</div>
                 <div className="text-xs text-slate-400">Uptime</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">10K+</div>
-                <div className="text-xs text-slate-400">Active Users</div>
+                <div className="text-lg font-bold text-white">10K+</div>
+                <div className="text-xs text-slate-400">Users</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">24/7</div>
+                <div className="text-lg font-bold text-white">24/7</div>
                 <div className="text-xs text-slate-400">Support</div>
               </div>
             </div>
             
             <div className="flex flex-wrap gap-2 justify-center">
-              <Badge variant="secondary" className="bg-blue-500/20 text-blue-200 border-blue-400/30 px-3 py-1 backdrop-blur-sm">
+              <Badge variant="secondary" className="bg-blue-500/20 text-blue-200 border-blue-400/30 px-2 py-0.5 text-xs backdrop-blur-sm">
                 Enterprise Security
               </Badge>
-              <Badge variant="secondary" className="bg-green-500/20 text-green-200 border-green-400/30 px-3 py-1 backdrop-blur-sm">
-                Real-time Analytics
+              <Badge variant="secondary" className="bg-green-500/20 text-green-200 border-green-400/30 px-2 py-0.5 text-xs backdrop-blur-sm">
+                Real-time
               </Badge>
-              <Badge variant="secondary" className="bg-purple-500/20 text-purple-200 border-purple-400/30 px-3 py-1 backdrop-blur-sm">
+              <Badge variant="secondary" className="bg-purple-500/20 text-purple-200 border-purple-400/30 px-2 py-0.5 text-xs backdrop-blur-sm">
                 AI-Powered
               </Badge>
             </div>
@@ -405,14 +380,85 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* Mobile footer with key features - Only visible on mobile */}
-      <div className="lg:hidden bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4">
-        <div className="text-center">
-          <p className="text-sm font-medium mb-3">Trusted by businesses worldwide</p>
-          <div className="flex flex-wrap gap-2 justify-center">
-            <Badge variant="secondary" className="bg-white/20 text-white text-xs">AI Insights</Badge>
-            <Badge variant="secondary" className="bg-white/20 text-white text-xs">Real-time Data</Badge>
-            <Badge variant="secondary" className="bg-white/20 text-white text-xs">Multi-user Support</Badge>
+      {/* Mobile features section - Only visible on mobile */}
+      <div className="lg:hidden bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white p-6">
+        <div className="max-w-sm mx-auto">
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 rounded-full px-3 py-1 mb-3">
+              <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+              <span className="text-xs font-medium text-blue-200">10,000+ businesses</span>
+            </div>
+            <h2 className="text-xl font-bold mb-2 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+              Transform Your Business
+            </h2>
+            <p className="text-sm text-slate-300">AI-powered insights for smarter decisions</p>
+          </div>
+          
+          <div className="grid gap-3 mb-6">
+            <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-3 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-2 rounded-lg">
+                  <Zap className="h-3 w-3 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white text-sm">Cash Pulse</h3>
+                  <p className="text-slate-300 text-xs">Real-time cash flow</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-3 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-green-400 to-green-600 p-2 rounded-lg">
+                  <Target className="h-3 w-3 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white text-sm">Profit Lens</h3>
+                  <p className="text-slate-300 text-xs">Track profitability</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-3 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-purple-400 to-purple-600 p-2 rounded-lg">
+                  <Bot className="h-3 w-3 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white text-sm">AI Finance Agent</h3>
+                  <p className="text-slate-300 text-xs">24/7 advisor</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-4 mb-3">
+              <div className="text-center">
+                <div className="text-sm font-bold text-white">99.9%</div>
+                <div className="text-xs text-slate-400">Uptime</div>
+              </div>
+              <div className="text-center">
+                <div className="text-sm font-bold text-white">10K+</div>
+                <div className="text-xs text-slate-400">Users</div>
+              </div>
+              <div className="text-center">
+                <div className="text-sm font-bold text-white">24/7</div>
+                <div className="text-xs text-slate-400">Support</div>
+              </div>
+            </div>
+            
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Badge variant="secondary" className="bg-blue-500/20 text-blue-200 border-blue-400/30 px-2 py-0.5 text-xs">
+                Secure
+              </Badge>
+              <Badge variant="secondary" className="bg-green-500/20 text-green-200 border-green-400/30 px-2 py-0.5 text-xs">
+                Real-time
+              </Badge>
+              <Badge variant="secondary" className="bg-purple-500/20 text-purple-200 border-purple-400/30 px-2 py-0.5 text-xs">
+                AI-Powered
+              </Badge>
+            </div>
           </div>
         </div>
       </div>
