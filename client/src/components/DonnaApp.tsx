@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { AgentDashboard } from "./AgentDashboard";
 import { DailyEntries } from "./DailyEntries";
 import { StockTracker } from "./StockTracker";
@@ -20,6 +21,7 @@ type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "pro
 
 export function DonnaApp() {
   const { user, logoutMutation } = useAuth();
+  const { hasFeatureAccess, getAccessibleFeatures } = useFeatureAccess();
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
   const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
     start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
@@ -31,23 +33,27 @@ export function DonnaApp() {
     setCurrentDateRange(dateRange);
   };
 
-  const coreTabs = [
-    { id: "daily-entries", label: "Daily Entries", icon: Edit },
-    { id: "stock-tracker", label: "Stock Tracker", icon: Package },
-    { id: "cash-pulse", label: "Cash Pulse", icon: TrendingUp },
-    { id: "profit-lens", label: "Profit Lens", icon: BarChart3 },
-    { id: "business-drivers", label: "Business Drivers", icon: Gauge },
-    { id: "agent", label: "Agent Dashboard", icon: Bot },
-    { id: "generative-insights", label: "Generative AI", icon: Sparkles },
-    { id: "ai-dashboards", label: "AI Dashboards", icon: Target },
+  const allTabs = [
+    { id: "daily-entries", feature: "daily_entries" as const, label: "Daily Entries", icon: Edit },
+    { id: "stock-tracker", feature: "stock_tracker" as const, label: "Stock Tracker", icon: Package },
+    { id: "cash-pulse", feature: "cash_pulse" as const, label: "Cash Pulse", icon: TrendingUp },
+    { id: "profit-lens", feature: "profit_lens" as const, label: "Profit Lens", icon: BarChart3 },
+    { id: "business-drivers", feature: "business_drivers" as const, label: "Business Drivers", icon: Gauge },
+    { id: "agent", feature: "agent_dashboard" as const, label: "Agent Dashboard", icon: Bot },
+    { id: "generative-insights", feature: "generative_ai" as const, label: "Generative AI", icon: Sparkles },
+    { id: "ai-dashboards", feature: "ai_dashboards" as const, label: "AI Dashboards", icon: Target },
+    { id: "admin-panel", feature: "admin_panel" as const, label: "Admin Panel", icon: Shield },
+    { id: "ai-testing", feature: "ai_testing" as const, label: "AI Testing", icon: TestTube },
   ] as const;
 
-  const adminTabs = [
-    { id: "admin-panel", label: "Admin Panel", icon: Shield },
-    { id: "ai-testing", label: "AI Testing", icon: TestTube },
-  ] as const;
+  // Filter tabs based on user's feature access
+  const tabs = allTabs.filter(tab => hasFeatureAccess(tab.feature));
 
-  const tabs = user?.role === "admin" ? [...coreTabs, ...adminTabs] : coreTabs;
+  // Set initial tab to first accessible tab
+  const accessibleTabs = tabs.map(tab => tab.id);
+  if (!accessibleTabs.includes(activeTab) && accessibleTabs.length > 0) {
+    setActiveTab(accessibleTabs[0] as TabType);
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -120,20 +126,20 @@ export function DonnaApp() {
 
         {/* Content */}
         <div className={activeTab === "generative-insights" || activeTab === "ai-dashboards" ? "" : "bg-white rounded-xl shadow-sm border"}>
-          {activeTab === "agent" && <AgentDashboard onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "daily-entries" && <DailyEntries onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "stock-tracker" && <StockTracker onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "cash-pulse" && <CashPulse onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "profit-lens" && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "business-drivers" && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "generative-insights" && <GenerativeInsights />}
-          {activeTab === "ai-dashboards" && <GenerativeDashboards />}
+          {activeTab === "agent" && hasFeatureAccess("agent_dashboard") && <AgentDashboard onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "daily-entries" && hasFeatureAccess("daily_entries") && <DailyEntries onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "stock-tracker" && hasFeatureAccess("stock_tracker") && <StockTracker onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "cash-pulse" && hasFeatureAccess("cash_pulse") && <CashPulse onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "profit-lens" && hasFeatureAccess("profit_lens") && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "business-drivers" && hasFeatureAccess("business_drivers") && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
+          {activeTab === "generative-insights" && hasFeatureAccess("generative_ai") && <GenerativeInsights />}
+          {activeTab === "ai-dashboards" && hasFeatureAccess("ai_dashboards") && <GenerativeDashboards />}
 
-          {activeTab === "admin-panel" && user?.role === "admin" && (
+          {activeTab === "admin-panel" && hasFeatureAccess("admin_panel") && (
             <AdminPanel />
           )}
 
-          {activeTab === "ai-testing" && user?.role === "admin" && (
+          {activeTab === "ai-testing" && hasFeatureAccess("ai_testing") && (
             <AIAgentTesting />
           )}
         </div>

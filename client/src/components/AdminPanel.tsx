@@ -12,13 +12,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Users, Building2, UserCheck, UserX, Plus, Settings, Clock, CheckCircle, AlertCircle } from "lucide-react";
-import type { User, BusinessProfile } from "@shared/schema";
+import { Users, Building2, UserCheck, UserX, Plus, Settings, Clock, CheckCircle, AlertCircle, Shield } from "lucide-react";
+import type { User, BusinessProfile, FeatureName } from "@shared/schema";
+import { FEATURE_DISPLAY_NAMES } from "@shared/schema";
+import FeatureAccessControl from "./FeatureAccessControl";
 
 export default function AdminPanel() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [showFeatureAccess, setShowFeatureAccess] = useState<User | null>(null);
 
   // Only show admin panel for admin users
   if (user?.role !== "admin") {
@@ -243,6 +246,7 @@ export default function AdminPanel() {
                       <TableHead>Email</TableHead>
                       <TableHead>Role</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>Feature Access</TableHead>
                       <TableHead>Last Login</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
@@ -259,6 +263,11 @@ export default function AdminPanel() {
                           <Badge variant={user.isActive ? "default" : "secondary"}>
                             {user.isActive ? "Active" : "Inactive"}
                           </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {user.featureAccess ? `${user.featureAccess.length} features` : "Default"}
+                          </div>
                         </TableCell>
                         <TableCell>
                           {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : "Never"}
@@ -289,6 +298,32 @@ export default function AdminPanel() {
                                 )}
                               </DialogContent>
                             </Dialog>
+                            
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => setShowFeatureAccess(user)}
+                                >
+                                  <Shield className="h-4 w-4 mr-1" />
+                                  Features
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent className="max-w-3xl">
+                                <DialogHeader>
+                                  <DialogTitle>Feature Access Control</DialogTitle>
+                                  <DialogDescription>Manage feature permissions for {user.username}</DialogDescription>
+                                </DialogHeader>
+                                {showFeatureAccess && (
+                                  <FeatureAccessControl 
+                                    user={showFeatureAccess} 
+                                    onClose={() => setShowFeatureAccess(null)}
+                                  />
+                                )}
+                              </DialogContent>
+                            </Dialog>
+                            
                             {user.id !== user.id && (
                               <Button
                                 variant="destructive"

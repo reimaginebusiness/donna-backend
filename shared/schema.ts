@@ -90,6 +90,11 @@ export const users = pgTable("users", {
   passwordResetToken: text("password_reset_token"),
   passwordResetExpires: timestamp("password_reset_expires"),
   lastLogin: timestamp("last_login"),
+  // Feature access permissions (array of feature names)
+  featureAccess: text("feature_access").array().default([
+    "daily_entries", "stock_tracker", "cash_pulse", "profit_lens", 
+    "business_drivers", "agent_dashboard", "ai_dashboards", "generative_ai"
+  ]),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -239,6 +244,36 @@ export const businessDriversRelations = relations(businessDrivers, ({ one }) => 
     references: [businessProfiles.id],
   }),
 }));
+
+// Available features that can be controlled
+export const AVAILABLE_FEATURES = [
+  "daily_entries",
+  "stock_tracker", 
+  "cash_pulse",
+  "profit_lens",
+  "business_drivers",
+  "agent_dashboard",
+  "ai_dashboards", 
+  "generative_ai",
+  "admin_panel",
+  "ai_testing"
+] as const;
+
+export type FeatureName = typeof AVAILABLE_FEATURES[number];
+
+// Feature display names for UI
+export const FEATURE_DISPLAY_NAMES: Record<FeatureName, string> = {
+  daily_entries: "Daily Entries",
+  stock_tracker: "Stock Tracker",
+  cash_pulse: "Cash Pulse",
+  profit_lens: "Profit Lens", 
+  business_drivers: "Business Drivers",
+  agent_dashboard: "Agent Dashboard",
+  ai_dashboards: "AI Dashboards",
+  generative_ai: "Generative AI",
+  admin_panel: "Admin Panel",
+  ai_testing: "AI Testing"
+};
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
