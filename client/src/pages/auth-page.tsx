@@ -52,6 +52,7 @@ export default function AuthPage() {
               />
             </div>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Welcome to The Donna</h1>
+            <p className="text-sm text-gray-600 mt-2">Helping small businesses thrive, one smart insight at a time.</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
@@ -273,10 +274,10 @@ export default function AuthPage() {
               <span className="text-xs font-medium text-blue-200">10,000+ businesses worldwide</span>
             </div>
             <h2 className="text-2xl xl:text-3xl font-bold mb-3 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-              Transform Your Business Intelligence
+              Make Smarter Business Moves with Donna
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              AI-powered insights and real-time analytics for smarter decisions.
+              Real-time insights, easy tracking, and a friendly AI to guide your day.
             </p>
           </div>
           
@@ -290,7 +291,7 @@ export default function AuthPage() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-white mb-0.5">Cash Pulse</h3>
-                  <p className="text-slate-300 text-xs">Real-time cash flow forecasting</p>
+                  <p className="text-slate-300 text-xs">Know your cash, every second of the day. 💸</p>
                 </div>
               </div>
             </div>
@@ -303,7 +304,7 @@ export default function AuthPage() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-white mb-0.5">Profit Lens</h3>
-                  <p className="text-slate-300 text-xs">Pinpoint where you make money</p>
+                  <p className="text-slate-300 text-xs">See what's truly making (or costing) you money. 🔍</p>
                 </div>
               </div>
             </div>
@@ -316,7 +317,7 @@ export default function AuthPage() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-white mb-0.5">AI Finance Agent</h3>
-                  <p className="text-slate-300 text-xs">24/7 intelligent financial advisor</p>
+                  <p className="text-slate-300 text-xs">Ask anything. Get answers from your data. 🤖</p>
                 </div>
               </div>
             </div>
@@ -329,7 +330,7 @@ export default function AuthPage() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-white mb-0.5">Smart Inventory</h3>
-                  <p className="text-slate-300 text-xs">Real-time stock tracking</p>
+                  <p className="text-slate-300 text-xs">Know what's in, what's out, and what needs restocking. 📦</p>
                 </div>
               </div>
             </div>
@@ -342,7 +343,7 @@ export default function AuthPage() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-white mb-0.5">Growth Analytics</h3>
-                  <p className="text-slate-300 text-xs">Key business drivers</p>
+                  <p className="text-slate-300 text-xs">Spot what drives your success—and double down. 🚀</p>
                 </div>
               </div>
             </div>
@@ -389,9 +390,9 @@ export default function AuthPage() {
               <span className="text-xs font-medium text-blue-200">10,000+ businesses</span>
             </div>
             <h2 className="text-xl font-bold mb-2 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-              Transform Your Business
+              Make Smarter Business Moves
             </h2>
-            <p className="text-sm text-slate-300">AI-powered insights for smarter decisions</p>
+            <p className="text-sm text-slate-300">Real-time insights, easy tracking, friendly AI guidance</p>
           </div>
           
           <div className="grid gap-3 mb-6">
@@ -402,7 +403,7 @@ export default function AuthPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-white text-sm">Cash Pulse</h3>
-                  <p className="text-slate-300 text-xs">Real-time cash flow</p>
+                  <p className="text-slate-300 text-xs">Know your cash 💸</p>
                 </div>
               </div>
             </div>
@@ -414,7 +415,7 @@ export default function AuthPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-white text-sm">Profit Lens</h3>
-                  <p className="text-slate-300 text-xs">Track profitability</p>
+                  <p className="text-slate-300 text-xs">See what makes money 🔍</p>
                 </div>
               </div>
             </div>
@@ -426,7 +427,7 @@ export default function AuthPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-white text-sm">AI Finance Agent</h3>
-                  <p className="text-slate-300 text-xs">24/7 advisor</p>
+                  <p className="text-slate-300 text-xs">Ask anything 🤖</p>
                 </div>
               </div>
             </div>
