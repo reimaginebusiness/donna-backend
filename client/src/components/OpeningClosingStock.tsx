@@ -227,32 +227,32 @@ export function OpeningClosingStock() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex-1">
           <h3 className="text-lg font-semibold text-slate-900">Opening & Closing Stock</h3>
           <p className="text-sm text-slate-600">
             Track stock movements from {format(startDate, "MMM dd")} to {format(endDate, "MMM dd, yyyy")}
           </p>
         </div>
-        <Button onClick={exportToCSV} disabled={isExporting} className="gap-2">
+        <Button onClick={exportToCSV} disabled={isExporting} className="gap-2 w-full sm:w-auto">
           <Download className="h-4 w-4" />
           {isExporting ? "Generating..." : "Export Report"}
         </Button>
       </div>
 
-      {/* Date Range Selection */}
+      {/* Date Range Selection - Mobile Responsive */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Select Date Range</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-4 items-center">
-            <div className="space-y-2">
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+            <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">Start Date</label>
               <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
-                    {startDate ? format(startDate, "PPP") : <span>Pick start date</span>}
+                  <Button variant="outline" className="w-full sm:w-[200px] justify-start text-left font-normal">
+                    {startDate ? format(startDate, "MMM dd, yyyy") : <span>Pick start date</span>}
                     <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                   </Button>
                 </PopoverTrigger>
@@ -270,12 +270,12 @@ export function OpeningClosingStock() {
               </Popover>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">End Date</label>
               <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
-                    {endDate ? format(endDate, "PPP") : <span>Pick end date</span>}
+                  <Button variant="outline" className="w-full sm:w-[200px] justify-start text-left font-normal">
+                    {endDate ? format(endDate, "MMM dd, yyyy") : <span>Pick end date</span>}
                     <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                   </Button>
                 </PopoverTrigger>

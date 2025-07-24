@@ -169,25 +169,26 @@ export function DonnaApp() {
           </div>
         </div>
 
-        {/* Navigation - Mobile Responsive */}
-        <nav className="flex flex-wrap gap-1 bg-white rounded-xl p-1 border mb-6 md:mb-8 shadow-sm">
-          {tabs.map(({ id, label, icon: Icon }) => (
-            <Button
-              key={id}
-              variant={activeTab === id ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setActiveTab(id as TabType)}
-              className={`px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 ${
-                activeTab === id
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-              }`}
-            >
-              <Icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2 flex-shrink-0" />
-              <span className="hidden sm:inline md:inline">{label}</span>
-              <span className="sm:hidden">{label.split(' ')[0]}</span>
-            </Button>
-          ))}
+        {/* Navigation - Mobile Responsive with Horizontal Scroll */}
+        <nav className="bg-white rounded-xl p-1 border mb-6 md:mb-8 shadow-sm">
+          <div className="flex gap-1 overflow-x-auto scrollbar-hide">
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <Button
+                key={id}
+                variant={activeTab === id ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab(id as TabType)}
+                className={`flex-shrink-0 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 ${
+                  activeTab === id
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                <Icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2 flex-shrink-0" />
+                <span className="whitespace-nowrap text-xs md:text-sm">{label}</span>
+              </Button>
+            ))}
+          </div>
         </nav>
 
         {/* Content */}
