@@ -258,40 +258,46 @@ export default function AuthPage() {
 
       {/* Right side - Hero section - Hidden on mobile, visible on large screens */}
       <div className="hidden lg:flex flex-1 bg-gradient-to-br from-blue-600 via-purple-600 to-blue-800 text-white p-8 items-center justify-center">
-        <div className="max-w-lg text-center">
-          <h2 className="text-4xl font-bold mb-6">AI-Powered Business Intelligence</h2>
-          <p className="text-xl mb-8 text-blue-100">
+        <div className="max-w-2xl">
+          <p className="text-xl mb-8 text-blue-100 text-center">
             Transform your business with Donna's intelligent insights, automated tracking, and expert guidance.
           </p>
           
-          <div className="grid grid-cols-2 gap-4 mb-8">
-            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
-              <TrendingUp className="h-8 w-8 mb-2 mx-auto" />
-              <h3 className="font-semibold mb-1">Smart Analytics</h3>
-              <p className="text-sm text-blue-100">AI-driven insights for better decisions</p>
+          <div className="space-y-6">
+            <div className="bg-white/10 backdrop-blur p-5 rounded-lg">
+              <h3 className="font-bold text-lg mb-2">Cash Pulse</h3>
+              <p className="text-sm text-blue-100 leading-relaxed">
+                Ever wish your bank account came with a live financial forecast? Cash Pulse gives you clear, real-time visibility into every penny's journey, so you're always ahead of your cash flow.
+              </p>
             </div>
-            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
-              <BarChart3 className="h-8 w-8 mb-2 mx-auto" />
-              <h3 className="font-semibold mb-1">Real-time Tracking</h3>
-              <p className="text-sm text-blue-100">Monitor cash flow and inventory live</p>
+            
+            <div className="bg-white/10 backdrop-blur p-5 rounded-lg">
+              <h3 className="font-bold text-lg mb-2">Profit Lens</h3>
+              <p className="text-sm text-blue-100 leading-relaxed">
+                Tired of guessing where your business truly makes (or loses) its money? Profit Lens shines a light on your earnings, easily showing you which products or services are boosting your bottom line.
+              </p>
             </div>
-            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
-              <DollarSign className="h-8 w-8 mb-2 mx-auto" />
-              <h3 className="font-semibold mb-1">Profit Optimization</h3>
-              <p className="text-sm text-blue-100">Maximize margins with AI guidance</p>
+            
+            <div className="bg-white/10 backdrop-blur p-5 rounded-lg">
+              <h3 className="font-bold text-lg mb-2">Finance Agent</h3>
+              <p className="text-sm text-blue-100 leading-relaxed">
+                Imagine having a super-smart financial advisor on call, 24/7, just for your business. Your Finance Agent is always ready to dive into your data, offering smart insights and actionable ideas to guide your every business decision.
+              </p>
             </div>
-            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
-              <Shield className="h-8 w-8 mb-2 mx-auto" />
-              <h3 className="font-semibold mb-1">Secure & Reliable</h3>
-              <p className="text-sm text-blue-100">Enterprise-grade security</p>
+            
+            <div className="bg-white/10 backdrop-blur p-5 rounded-lg">
+              <h3 className="font-bold text-lg mb-2">Stock Tracker</h3>
+              <p className="text-sm text-blue-100 leading-relaxed">
+                Is your inventory a constant game of "what's left" and "what's selling"? Stock Tracker gives you real-time eyes on every item, ensuring you always know what you have and what you need to order.
+              </p>
             </div>
-          </div>
-          
-          <div className="flex flex-wrap gap-2 justify-center">
-            <Badge variant="secondary" className="bg-white/20 text-white">Multi-user Support</Badge>
-            <Badge variant="secondary" className="bg-white/20 text-white">Role-based Access</Badge>
-            <Badge variant="secondary" className="bg-white/20 text-white">AI Insights</Badge>
-            <Badge variant="secondary" className="bg-white/20 text-white">Real-time Data</Badge>
+            
+            <div className="bg-white/10 backdrop-blur p-5 rounded-lg">
+              <h3 className="font-bold text-lg mb-2">Business Drivers</h3>
+              <p className="text-sm text-blue-100 leading-relaxed">
+                Wonder what are the things to look at that truly impact your business? Business Drivers guides you to your business's true strengths and weaknesses by showing which key actions directly impact your profit and growth.
+              </p>
+            </div>
           </div>
         </div>
       </div>
