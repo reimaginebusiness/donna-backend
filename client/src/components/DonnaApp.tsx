@@ -16,11 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, Building2, ChevronDown, UserPlus, Key, MessageSquare } from "lucide-react";
-import { CompanyBrandingSettings } from "./CompanyBrandingSettings";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, ChevronDown, UserPlus, MessageSquare } from "lucide-react";
 import { AccountSettings } from "./AccountSettings";
 import UserManagement from "./UserManagement";
-import PasswordChange from "./PasswordChange";
 import RaiseTicket from "./RaiseTicket";
 
 type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings";
@@ -33,9 +31,7 @@ export function DonnaApp() {
     start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
   });
-  const [brandingDialogOpen, setBrandingDialogOpen] = useState(false);
   const [userManagementOpen, setUserManagementOpen] = useState(false);
-  const [passwordChangeOpen, setPasswordChangeOpen] = useState(false);
   const [ticketRaiseOpen, setTicketRaiseOpen] = useState(false);
 
   // Handle date range changes from child components
@@ -133,34 +129,10 @@ export function DonnaApp() {
                     </DialogContent>
                   </Dialog>
                   
-                  <Dialog open={passwordChangeOpen} onOpenChange={setPasswordChangeOpen}>
-                    <DialogTrigger asChild>
-                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                        <Key className="mr-2 h-4 w-4" />
-                        Change Password
-                      </DropdownMenuItem>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto mx-4">
-                      <PasswordChange onClose={() => setPasswordChangeOpen(false)} />
-                    </DialogContent>
-                  </Dialog>
-                  
                   <DropdownMenuItem onClick={() => setActiveTab("account-settings")}>
                     <Settings className="mr-2 h-4 w-4" />
                     Account Settings
                   </DropdownMenuItem>
-                  
-                  <Dialog open={brandingDialogOpen} onOpenChange={setBrandingDialogOpen}>
-                    <DialogTrigger asChild>
-                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                        <Building2 className="mr-2 h-4 w-4" />
-                        Company Branding
-                      </DropdownMenuItem>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
-                      <CompanyBrandingSettings onClose={() => setBrandingDialogOpen(false)} />
-                    </DialogContent>
-                  </Dialog>
                   
                   <Dialog open={ticketRaiseOpen} onOpenChange={setTicketRaiseOpen}>
                     <DialogTrigger asChild>
