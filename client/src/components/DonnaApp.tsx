@@ -18,11 +18,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, Building2, ChevronDown, UserPlus, Key, MessageSquare } from "lucide-react";
 import { CompanyBrandingSettings } from "./CompanyBrandingSettings";
+import { AccountSettings } from "./AccountSettings";
 import UserManagement from "./UserManagement";
 import PasswordChange from "./PasswordChange";
 import RaiseTicket from "./RaiseTicket";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings";
 
 export function DonnaApp() {
   const { user, logoutMutation, isLoading } = useAuth();
@@ -144,14 +145,19 @@ export function DonnaApp() {
                     </DialogContent>
                   </Dialog>
                   
+                  <DropdownMenuItem onClick={() => setActiveTab("account-settings")}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    Account Settings
+                  </DropdownMenuItem>
+                  
                   <Dialog open={brandingDialogOpen} onOpenChange={setBrandingDialogOpen}>
                     <DialogTrigger asChild>
                       <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                         <Building2 className="mr-2 h-4 w-4" />
-                        Account Settings
+                        Company Branding
                       </DropdownMenuItem>
                     </DialogTrigger>
-                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto mx-4">
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
                       <CompanyBrandingSettings onClose={() => setBrandingDialogOpen(false)} />
                     </DialogContent>
                   </Dialog>
@@ -229,6 +235,10 @@ export function DonnaApp() {
 
           {activeTab === "ai-testing" && hasFeatureAccess("ai_testing") && (
             <AIAgentTesting />
+          )}
+          
+          {activeTab === "account-settings" && (
+            <AccountSettings user={user!} />
           )}
         </div>
       </div>

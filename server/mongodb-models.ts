@@ -9,9 +9,27 @@ export interface IUser extends Document {
   role: 'admin' | 'business_user' | 'viewer';
   isActive: boolean;
   emailVerified: boolean;
+  emailVerificationToken?: string;
+  passwordResetToken?: string;
+  passwordResetExpires?: Date;
+  
+  // Enhanced profile fields
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+  
+  // Feature access and company info
   featureAccess: string[];
   companyName?: string;
   companyLogo?: string;
+  businessType?: string;
+  website?: string;
+  
   lastLogin?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -28,6 +46,21 @@ const UserSchema = new Schema<IUser>({
   },
   isActive: { type: Boolean, default: true },
   emailVerified: { type: Boolean, default: false },
+  emailVerificationToken: String,
+  passwordResetToken: String,
+  passwordResetExpires: Date,
+  
+  // Enhanced profile fields
+  firstName: String,
+  lastName: String,
+  phone: String,
+  address: String,
+  city: String,
+  state: String,
+  zipCode: String,
+  country: { type: String, default: 'India' },
+  
+  // Feature access and company info
   featureAccess: {
     type: [String],
     default: [
@@ -38,6 +71,9 @@ const UserSchema = new Schema<IUser>({
   },
   companyName: String,
   companyLogo: String,
+  businessType: String,
+  website: String,
+  
   lastLogin: Date
 }, {
   timestamps: true

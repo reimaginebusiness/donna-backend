@@ -155,17 +155,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/user/profile", requireAuth, async (req, res) => {
     try {
       const userId = (req as any).user.id;
-      const { companyName, companyLogo } = req.body;
+      const { firstName, lastName, email, phone, address, city, state, zipCode, country, companyName, companyLogo, businessType, website } = req.body;
+      
       const updatedUser = await storage.updateUser(userId, { 
+        firstName,
+        lastName,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        zipCode,
+        country,
         companyName, 
-        companyLogo 
+        companyLogo,
+        businessType,
+        website
       });
+      
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
       }
       res.json(updatedUser);
     } catch (error) {
+      console.error("Profile update error:", error);
       res.status(500).json({ message: "Failed to update user profile" });
+    }
+  });
+
+  // Update company information separately if needed
+  app.put("/api/user/company", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      const { companyName, businessType, website, companyLogo } = req.body;
+      
+      const updatedUser = await storage.updateUser(userId, {
+        companyName,
+        businessType,
+        website,
+        companyLogo
+      });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Company update error:", error);
+      res.status(500).json({ message: "Failed to update company information" });
     }
   });
 

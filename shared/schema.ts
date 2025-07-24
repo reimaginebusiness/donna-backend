@@ -90,6 +90,17 @@ export const users = pgTable("users", {
   passwordResetToken: text("password_reset_token"),
   passwordResetExpires: timestamp("password_reset_expires"),
   lastLogin: timestamp("last_login"),
+  
+  // Enhanced profile fields
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  phone: text("phone"),
+  address: text("address"),
+  city: text("city"),
+  state: text("state"),
+  zipCode: text("zip_code"),
+  country: text("country").default("India"),
+  
   // Feature access permissions (array of feature names)
   featureAccess: text("feature_access").array().default([
     "daily_entries", "stock_tracker", "cash_pulse", "profit_lens", 
@@ -99,6 +110,9 @@ export const users = pgTable("users", {
   // Company branding customization
   companyName: text("company_name"),
   companyLogo: text("company_logo"), // Base64 string or URL
+  businessType: text("business_type"),
+  website: text("website"),
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
