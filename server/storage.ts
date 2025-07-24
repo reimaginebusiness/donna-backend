@@ -244,11 +244,13 @@ export class DatabaseStorage implements IStorage {
 
   // Business Profiles
   async getBusinessProfiles(userId?: number): Promise<BusinessProfile[]> {
-    let query = db.select().from(businessProfiles);
     if (userId) {
-      query = query.where(eq(businessProfiles.userId, userId));
+      return await db.select().from(businessProfiles)
+        .where(eq(businessProfiles.userId, userId))
+        .orderBy(asc(businessProfiles.businessName));
     }
-    return await query.orderBy(asc(businessProfiles.businessName));
+    return await db.select().from(businessProfiles)
+      .orderBy(asc(businessProfiles.businessName));
   }
 
   async getBusinessProfile(id: number): Promise<BusinessProfile | undefined> {
@@ -284,11 +286,13 @@ export class DatabaseStorage implements IStorage {
   }
   // Inventory Items
   async getInventoryItems(userId?: number): Promise<InventoryItem[]> {
-    let query = db.select().from(inventoryItems);
     if (userId) {
-      query = query.where(eq(inventoryItems.userId, userId));
+      return await db.select().from(inventoryItems)
+        .where(eq(inventoryItems.userId, userId))
+        .orderBy(asc(inventoryItems.name));
     }
-    return await query.orderBy(asc(inventoryItems.name));
+    return await db.select().from(inventoryItems)
+      .orderBy(asc(inventoryItems.name));
   }
 
   async getInventoryItem(id: number): Promise<InventoryItem | undefined> {
@@ -320,11 +324,13 @@ export class DatabaseStorage implements IStorage {
 
   // Transactions
   async getTransactions(userId?: number): Promise<Transaction[]> {
-    let query = db.select().from(transactions);
     if (userId) {
-      query = query.where(eq(transactions.userId, userId));
+      return await db.select().from(transactions)
+        .where(eq(transactions.userId, userId))
+        .orderBy(desc(transactions.createdAt));
     }
-    return await query.orderBy(desc(transactions.createdAt));
+    return await db.select().from(transactions)
+      .orderBy(desc(transactions.createdAt));
   }
 
   async getTransactionsByItem(itemId: number): Promise<Transaction[]> {
@@ -447,11 +453,13 @@ export class DatabaseStorage implements IStorage {
 
   // Cash Entries
   async getCashEntries(userId?: number): Promise<CashEntry[]> {
-    let query = db.select().from(cashEntries);
     if (userId) {
-      query = query.where(eq(cashEntries.userId, userId));
+      return await db.select().from(cashEntries)
+        .where(eq(cashEntries.userId, userId))
+        .orderBy(desc(cashEntries.date));
     }
-    return await query.orderBy(desc(cashEntries.date));
+    return await db.select().from(cashEntries)
+      .orderBy(desc(cashEntries.date));
   }
 
   async createCashEntry(entry: InsertCashEntry): Promise<CashEntry> {
@@ -478,11 +486,13 @@ export class DatabaseStorage implements IStorage {
 
   // Credit Entries
   async getCreditEntries(userId?: number): Promise<CreditEntry[]> {
-    let query = db.select().from(creditEntries);
     if (userId) {
-      query = query.where(eq(creditEntries.userId, userId));
+      return await db.select().from(creditEntries)
+        .where(eq(creditEntries.userId, userId))
+        .orderBy(desc(creditEntries.createdAt));
     }
-    return await query.orderBy(desc(creditEntries.createdAt));
+    return await db.select().from(creditEntries)
+      .orderBy(desc(creditEntries.createdAt));
   }
 
   async createCreditEntry(entry: InsertCreditEntry): Promise<CreditEntry> {
@@ -562,11 +572,13 @@ export class DatabaseStorage implements IStorage {
   // Business Drivers
   async getBusinessDrivers(userId?: number): Promise<BusinessDriver[]> {
     try {
-      let query = db.select().from(businessDrivers);
       if (userId) {
-        query = query.where(eq(businessDrivers.userId, userId));
+        return await db.select().from(businessDrivers)
+          .where(eq(businessDrivers.userId, userId))
+          .orderBy(desc(businessDrivers.date));
       }
-      return await query.orderBy(desc(businessDrivers.date));
+      return await db.select().from(businessDrivers)
+        .orderBy(desc(businessDrivers.date));
     } catch (error) {
       console.error('Error fetching business drivers:', error);
       return [];
