@@ -17,7 +17,7 @@ export default function AuthPage() {
     username: "",
     email: "",
     password: "",
-    role: "business_user"
+    role: "business_user" as "business_user" | "admin" | "viewer"
   });
 
   // Redirect if already logged in
