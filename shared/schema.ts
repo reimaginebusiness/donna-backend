@@ -93,7 +93,8 @@ export const users = pgTable("users", {
   // Feature access permissions (array of feature names)
   featureAccess: text("feature_access").array().default([
     "daily_entries", "stock_tracker", "cash_pulse", "profit_lens", 
-    "business_drivers", "agent_dashboard", "ai_dashboards", "generative_ai"
+    "business_drivers", "agent_dashboard", "ai_dashboards", "generative_ai",
+    "admin_panel", "ai_testing"
   ]),
   // Company branding customization
   companyName: text("company_name"),
