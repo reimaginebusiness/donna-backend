@@ -1,4 +1,39 @@
-import { users, businessProfiles, inventoryItems, transactions, cashEntries, creditEntries, businessDrivers, type User, type BusinessProfile, type InventoryItem, type Transaction, type CashEntry, type CreditEntry, type BusinessDriver, type InsertUser, type InsertBusinessProfile, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry, type InsertCreditEntry, type InsertBusinessDriver } from "@shared/schema";
+import { 
+  users, 
+  businessProfiles, 
+  inventoryItems, 
+  transactions, 
+  cashEntries, 
+  creditEntries, 
+  businessDrivers,
+  leads,
+  clients,
+  onboardingProfiles,
+  actionItems,
+  type User, 
+  type BusinessProfile, 
+  type InventoryItem, 
+  type Transaction, 
+  type CashEntry, 
+  type CreditEntry, 
+  type BusinessDriver,
+  type Lead,
+  type Client,
+  type OnboardingProfile,
+  type ActionItem,
+  type InsertUser, 
+  type InsertBusinessProfile, 
+  type InsertInventoryItem, 
+  type InsertTransaction, 
+  type InsertCashEntry, 
+  type InsertCreditEntry, 
+  type InsertBusinessDriver,
+  type InsertLead,
+  type InsertClient,
+  type InsertOnboardingProfile,
+  type InsertActionItem,
+  DEFAULT_IMPLEMENTATION_STAGES
+} from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc } from "drizzle-orm";
 import session from "express-session";
@@ -62,6 +97,28 @@ export interface IStorage {
   createBusinessDriver(driver: InsertBusinessDriver): Promise<BusinessDriver>;
   updateBusinessDriver(id: number, driver: Partial<InsertBusinessDriver>): Promise<BusinessDriver | undefined>;
   deleteBusinessDriver(id: number): Promise<boolean>;
+  
+  // CRM - Leads
+  getLeads(): Promise<Lead[]>;
+  createLead(lead: InsertLead): Promise<Lead>;
+  convertLeadToClient(leadId: string): Promise<Client>;
+  
+  // CRM - Clients
+  getClients(): Promise<Client[]>;
+  getClient(id: string): Promise<Client | undefined>;
+  createClient(client: InsertClient): Promise<Client>;
+  updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
+  
+  // CRM - Onboarding
+  getOnboardingProfiles(): Promise<OnboardingProfile[]>;
+  getOnboardingProfile(clientId: string): Promise<OnboardingProfile | undefined>;
+  createOnboardingProfile(profile: InsertOnboardingProfile): Promise<OnboardingProfile>;
+  updateOnboardingProfile(clientId: string, profile: Partial<InsertOnboardingProfile>): Promise<OnboardingProfile | undefined>;
+  
+  // CRM - Action Items
+  getActionItems(): Promise<ActionItem[]>;
+  createActionItem(item: InsertActionItem): Promise<ActionItem>;
+  updateActionItem(id: string, item: Partial<InsertActionItem>): Promise<ActionItem | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -500,6 +557,214 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error deleting business driver:', error);
       return false;
+    }
+  }
+
+  // CRM - Leads Implementation
+  async getLeads(): Promise<Lead[]> {
+    try {
+      return await db.select().from(leads).orderBy(desc(leads.createdAt));
+    } catch (error) {
+      console.error('Error fetching leads:', error);
+      return [];
+    }
+  }
+
+  async createLead(lead: InsertLead): Promise<Lead> {
+    try {
+      const [newLead] = await db.insert(leads).values(lead as any).returning();
+      return newLead;
+    } catch (error) {
+      console.error('Error creating lead:', error);
+      throw error;
+    }
+  }
+
+  async convertLeadToClient(leadId: string): Promise<Client> {
+    try {
+      // Get the lead first
+      const [lead] = await db.select().from(leads).where(eq(leads.id, leadId));
+      if (!lead) {
+        throw new Error('Lead not found');
+      }
+
+      // Create client from lead data
+      const clientData: InsertClient = {
+        businessName: lead.businessName,
+        businessType: lead.businessType || 'Other',
+        subscriptionPlan: 'Basic',
+        customerStatus: 'Active',
+        contacts: [
+          {
+            name: lead.contactPerson,
+            role: 'Primary Contact',
+            phone: lead.contactPhone,
+            email: lead.contactEmail,
+            isPrimary: true
+          }
+        ],
+        operationalProblems: [],
+        donnaGoals: [],
+        onboardingStartDate: new Date(),
+        expectedGoLiveDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+        onboardingCompletionDate: null,
+        notes: lead.notes || ''
+      };
+
+      const [client] = await db.insert(clients).values(clientData as any).returning();
+
+      // Create onboarding profile
+      const onboardingData: InsertOnboardingProfile = {
+        clientId: client.id,
+        implementationStages: DEFAULT_IMPLEMENTATION_STAGES,
+        overallStatus: 'Not Started',
+        overallProgress: 0,
+        notes: `Converted from lead: ${lead.businessName}`
+      };
+
+      await db.insert(onboardingProfiles).values(onboardingData as any);
+
+      // Delete the lead (optional - you might want to keep it for tracking)
+      // await db.delete(leads).where(eq(leads.id, leadId));
+
+      return client;
+    } catch (error) {
+      console.error('Error converting lead to client:', error);
+      throw error;
+    }
+  }
+
+  // CRM - Clients Implementation
+  async getClients(): Promise<Client[]> {
+    try {
+      return await db.select().from(clients).orderBy(desc(clients.createdAt));
+    } catch (error) {
+      console.error('Error fetching clients:', error);
+      return [];
+    }
+  }
+
+  async getClient(id: string): Promise<Client | undefined> {
+    try {
+      const [client] = await db.select().from(clients).where(eq(clients.id, id));
+      return client || undefined;
+    } catch (error) {
+      console.error('Error fetching client:', error);
+      return undefined;
+    }
+  }
+
+  async createClient(client: InsertClient): Promise<Client> {
+    try {
+      const [newClient] = await db.insert(clients).values(client as any).returning();
+      
+      // Auto-create onboarding profile
+      const onboardingData: InsertOnboardingProfile = {
+        clientId: newClient.id,
+        implementationStages: DEFAULT_IMPLEMENTATION_STAGES,
+        overallStatus: 'Not Started',
+        overallProgress: 0,
+        notes: `Onboarding profile created for ${newClient.businessName}`
+      };
+
+      await db.insert(onboardingProfiles).values(onboardingData as any);
+      
+      return newClient;
+    } catch (error) {
+      console.error('Error creating client:', error);
+      throw error;
+    }
+  }
+
+  async updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined> {
+    try {
+      const [updatedClient] = await db
+        .update(clients)
+        .set({ ...client, updatedAt: new Date() })
+        .where(eq(clients.id, id))
+        .returning();
+      return updatedClient || undefined;
+    } catch (error) {
+      console.error('Error updating client:', error);
+      return undefined;
+    }
+  }
+
+  // CRM - Onboarding Implementation
+  async getOnboardingProfiles(): Promise<OnboardingProfile[]> {
+    try {
+      return await db.select().from(onboardingProfiles).orderBy(desc(onboardingProfiles.createdAt));
+    } catch (error) {
+      console.error('Error fetching onboarding profiles:', error);
+      return [];
+    }
+  }
+
+  async getOnboardingProfile(clientId: string): Promise<OnboardingProfile | undefined> {
+    try {
+      const [profile] = await db.select().from(onboardingProfiles).where(eq(onboardingProfiles.clientId, clientId));
+      return profile || undefined;
+    } catch (error) {
+      console.error('Error fetching onboarding profile:', error);
+      return undefined;
+    }
+  }
+
+  async createOnboardingProfile(profile: InsertOnboardingProfile): Promise<OnboardingProfile> {
+    try {
+      const [newProfile] = await db.insert(onboardingProfiles).values(profile as any).returning();
+      return newProfile;
+    } catch (error) {
+      console.error('Error creating onboarding profile:', error);
+      throw error;
+    }
+  }
+
+  async updateOnboardingProfile(clientId: string, profile: Partial<InsertOnboardingProfile>): Promise<OnboardingProfile | undefined> {
+    try {
+      const [updatedProfile] = await db
+        .update(onboardingProfiles)
+        .set({ ...profile, updatedAt: new Date() })
+        .where(eq(onboardingProfiles.clientId, clientId))
+        .returning();
+      return updatedProfile || undefined;
+    } catch (error) {
+      console.error('Error updating onboarding profile:', error);
+      return undefined;
+    }
+  }
+
+  // CRM - Action Items Implementation
+  async getActionItems(): Promise<ActionItem[]> {
+    try {
+      return await db.select().from(actionItems).orderBy(desc(actionItems.createdAt));
+    } catch (error) {
+      console.error('Error fetching action items:', error);
+      return [];
+    }
+  }
+
+  async createActionItem(item: InsertActionItem): Promise<ActionItem> {
+    try {
+      const [newItem] = await db.insert(actionItems).values(item as any).returning();
+      return newItem;
+    } catch (error) {
+      console.error('Error creating action item:', error);
+      throw error;
+    }
+  }
+
+  async updateActionItem(id: string, item: Partial<InsertActionItem>): Promise<ActionItem | undefined> {
+    try {
+      const [updatedItem] = await db
+        .update(actionItems)
+        .set({ ...item, updatedAt: new Date() })
+        .where(eq(actionItems.id, id))
+        .returning();
+      return updatedItem || undefined;
+    } catch (error) {
+      console.error('Error updating action item:', error);
+      return undefined;
     }
   }
 }

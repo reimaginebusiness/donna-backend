@@ -13,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Users, Building2, UserCheck, UserX, Plus, Settings, Clock, CheckCircle, AlertCircle, Shield } from "lucide-react";
-import type { User, BusinessProfile, FeatureName } from "@shared/schema";
+import type { User, FeatureName } from "@shared/schema";
 import { FEATURE_DISPLAY_NAMES } from "@shared/schema";
 import FeatureAccessControl from "./FeatureAccessControl";
+import OnboardingTracker from "./OnboardingTracker";
 
 export default function AdminPanel() {
   const { user } = useAuth();
@@ -42,14 +43,7 @@ export default function AdminPanel() {
     },
   });
 
-  // Fetch business profiles
-  const { data: businessProfiles = [], isLoading: profilesLoading } = useQuery({
-    queryKey: ["/api/business-profiles"],
-    queryFn: async () => {
-      const res = await apiRequest("GET", "/api/business-profiles");
-      return await res.json();
-    },
-  });
+
 
   // Update user mutation
   const updateUserMutation = useMutation({
@@ -182,7 +176,7 @@ export default function AdminPanel() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Admin Panel</h1>
-          <p className="text-gray-600 mt-1">Manage users, business profiles, and system settings</p>
+          <p className="text-gray-600 mt-1">Manage onboarding workflow and user accounts</p>
         </div>
         <Button onClick={createSampleData} className="flex items-center gap-2">
           <Plus className="h-4 w-4" />
@@ -202,10 +196,10 @@ export default function AdminPanel() {
         </Card>
         <Card>
           <CardContent className="flex items-center p-6">
-            <Building2 className="h-8 w-8 text-green-600 mr-3" />
+            <Clock className="h-8 w-8 text-orange-600 mr-3" />
             <div>
-              <div className="text-2xl font-bold">{businessProfiles.length}</div>
-              <div className="text-gray-600">Business Profiles</div>
+              <div className="text-2xl font-bold">0</div>
+              <div className="text-gray-600">Active Onboardings</div>
             </div>
           </CardContent>
         </Card>
@@ -222,11 +216,10 @@ export default function AdminPanel() {
         </Card>
       </div>
 
-      <Tabs defaultValue="users" className="space-y-6">
+      <Tabs defaultValue="onboarding" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="users">User Management</TabsTrigger>
-          <TabsTrigger value="businesses">Business Profiles</TabsTrigger>
           <TabsTrigger value="onboarding">Onboarding Tracker</TabsTrigger>
+          <TabsTrigger value="users">User Management</TabsTrigger>
         </TabsList>
 
         <TabsContent value="users" className="space-y-4">
@@ -345,102 +338,11 @@ export default function AdminPanel() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="businesses" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Business Profiles</CardTitle>
-              <CardDescription>Overview of all business profiles in the system</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {profilesLoading ? (
-                <div>Loading business profiles...</div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Business Name</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Contact Person</TableHead>
-                      <TableHead>Onboarding Status</TableHead>
-                      <TableHead>Cash Control</TableHead>
-                      <TableHead>Created</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {businessProfiles.map((profile: BusinessProfile) => {
-                      const status = getOnboardingStatus(profile);
-                      return (
-                        <TableRow key={profile.id}>
-                          <TableCell className="font-medium">{profile.businessName}</TableCell>
-                          <TableCell>{profile.businessType}</TableCell>
-                          <TableCell>{profile.contactPerson}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <status.icon className={`h-4 w-4 ${status.color}`} />
-                              {status.label}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline">{profile.cashControlLevel}</Badge>
-                          </TableCell>
-                          <TableCell>
-                            {new Date(profile.createdAt).toLocaleDateString()}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
+        <TabsContent value="onboarding" className="space-y-4">
+          <OnboardingTracker />
         </TabsContent>
 
-        <TabsContent value="onboarding" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Onboarding Progress Tracker</CardTitle>
-              <CardDescription>Monitor user onboarding progress and follow-up schedules</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {businessProfiles.map((profile: BusinessProfile) => {
-                  const status = getOnboardingStatus(profile);
-                  return (
-                    <Card key={profile.id} className="relative">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between mb-3">
-                          <h3 className="font-semibold">{profile.businessName}</h3>
-                          <div className="flex items-center gap-1">
-                            <status.icon className={`h-4 w-4 ${status.color}`} />
-                            <span className={`text-sm font-medium ${status.color}`}>
-                              {status.label}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="space-y-2 text-sm text-gray-600">
-                          <div>Contact: {profile.contactPerson}</div>
-                          <div>Business Type: {profile.businessType}</div>
-                          <div>Cash Control: {profile.cashControlLevel}</div>
-                          {profile.nextFollowUpDate && (
-                            <div className="text-blue-600 font-medium">
-                              Next Follow-up: {new Date(profile.nextFollowUpDate).toLocaleDateString()}
-                            </div>
-                          )}
-                          {profile.onboardingNotes && (
-                            <div className="mt-2 p-2 bg-gray-50 rounded text-xs">
-                              {profile.onboardingNotes}
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+
       </Tabs>
     </div>
   );

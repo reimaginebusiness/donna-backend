@@ -931,5 +931,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // CRM Routes - Leads Management
+  app.get("/api/leads", async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json(leads);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch leads" });
+    }
+  });
+
+  app.post("/api/leads", async (req, res) => {
+    try {
+      const lead = await storage.createLead(req.body);
+      res.status(201).json(lead);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create lead" });
+    }
+  });
+
+  app.post("/api/leads/:id/convert", async (req, res) => {
+    try {
+      const client = await storage.convertLeadToClient(req.params.id);
+      res.json(client);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to convert lead" });
+    }
+  });
+
+  // CRM Routes - Client Management
+  app.get("/api/clients", async (req, res) => {
+    try {
+      const clients = await storage.getClients();
+      res.json(clients);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch clients" });
+    }
+  });
+
+  app.post("/api/clients", async (req, res) => {
+    try {
+      const client = await storage.createClient(req.body);
+      res.status(201).json(client);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create client" });
+    }
+  });
+
+  // CRM Routes - Onboarding Management
+  app.get("/api/onboarding", async (req, res) => {
+    try {
+      const profiles = await storage.getOnboardingProfiles();
+      res.json(profiles);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch onboarding profiles" });
+    }
+  });
+
+  app.get("/api/onboarding/:clientId", async (req, res) => {
+    try {
+      const profile = await storage.getOnboardingProfile(req.params.clientId);
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch onboarding profile" });
+    }
+  });
+
+  app.put("/api/onboarding/:clientId", async (req, res) => {
+    try {
+      const profile = await storage.updateOnboardingProfile(req.params.clientId, req.body);
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update onboarding profile" });
+    }
+  });
+
+  // Action Items Management
+  app.get("/api/action-items", async (req, res) => {
+    try {
+      const items = await storage.getActionItems();
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch action items" });
+    }
+  });
+
+  app.post("/api/action-items", async (req, res) => {
+    try {
+      const item = await storage.createActionItem(req.body);
+      res.status(201).json(item);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create action item" });
+    }
+  });
+
   return httpServer;
 }

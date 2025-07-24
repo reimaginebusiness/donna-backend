@@ -1,4 +1,4 @@
-import { pgTable, text, integer, timestamp, decimal, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, decimal, boolean, date, json, uuid } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -157,6 +157,85 @@ export const businessDrivers = pgTable("business_drivers", {
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// CRM Tables for Onboarding Tracker
+export const leads = pgTable("leads", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  businessName: text("business_name").notNull(),
+  contactPerson: text("contact_person").notNull(),
+  contactPhone: text("contact_phone").notNull(),
+  contactEmail: text("contact_email"),
+  source: text("source", { enum: ["Website", "Referral", "Cold Outreach", "Social Media", "Event", "Other"] }).notNull(),
+  status: text("status", { enum: ["New", "Contacted", "Qualified", "Proposal Sent", "Lost"] }).notNull().default("New"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastInteractionDate: timestamp("last_interaction_date"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const clients = pgTable("clients", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  businessName: text("business_name").notNull(),
+  contacts: json("contacts").$type<Array<{
+    name: string;
+    email: string;
+    phone: string;
+  }>>().notNull(),
+  businessType: text("business_type", { 
+    enum: ["Restaurant", "Retail", "Service", "Manufacturing", "Technology", "Healthcare", "General"] 
+  }).notNull(),
+  subscriptionPlan: text("subscription_plan", { 
+    enum: ["Basic", "Standard", "Premium", "Enterprise"] 
+  }).notNull(),
+  customerStatus: text("customer_status", { 
+    enum: ["Active", "Inactive", "At Risk", "Churned"] 
+  }).notNull().default("Active"),
+  currentSystem: text("current_system"),
+  financialKnowledgeLevel: text("financial_knowledge_level", { 
+    enum: ["Beginner", "Intermediate", "Advanced"] 
+  }).notNull(),
+  keyOperationalProblems: text("key_operational_problems").array(),
+  primaryDonnaGoals: text("primary_donna_goals").array(),
+  personalBusinessNotes: text("personal_business_notes"),
+  onboardingCompletionDate: timestamp("onboarding_completion_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const onboardingProfiles = pgTable("onboarding_profiles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  clientId: uuid("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  overallStatus: text("overall_status", { 
+    enum: ["Not Started", "In Progress", "Completed", "On Hold"] 
+  }).notNull().default("Not Started"),
+  onboardingStartDate: date("onboarding_start_date"),
+  expectedGoLiveDate: date("expected_go_live_date"),
+  actualCompletionDate: date("actual_completion_date"),
+  implementationStages: json("implementation_stages").$type<Array<{
+    id: number;
+    name: string;
+    status: "Not Started" | "In Progress" | "Completed" | "Blocked/Issue";
+    completedDate?: Date;
+    notes?: string;
+    blockageReason?: string;
+  }>>().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const actionItems = pgTable("action_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  clientId: uuid("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  description: text("description").notNull(),
+  dueDate: date("due_date").notNull(),
+  priority: text("priority", { enum: ["Low", "Medium", "High"] }).notNull(),
+  status: text("status", { enum: ["Not Started", "In Progress", "Completed"] }).notNull().default("Not Started"),
+  associatedStage: integer("associated_stage"),
+  notes: text("notes"),
+  completedDate: date("completed_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 // Relations
@@ -389,3 +468,115 @@ export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type InsertCashEntry = z.infer<typeof insertCashEntrySchema>;
 export type InsertCreditEntry = z.infer<typeof insertCreditEntrySchema>;
 export type InsertBusinessDriver = z.infer<typeof insertBusinessDriverSchema>;
+
+// CRM Types
+export type Lead = typeof leads.$inferSelect;
+export type Client = typeof clients.$inferSelect;
+export type OnboardingProfile = typeof onboardingProfiles.$inferSelect;
+export type ActionItem = typeof actionItems.$inferSelect;
+
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type InsertClient = z.infer<typeof insertClientSchema>;
+export type InsertOnboardingProfile = z.infer<typeof insertOnboardingProfileSchema>;
+export type InsertActionItem = z.infer<typeof insertActionItemSchema>;
+
+// CRM Insert Schemas
+export const insertLeadSchema = createInsertSchema(leads).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  businessName: z.string().min(1, "Business name is required"),
+  contactPerson: z.string().min(1, "Contact person is required"),
+  contactPhone: z.string().min(1, "Contact phone is required"),
+  contactEmail: z.string().email().optional().or(z.literal("")),
+  source: z.enum(["Website", "Referral", "Cold Outreach", "Social Media", "Event", "Other"]),
+  status: z.enum(["New", "Contacted", "Qualified", "Proposal Sent", "Lost"]).default("New"),
+});
+
+export const insertClientSchema = createInsertSchema(clients).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  businessName: z.string().min(1, "Business name is required"),
+  contacts: z.array(z.object({
+    name: z.string().min(1, "Contact name is required"),
+    email: z.string().email("Valid email is required"),
+    phone: z.string().min(1, "Phone is required"),
+  })).min(1, "At least one contact is required"),
+  businessType: z.enum(["Restaurant", "Retail", "Service", "Manufacturing", "Technology", "Healthcare", "General"]),
+  subscriptionPlan: z.enum(["Basic", "Standard", "Premium", "Enterprise"]),
+  customerStatus: z.enum(["Active", "Inactive", "At Risk", "Churned"]).default("Active"),
+  financialKnowledgeLevel: z.enum(["Beginner", "Intermediate", "Advanced"]),
+  keyOperationalProblems: z.array(z.string()).optional(),
+  primaryDonnaGoals: z.array(z.string()).optional(),
+});
+
+export const insertOnboardingProfileSchema = createInsertSchema(onboardingProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  clientId: z.string().uuid("Valid client ID required"),
+  overallStatus: z.enum(["Not Started", "In Progress", "Completed", "On Hold"]).default("Not Started"),
+  onboardingStartDate: z.union([z.date(), z.string().transform(val => new Date(val))]).optional(),
+  expectedGoLiveDate: z.union([z.date(), z.string().transform(val => new Date(val))]).optional(),
+  actualCompletionDate: z.union([z.date(), z.string().transform(val => new Date(val))]).optional(),
+  implementationStages: z.array(z.object({
+    id: z.number(),
+    name: z.string(),
+    status: z.enum(["Not Started", "In Progress", "Completed", "Blocked/Issue"]),
+    completedDate: z.date().optional(),
+    notes: z.string().optional(),
+    blockageReason: z.string().optional(),
+  })),
+});
+
+export const insertActionItemSchema = createInsertSchema(actionItems).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  clientId: z.string().uuid("Valid client ID required"),
+  description: z.string().min(1, "Description is required"),
+  dueDate: z.union([z.date(), z.string().transform(val => new Date(val))]),
+  priority: z.enum(["Low", "Medium", "High"]),
+  status: z.enum(["Not Started", "In Progress", "Completed"]).default("Not Started"),
+  associatedStage: z.number().optional(),
+  completedDate: z.union([z.date(), z.string().transform(val => new Date(val))]).optional(),
+});
+
+// Default implementation stages
+export const DEFAULT_IMPLEMENTATION_STAGES = [
+  { id: 1, name: "Initial Setup", status: "Not Started" as const },
+  { id: 2, name: "Core Business Info", status: "Not Started" as const },
+  { id: 3, name: "Daily Entries", status: "Not Started" as const },
+  { id: 4, name: "Cash Pulse", status: "Not Started" as const },
+  { id: 5, name: "Business Drivers", status: "Not Started" as const },
+  { id: 6, name: "Agent Dashboard", status: "Not Started" as const },
+  { id: 7, name: "Go-Live", status: "Not Started" as const },
+];
+
+// Operational problems and goals options
+export const OPERATIONAL_PROBLEMS = [
+  "Cash flow management",
+  "Inventory tracking", 
+  "Employee scheduling",
+  "Customer management",
+  "Financial reporting",
+  "Tax preparation",
+  "Expense tracking",
+  "Revenue forecasting"
+] as const;
+
+export const DONNA_GOALS = [
+  "Automate bookkeeping",
+  "Improve cash flow visibility",
+  "Streamline expense tracking", 
+  "Better financial reporting",
+  "Tax compliance",
+  "Growth analytics",
+  "Operational efficiency",
+  "Cost reduction"
+] as const;
