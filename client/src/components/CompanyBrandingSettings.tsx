@@ -52,35 +52,56 @@ export function CompanyBrandingSettings({ onClose }: CompanyBrandingSettingsProp
       const ctx = canvas.getContext('2d');
       const img = new Image();
       
+      if (!ctx) {
+        reject(new Error('Canvas context not available'));
+        return;
+      }
+      
       img.onload = () => {
-        // Calculate optimal dimensions (max 200x200 for logos)
-        const maxSize = 200;
-        let { width, height } = img;
-        
-        if (width > height) {
-          if (width > maxSize) {
-            height = (height * maxSize) / width;
-            width = maxSize;
+        try {
+          // Calculate optimal dimensions (max 200x200 for logos)
+          const maxSize = 200;
+          let { width, height } = img;
+          
+          if (width > height) {
+            if (width > maxSize) {
+              height = (height * maxSize) / width;
+              width = maxSize;
+            }
+          } else {
+            if (height > maxSize) {
+              width = (width * maxSize) / height;
+              height = maxSize;
+            }
           }
-        } else {
-          if (height > maxSize) {
-            width = (width * maxSize) / height;
-            height = maxSize;
-          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          // Clear canvas and draw image
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Convert to base64 with compression
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          
+          // Clean up object URL
+          URL.revokeObjectURL(img.src);
+          
+          resolve(compressedDataUrl);
+        } catch (error) {
+          reject(error);
         }
-        
-        canvas.width = width;
-        canvas.height = height;
-        
-        ctx?.drawImage(img, 0, 0, width, height);
-        
-        // Convert to base64 with compression
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        resolve(compressedDataUrl);
       };
       
-      img.onerror = reject;
-      img.src = URL.createObjectURL(file);
+      img.onerror = (error) => {
+        URL.revokeObjectURL(img.src);
+        reject(new Error('Failed to load image'));
+      };
+      
+      // Create object URL for the file
+      const objectUrl = URL.createObjectURL(file);
+      img.src = objectUrl;
     });
   };
 
@@ -99,6 +120,12 @@ export function CompanyBrandingSettings({ onClose }: CompanyBrandingSettingsProp
     }
 
     try {
+      // Show loading state
+      toast({
+        title: "Processing image...",
+        description: "Optimizing your logo for best performance.",
+      });
+      
       // Compress the image automatically
       const compressedImage = await compressImage(file);
       setCompanyLogo(compressedImage);
@@ -109,11 +136,29 @@ export function CompanyBrandingSettings({ onClose }: CompanyBrandingSettingsProp
         description: "Image has been optimized and is ready to save.",
       });
     } catch (error) {
-      toast({
-        title: "Upload failed",
-        description: "Failed to process the image. Please try a different file.",
-        variant: "destructive",
-      });
+      console.error('Image compression error:', error);
+      
+      // Fallback: try to load image without compression
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        if (result) {
+          setCompanyLogo(result);
+          setLogoPreview(result);
+          toast({
+            title: "Logo uploaded",
+            description: "Image uploaded successfully (uncompressed).",
+          });
+        }
+      };
+      reader.onerror = () => {
+        toast({
+          title: "Upload failed",
+          description: "Failed to process the image. Please try a different file format (JPG, PNG).",
+          variant: "destructive",
+        });
+      };
+      reader.readAsDataURL(file);
     }
   };
 
