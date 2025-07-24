@@ -95,6 +95,9 @@ export const users = pgTable("users", {
     "daily_entries", "stock_tracker", "cash_pulse", "profit_lens", 
     "business_drivers", "agent_dashboard", "ai_dashboards", "generative_ai"
   ]),
+  // Company branding customization
+  companyName: text("company_name"),
+  companyLogo: text("company_logo"), // Base64 string or URL
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -365,6 +368,8 @@ export const insertUserSchema = createInsertSchema(users).omit({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   role: z.enum(["admin", "business_user", "viewer"]).default("business_user"),
+  companyName: z.string().optional(),
+  companyLogo: z.string().optional(),
 });
 
 export const insertBusinessProfileSchema = createInsertSchema(businessProfiles).omit({

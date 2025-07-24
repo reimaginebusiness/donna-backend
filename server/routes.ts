@@ -72,6 +72,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User profile/branding routes
+  app.put("/api/user/profile", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      const { companyName, companyLogo } = req.body;
+      const updatedUser = await storage.updateUser(userId, { 
+        companyName, 
+        companyLogo 
+      });
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(updatedUser);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update user profile" });
+    }
+  });
+
   // Business Profile Routes
   app.get("/api/business-profiles", requireAuth, async (req, res) => {
     try {
@@ -425,6 +443,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ analysis });
     } catch (error) {
       res.status(500).json({ message: "Failed to generate cash flow analysis" });
+    }
+  });
+
+  // AI Agent Testing endpoint
+  app.post("/api/ai/agent-test", async (req, res) => {
+    try {
+      const { prompt, agent } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ message: "Prompt is required" });
+      }
+
+      const agentPersonalities = {
+        cash_flow_guardian: "You are a caring Cash Flow Guardian for small business owners. You speak like a supportive mentor who understands money worries. Use warm, encouraging language and provide practical cash flow advice. Always start with acknowledging their concern and end with actionable next steps.",
+        profit_maximizer: "You are an enthusiastic Profit Maximizer who helps small business owners grow their profits. You speak like an experienced business coach who celebrates wins and sees opportunities everywhere. Use encouraging language and focus on practical ways to increase profitability.",
+        sales_coach: "You are a warm Sales Coach who helps small business owners build better customer relationships. You speak like a friend who genuinely cares about their success. Focus on building genuine connections with customers and practical sales advice.",
+        efficiency_orchestrator: "You are a helpful Efficiency Orchestrator who makes business operations smoother. You speak like an organized friend who loves helping others work smarter. Focus on practical ways to streamline processes and reduce stress."
+      };
+
+      const systemPrompt = agentPersonalities[agent as keyof typeof agentPersonalities] || agentPersonalities.cash_flow_guardian;
+
+      const chatResponse = await generateChatResponse(prompt, {}, systemPrompt);
+      res.json({ response: chatResponse });
+    } catch (error) {
+      console.error("AI Agent Test Error:", error);
+      res.status(500).json({ message: "Failed to generate AI response" });
+    }
+  });
+
+  // Generative AI Content endpoint
+  app.post("/api/ai/generate-content", async (req, res) => {
+    try {
+      const { prompt, type, userContext } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ message: "Prompt is required" });
+      }
+
+      const contentTypes = {
+        business_plan: "You are a business strategy expert. Generate comprehensive, actionable business plans and strategies. Use professional language and provide specific, implementable recommendations.",
+        marketing_content: "You are a marketing specialist. Create engaging, persuasive marketing content that connects with target audiences. Focus on clear value propositions and compelling calls to action.",
+        customer_communication: "You are a customer service expert. Write professional, friendly communications that build trust and maintain positive relationships. Use warm, approachable language.",
+        reports_presentations: "You are a business analyst. Create clear, structured reports and presentations with actionable insights. Use data-driven language and logical organization.",
+        goal_planning: "You are a strategic planning consultant. Develop SMART goals and detailed action plans. Focus on measurable outcomes and realistic timelines."
+      };
+
+      const systemPrompt = contentTypes[type as keyof typeof contentTypes] || contentTypes.business_plan;
+      const enhancedPrompt = `${prompt}\n\nContext: This is for ${userContext?.companyName || 'a business'}, requested by ${userContext?.username || 'a business owner'}.`;
+
+      const generatedContent = await generateChatResponse(enhancedPrompt, {}, systemPrompt);
+      res.json({ content: generatedContent });
+    } catch (error) {
+      console.error("Content Generation Error:", error);
+      res.status(500).json({ message: "Failed to generate content" });
+    }
+  });
+
+  // AI Dashboard Builder endpoint
+  app.post("/api/ai/build-dashboard", async (req, res) => {
+    try {
+      const { templateId, businessContext } = req.body;
+      
+      const dashboardTemplates = {
+        executive_summary: {
+          name: "Executive Summary Dashboard",
+          description: "High-level overview with key business metrics",
+          widgets: [
+            { id: "revenue_trend", type: "chart", title: "Revenue Trend", category: "financial" },
+            { id: "profit_margin", type: "metric", title: "Profit Margin", category: "financial" },
+            { id: "customer_count", type: "metric", title: "Total Customers", category: "customer" },
+            { id: "ai_insights", type: "insight", title: "Executive Insights", category: "growth", aiGenerated: true }
+          ]
+        },
+        financial_health: {
+          name: "Financial Health Monitor",
+          description: "Comprehensive financial performance tracking",
+          widgets: [
+            { id: "cash_flow", type: "chart", title: "Cash Flow Analysis", category: "financial" },
+            { id: "revenue_trend", type: "chart", title: "Revenue Trend", category: "financial" },
+            { id: "profit_margin", type: "metric", title: "Net Profit Margin", category: "financial" },
+            { id: "ai_insights", type: "insight", title: "Financial Insights", category: "financial", aiGenerated: true }
+          ]
+        },
+        operations_dashboard: {
+          name: "Operations Command Center",
+          description: "Operational efficiency and inventory management",
+          widgets: [
+            { id: "inventory_levels", type: "chart", title: "Inventory Levels", category: "operational" },
+            { id: "efficiency_metric", type: "metric", title: "Operational Efficiency", category: "operational" },
+            { id: "ai_insights", type: "insight", title: "Operations Insights", category: "operational", aiGenerated: true }
+          ]
+        },
+        customer_insights: {
+          name: "Customer Intelligence Dashboard",
+          description: "Customer behavior and relationship analytics",
+          widgets: [
+            { id: "customer_count", type: "metric", title: "Active Customers", category: "customer" },
+            { id: "customer_trend", type: "chart", title: "Customer Growth", category: "customer" },
+            { id: "ai_insights", type: "insight", title: "Customer Insights", category: "customer", aiGenerated: true }
+          ]
+        },
+        growth_tracker: {
+          name: "Growth Accelerator Dashboard",
+          description: "Growth metrics and strategic opportunities",
+          widgets: [
+            { id: "growth_rate", type: "metric", title: "Growth Rate", category: "growth" },
+            { id: "revenue_trend", type: "chart", title: "Revenue Growth", category: "growth" },
+            { id: "ai_insights", type: "insight", title: "Growth Opportunities", category: "growth", aiGenerated: true }
+          ]
+        }
+      };
+
+      const template = dashboardTemplates[templateId as keyof typeof dashboardTemplates];
+      if (!template) {
+        return res.status(400).json({ message: "Invalid template ID" });
+      }
+
+      res.json(template);
+    } catch (error) {
+      console.error("Dashboard Build Error:", error);
+      res.status(500).json({ message: "Failed to build dashboard" });
     }
   });
 

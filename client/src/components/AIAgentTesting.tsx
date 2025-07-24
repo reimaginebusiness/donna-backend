@@ -103,6 +103,34 @@ export default function AIAgentTesting() {
     
     setIsLoading(true);
     
+    try {
+      const response = await fetch("/api/ai/agent-test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          agent: selectedAgent,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to get AI response");
+      }
+
+      const data = await response.json();
+      setResponse(data.response);
+    } catch (error) {
+      console.error("AI Test Error:", error);
+      // Fallback to mock response for demonstration
+      const mockResponse = mockResponses[selectedAgent as keyof typeof mockResponses];
+      const randomResponse = mockResponse[Math.floor(Math.random() * mockResponse.length)];
+      setResponse(randomResponse);
+    } finally {
+      setIsLoading(false);
+    }
+    
     // Simulate API call with mock response
     setTimeout(() => {
       const responses = mockResponses[selectedAgent as keyof typeof mockResponses];

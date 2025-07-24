@@ -7,15 +7,17 @@ import { StockTracker } from "./StockTracker";
 import { CashPulse } from "./CashPulse";
 import { ProfitLens } from "./ProfitLens";
 import { BusinessDrivers } from "./BusinessDrivers";
-import { GenerativeInsights } from "./GenerativeInsights";
-import { GenerativeDashboards } from "./GenerativeDashboards";
+import { GenerativeAIHub } from "./GenerativeAIHub";
+import { AIDashboardBuilder } from "./AIDashboardBuilder";
 import { ChatBotToggle } from "./ChatBot";
 import AdminPanel from "./AdminPanel";
 import AIAgentTesting from "./AIAgentTesting";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, Building2 } from "lucide-react";
+import { CompanyBrandingSettings } from "./CompanyBrandingSettings";
 
 type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing";
 
@@ -27,6 +29,7 @@ export function DonnaApp() {
     start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
   });
+  const [brandingDialogOpen, setBrandingDialogOpen] = useState(false);
 
   // Handle date range changes from child components
   const handleDateRangeChange = (dateRange: { start: Date; end: Date }) => {
@@ -67,11 +70,23 @@ export function DonnaApp() {
           <div className="flex items-center gap-4">
             {user && (
               <>
-                <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">{user.username}</p>
-                  <Badge variant={user.role === "admin" ? "destructive" : "default"}>
-                    {user.role}
-                  </Badge>
+                <div className="flex items-center gap-3">
+                  {user.companyLogo && (
+                    <img
+                      src={user.companyLogo}
+                      alt="Company logo"
+                      className="w-8 h-8 object-contain rounded border bg-white"
+                    />
+                  )}
+                  <div className="text-right">
+                    <p className="text-sm font-medium text-gray-900">{user.username}</p>
+                    {user.companyName && (
+                      <p className="text-xs text-gray-600">{user.companyName}</p>
+                    )}
+                    <Badge variant={user.role === "admin" ? "destructive" : "default"} className="text-xs">
+                      {user.role}
+                    </Badge>
+                  </div>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -85,10 +100,17 @@ export function DonnaApp() {
                       {user.email}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem disabled>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Settings
-                    </DropdownMenuItem>
+                    <Dialog open={brandingDialogOpen} onOpenChange={setBrandingDialogOpen}>
+                      <DialogTrigger asChild>
+                        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                          <Building2 className="mr-2 h-4 w-4" />
+                          Company Branding
+                        </DropdownMenuItem>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                        <CompanyBrandingSettings onClose={() => setBrandingDialogOpen(false)} />
+                      </DialogContent>
+                    </Dialog>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 
                       onClick={() => logoutMutation.mutate()}
@@ -132,8 +154,8 @@ export function DonnaApp() {
           {activeTab === "cash-pulse" && hasFeatureAccess("cash_pulse") && <CashPulse onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "profit-lens" && hasFeatureAccess("profit_lens") && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "business-drivers" && hasFeatureAccess("business_drivers") && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "generative-insights" && hasFeatureAccess("generative_ai") && <GenerativeInsights />}
-          {activeTab === "ai-dashboards" && hasFeatureAccess("ai_dashboards") && <GenerativeDashboards />}
+          {activeTab === "generative-insights" && hasFeatureAccess("generative_ai") && <GenerativeAIHub />}
+          {activeTab === "ai-dashboards" && hasFeatureAccess("ai_dashboards") && <AIDashboardBuilder />}
 
           {activeTab === "admin-panel" && hasFeatureAccess("admin_panel") && (
             <AdminPanel />
