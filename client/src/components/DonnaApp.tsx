@@ -58,15 +58,8 @@ export function DonnaApp() {
   // Filter tabs based on user's feature access
   const tabs = allTabs.filter(tab => hasFeatureAccess(tab.feature));
 
-  // Debug logging for admin user
-  if (user?.role === "admin") {
-    console.log("Admin user detected:", user.username);
-    console.log("Admin feature access:", user.featureAccess);
-    console.log("Filtered tabs:", tabs.map(t => `${t.label} (${t.id})`));
-    console.log("Has admin_panel access:", hasFeatureAccess("admin_panel"));
-    console.log("Is loading user data:", isLoading);
-    console.log("Total tabs for admin:", tabs.length, "Expected: 10");
-  }
+  // Production-ready: Remove debug logging for cleaner console
+  // Debug logs removed for deployment
 
   // Don't render tabs until user data is fully loaded
   if (isLoading) {

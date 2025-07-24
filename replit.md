@@ -6,6 +6,21 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 24, 2025 - Admin Panel Navigation Fix & UI Enhancement
+- **Critical Navigation Fix**: Resolved admin panel accessibility issue where Admin Panel and AI Testing tabs were hidden due to horizontal scrolling navigation
+  - Admin users now see scroll indicator "Showing X features • Scroll right to see all tabs →"
+  - Added orange borders around admin-specific tabs (Admin Panel, AI Testing) for better visibility
+  - Enhanced navigation with visible scrollbar styling for better UX
+  - Fixed session switching cache issues with proper React Query invalidation
+- **Session Management Enhancement**: Improved user switching reliability with comprehensive cache clearing
+  - Added queryClient.clear() on login/logout to prevent stale data
+  - Fixed feature access persistence issues between user sessions
+  - Enhanced loading state handling to prevent UI race conditions
+- **Debug System**: Implemented comprehensive logging for admin user feature access troubleshooting
+  - Console logs show all 10 features for admin users
+  - Feature access validation with real-time debugging
+  - Proper tracking of user permissions during session switches
+
 ### July 24, 2025 - Professional Login Page & Enterprise UI Design
 - **Premium SaaS Login Experience**: Completely redesigned authentication page with enterprise-grade aesthetics
   - Professional dark gradient background with subtle patterns and glassmorphism effects
