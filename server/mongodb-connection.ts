@@ -1,11 +1,11 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const MONGODB_URI = process.env.MongoDBURI;
 
 export async function connectMongoDB() {
   try {
     if (!MONGODB_URI) {
-      throw new Error('MONGODB_URI environment variable is not set');
+      throw new Error('MongoDBURI environment variable is not set');
     }
     
     if (mongoose.connection.readyState === 0) {
