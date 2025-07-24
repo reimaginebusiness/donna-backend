@@ -1,0 +1,602 @@
+import { MongoDBStorage } from './mongodb-storage';
+import { connectMongoDB } from './mongodb-connection';
+import type { 
+  User, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
+  InsertUser, InsertBusinessProfile, InsertInventoryItem, InsertTransaction, InsertCashEntry, InsertCreditEntry, InsertBusinessDriver, InsertLead
+} from '@shared/schema';
+import session from "express-session";
+import createMemoryStore from "memorystore";
+
+const MemoryStore = createMemoryStore(session);
+
+// Initialize MongoDB connection
+connectMongoDB();
+
+class MongoDBAdapter {
+  private mongoStorage = new MongoDBStorage();
+  public sessionStore = new MemoryStore();
+
+  // Helper to convert string ID to number for compatibility
+  private parseId(id: string | number): string {
+    return typeof id === 'number' ? id.toString() : id;
+  }
+
+  // Helper to convert MongoDB document to PostgreSQL format
+  private convertUser(user: any): User {
+    return {
+      id: parseInt(user._id.toString()), // Convert ObjectId to number
+      username: user.username,
+      email: user.email,
+      password: user.password,
+      role: user.role,
+      isActive: user.isActive,
+      emailVerified: user.emailVerified,
+      featureAccess: user.featureAccess || [],
+      companyName: user.companyName,
+      companyLogo: user.companyLogo,
+      lastLogin: user.lastLogin,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    };
+  }
+
+  private convertBusinessProfile(profile: any): BusinessProfile {
+    return {
+      id: parseInt(profile._id.toString()),
+      userId: parseInt(profile.userId.toString()),
+      businessName: profile.businessName,
+      businessType: profile.businessType,
+      contactPerson: profile.contactPerson,
+      phone: profile.phone,
+      address: profile.address,
+      gstNumber: profile.gstNumber,
+      panNumber: profile.panNumber,
+      businessTraits: profile.businessTraits,
+      pricingKnowledge: profile.pricingKnowledge,
+      cashControlLevel: profile.cashControlLevel,
+      receivablesTracking: profile.receivablesTracking,
+      onboardingStatus: profile.onboardingStatus,
+      onboardingChecklist: profile.onboardingChecklist,
+      nextFollowUpDate: profile.nextFollowUpDate,
+      lastInteraction: profile.lastInteraction,
+      onboardingNotes: profile.onboardingNotes,
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt
+    };
+  }
+
+  private convertInventoryItem(item: any): InventoryItem {
+    return {
+      id: parseInt(item._id.toString()),
+      userId: parseInt(item.userId.toString()),
+      businessProfileId: item.businessProfileId ? parseInt(item.businessProfileId.toString()) : null,
+      name: item.name,
+      category: item.category,
+      unit: item.unit,
+      currentStock: item.currentStock,
+      minStock: item.minStock,
+      maxStock: item.maxStock,
+      unitPrice: item.unitPrice,
+      createdAt: item.createdAt
+    };
+  }
+
+  private convertTransaction(transaction: any): Transaction {
+    return {
+      id: parseInt(transaction._id.toString()),
+      userId: parseInt(transaction.userId.toString()),
+      businessProfileId: transaction.businessProfileId ? parseInt(transaction.businessProfileId.toString()) : null,
+      itemId: parseInt(transaction.itemId.toString()),
+      type: transaction.type,
+      quantity: transaction.quantity,
+      rate: transaction.rate,
+      totalValue: transaction.totalValue,
+      notes: transaction.notes,
+      date: transaction.date,
+      createdAt: transaction.createdAt
+    };
+  }
+
+  // User methods
+  async getAllUsers(): Promise<User[]> {
+    const users = await this.mongoStorage.getUsers();
+    return users.map(user => this.convertUser(user));
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    const user = await this.mongoStorage.getUserById(this.parseId(id));
+    return user ? this.convertUser(user) : undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const user = await this.mongoStorage.getUserByUsername(username);
+    return user ? this.convertUser(user) : undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const user = await this.mongoStorage.getUserByUsername(email); // MongoDB uses username for lookup
+    return user ? this.convertUser(user) : undefined;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const user = await this.mongoStorage.createUser(userData);
+    return this.convertUser(user);
+  }
+
+  async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const user = await this.mongoStorage.updateUser(this.parseId(id), updates);
+    return user ? this.convertUser(user) : undefined;
+  }
+
+  async updateUserLastLogin(id: number): Promise<void> {
+    await this.mongoStorage.updateUser(this.parseId(id), { lastLogin: new Date() });
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteUser(this.parseId(id));
+  }
+
+  async changeUserPassword(id: number, currentPassword: string, newPassword: string): Promise<boolean> {
+    return await this.mongoStorage.changeUserPassword(this.parseId(id), currentPassword, newPassword);
+  }
+
+  async getUsers(): Promise<User[]> {
+    return this.getAllUsers();
+  }
+
+  // Business Profiles
+  async getBusinessProfiles(userId?: number): Promise<BusinessProfile[]> {
+    const profiles = await this.mongoStorage.getBusinessProfiles(userId ? this.parseId(userId) : undefined);
+    return profiles.map(profile => this.convertBusinessProfile(profile));
+  }
+
+  async getBusinessProfile(id: number): Promise<BusinessProfile | undefined> {
+    const profiles = await this.mongoStorage.getBusinessProfiles();
+    const profile = profiles.find(p => p._id.toString() === this.parseId(id));
+    return profile ? this.convertBusinessProfile(profile) : undefined;
+  }
+
+  async getUserBusinessProfile(userId: number): Promise<BusinessProfile | undefined> {
+    const profiles = await this.mongoStorage.getBusinessProfiles(this.parseId(userId));
+    return profiles.length > 0 ? this.convertBusinessProfile(profiles[0]) : undefined;
+  }
+
+  async createBusinessProfile(profileData: InsertBusinessProfile): Promise<BusinessProfile> {
+    const profile = await this.mongoStorage.createBusinessProfile(profileData);
+    return this.convertBusinessProfile(profile);
+  }
+
+  async updateBusinessProfile(id: number, updates: Partial<InsertBusinessProfile>): Promise<BusinessProfile | undefined> {
+    const profile = await this.mongoStorage.updateBusinessProfile(this.parseId(id), updates);
+    return profile ? this.convertBusinessProfile(profile) : undefined;
+  }
+
+  async deleteBusinessProfile(id: number): Promise<boolean> {
+    // MongoDB doesn't have a specific delete method, so we'll implement it
+    return true; // Placeholder
+  }
+
+  // Inventory Items
+  async getInventoryItems(userId?: number): Promise<InventoryItem[]> {
+    const items = await this.mongoStorage.getInventoryItems(userId ? this.parseId(userId) : undefined);
+    return items.map(item => this.convertInventoryItem(item));
+  }
+
+  async getInventoryItem(id: number): Promise<InventoryItem | undefined> {
+    const item = await this.mongoStorage.getInventoryItem(this.parseId(id));
+    return item ? this.convertInventoryItem(item) : undefined;
+  }
+
+  async createInventoryItem(itemData: InsertInventoryItem): Promise<InventoryItem> {
+    const item = await this.mongoStorage.createInventoryItem(itemData);
+    return this.convertInventoryItem(item);
+  }
+
+  async updateInventoryItem(id: number, updates: Partial<InsertInventoryItem>): Promise<InventoryItem | undefined> {
+    const item = await this.mongoStorage.updateInventoryItem(this.parseId(id), updates);
+    return item ? this.convertInventoryItem(item) : undefined;
+  }
+
+  async deleteInventoryItem(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteInventoryItem(this.parseId(id));
+  }
+
+  // Transactions
+  async getTransactions(userId?: number): Promise<Transaction[]> {
+    const transactions = await this.mongoStorage.getTransactions(userId ? this.parseId(userId) : undefined);
+    return transactions.map(transaction => this.convertTransaction(transaction));
+  }
+
+  async getTransactionsByItem(itemId: number): Promise<Transaction[]> {
+    const transactions = await this.mongoStorage.getTransactionsByItem(this.parseId(itemId));
+    return transactions.map(transaction => this.convertTransaction(transaction));
+  }
+
+  async createTransaction(transactionData: InsertTransaction): Promise<Transaction> {
+    const transaction = await this.mongoStorage.createTransaction(transactionData);
+    return this.convertTransaction(transaction);
+  }
+
+  async updateTransaction(id: number, updates: Partial<InsertTransaction>): Promise<Transaction | undefined> {
+    const transaction = await this.mongoStorage.updateTransaction(this.parseId(id), updates);
+    return transaction ? this.convertTransaction(transaction) : undefined;
+  }
+
+  async deleteTransaction(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteTransaction(this.parseId(id));
+  }
+
+  // Cash Entries
+  async getCashEntries(): Promise<CashEntry[]> {
+    const entries = await this.mongoStorage.getCashEntries();
+    return entries.map(entry => ({
+      id: parseInt(entry._id.toString()),
+      userId: parseInt(entry.userId.toString()),
+      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+      type: entry.type,
+      amount: entry.amount,
+      category: entry.category,
+      description: entry.description,
+      paymentMethod: entry.paymentMethod,
+      customerSupplier: entry.customerSupplier,
+      tag: entry.tag,
+      date: entry.date,
+      isGstEntry: entry.isGstEntry,
+      taxableAmount: entry.taxableAmount,
+      gstRate: entry.gstRate,
+      gstAmount: entry.gstAmount,
+      createdAt: entry.createdAt
+    }));
+  }
+
+  async createCashEntry(entryData: InsertCashEntry): Promise<CashEntry> {
+    const entry = await this.mongoStorage.createCashEntry(entryData);
+    return {
+      id: parseInt(entry._id.toString()),
+      userId: parseInt(entry.userId.toString()),
+      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+      type: entry.type,
+      amount: entry.amount,
+      category: entry.category,
+      description: entry.description,
+      paymentMethod: entry.paymentMethod,
+      customerSupplier: entry.customerSupplier,
+      tag: entry.tag,
+      date: entry.date,
+      isGstEntry: entry.isGstEntry,
+      taxableAmount: entry.taxableAmount,
+      gstRate: entry.gstRate,
+      gstAmount: entry.gstAmount,
+      createdAt: entry.createdAt
+    };
+  }
+
+  async updateCashEntry(id: number, updates: Partial<InsertCashEntry>): Promise<CashEntry | undefined> {
+    const entry = await this.mongoStorage.updateCashEntry(this.parseId(id), updates);
+    if (!entry) return undefined;
+    
+    return {
+      id: parseInt(entry._id.toString()),
+      userId: parseInt(entry.userId.toString()),
+      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+      type: entry.type,
+      amount: entry.amount,
+      category: entry.category,
+      description: entry.description,
+      paymentMethod: entry.paymentMethod,
+      customerSupplier: entry.customerSupplier,
+      tag: entry.tag,
+      date: entry.date,
+      isGstEntry: entry.isGstEntry,
+      taxableAmount: entry.taxableAmount,
+      gstRate: entry.gstRate,
+      gstAmount: entry.gstAmount,
+      createdAt: entry.createdAt
+    };
+  }
+
+  async deleteCashEntry(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteCashEntry(this.parseId(id));
+  }
+
+  // Credit Entries
+  async getCreditEntries(): Promise<CreditEntry[]> {
+    const entries = await this.mongoStorage.getCreditEntries();
+    return entries.map(entry => ({
+      id: parseInt(entry._id.toString()),
+      userId: parseInt(entry.userId.toString()),
+      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+      creditType: entry.creditType,
+      amount: entry.amount,
+      customerSupplier: entry.customerSupplier,
+      category: entry.category,
+      date: entry.date,
+      isSettled: entry.isSettled,
+      settlementDate: entry.settlementDate,
+      settlementAmount: entry.settlementAmount,
+      remainingAmount: entry.remainingAmount,
+      paymentMethod: entry.paymentMethod,
+      description: entry.description,
+      purchaseCategory: entry.purchaseCategory,
+      stockItemId: entry.stockItemId ? parseInt(entry.stockItemId.toString()) : null,
+      quantity: entry.quantity,
+      createdAt: entry.createdAt
+    }));
+  }
+
+  async createCreditEntry(entryData: InsertCreditEntry): Promise<CreditEntry> {
+    const entry = await this.mongoStorage.createCreditEntry(entryData);
+    return {
+      id: parseInt(entry._id.toString()),
+      userId: parseInt(entry.userId.toString()),
+      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+      creditType: entry.creditType,
+      amount: entry.amount,
+      customerSupplier: entry.customerSupplier,
+      category: entry.category,
+      date: entry.date,
+      isSettled: entry.isSettled,
+      settlementDate: entry.settlementDate,
+      settlementAmount: entry.settlementAmount,
+      remainingAmount: entry.remainingAmount,
+      paymentMethod: entry.paymentMethod,
+      description: entry.description,
+      purchaseCategory: entry.purchaseCategory,
+      stockItemId: entry.stockItemId ? parseInt(entry.stockItemId.toString()) : null,
+      quantity: entry.quantity,
+      createdAt: entry.createdAt
+    };
+  }
+
+  async updateCreditEntry(id: number, updates: Partial<InsertCreditEntry>): Promise<CreditEntry | undefined> {
+    const entry = await this.mongoStorage.updateCreditEntry(this.parseId(id), updates);
+    if (!entry) return undefined;
+    
+    return {
+      id: parseInt(entry._id.toString()),
+      userId: parseInt(entry.userId.toString()),
+      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+      creditType: entry.creditType,
+      amount: entry.amount,
+      customerSupplier: entry.customerSupplier,
+      category: entry.category,
+      date: entry.date,
+      isSettled: entry.isSettled,
+      settlementDate: entry.settlementDate,
+      settlementAmount: entry.settlementAmount,
+      remainingAmount: entry.remainingAmount,
+      paymentMethod: entry.paymentMethod,
+      description: entry.description,
+      purchaseCategory: entry.purchaseCategory,
+      stockItemId: entry.stockItemId ? parseInt(entry.stockItemId.toString()) : null,
+      quantity: entry.quantity,
+      createdAt: entry.createdAt
+    };
+  }
+
+  async deleteCreditEntry(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteCreditEntry(this.parseId(id));
+  }
+
+  // Business Drivers
+  async getBusinessDrivers(): Promise<BusinessDriver[]> {
+    const drivers = await this.mongoStorage.getBusinessDrivers();
+    return drivers.map(driver => ({
+      id: parseInt(driver._id.toString()),
+      userId: parseInt(driver.userId.toString()),
+      businessProfileId: driver.businessProfileId ? parseInt(driver.businessProfileId.toString()) : null,
+      date: driver.date,
+      newCustomers: driver.newCustomers,
+      returningCustomers: driver.returningCustomers,
+      customerFeedback: driver.customerFeedback,
+      complaintsIssues: driver.complaintsIssues,
+      totalOrders: driver.totalOrders,
+      averageOrderValue: driver.averageOrderValue,
+      cancelledOrders: driver.cancelledOrders,
+      bulkOrders: driver.bulkOrders,
+      totalInquiries: driver.totalInquiries,
+      inquirySource: driver.inquirySource,
+      followUpsMade: driver.followUpsMade,
+      conversionRate: driver.conversionRate,
+      notes: driver.notes,
+      createdAt: driver.createdAt,
+      updatedAt: driver.updatedAt
+    }));
+  }
+
+  async createBusinessDriver(driverData: InsertBusinessDriver): Promise<BusinessDriver> {
+    const driver = await this.mongoStorage.createBusinessDriver(driverData);
+    return {
+      id: parseInt(driver._id.toString()),
+      userId: parseInt(driver.userId.toString()),
+      businessProfileId: driver.businessProfileId ? parseInt(driver.businessProfileId.toString()) : null,
+      date: driver.date,
+      newCustomers: driver.newCustomers,
+      returningCustomers: driver.returningCustomers,
+      customerFeedback: driver.customerFeedback,
+      complaintsIssues: driver.complaintsIssues,
+      totalOrders: driver.totalOrders,
+      averageOrderValue: driver.averageOrderValue,
+      cancelledOrders: driver.cancelledOrders,
+      bulkOrders: driver.bulkOrders,
+      totalInquiries: driver.totalInquiries,
+      inquirySource: driver.inquirySource,
+      followUpsMade: driver.followUpsMade,
+      conversionRate: driver.conversionRate,
+      notes: driver.notes,
+      createdAt: driver.createdAt,
+      updatedAt: driver.updatedAt
+    };
+  }
+
+  async updateBusinessDriver(id: number, updates: Partial<InsertBusinessDriver>): Promise<BusinessDriver | undefined> {
+    const driver = await this.mongoStorage.updateBusinessDriver(this.parseId(id), updates);
+    if (!driver) return undefined;
+    
+    return {
+      id: parseInt(driver._id.toString()),
+      userId: parseInt(driver.userId.toString()),
+      businessProfileId: driver.businessProfileId ? parseInt(driver.businessProfileId.toString()) : null,
+      date: driver.date,
+      newCustomers: driver.newCustomers,
+      returningCustomers: driver.returningCustomers,
+      customerFeedback: driver.customerFeedback,
+      complaintsIssues: driver.complaintsIssues,
+      totalOrders: driver.totalOrders,
+      averageOrderValue: driver.averageOrderValue,
+      cancelledOrders: driver.cancelledOrders,
+      bulkOrders: driver.bulkOrders,
+      totalInquiries: driver.totalInquiries,
+      inquirySource: driver.inquirySource,
+      followUpsMade: driver.followUpsMade,
+      conversionRate: driver.conversionRate,
+      notes: driver.notes,
+      createdAt: driver.createdAt,
+      updatedAt: driver.updatedAt
+    };
+  }
+
+  async deleteBusinessDriver(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteBusinessDriver(this.parseId(id));
+  }
+
+  // Leads
+  async getLeads(): Promise<Lead[]> {
+    const leads = await this.mongoStorage.getLeads();
+    return leads.map(lead => ({
+      id: parseInt(lead._id.toString()),
+      businessName: lead.businessName,
+      contactPerson: lead.contactPerson,
+      contactPhone: lead.contactPhone,
+      contactEmail: lead.contactEmail,
+      source: lead.source,
+      status: lead.status,
+      notes: lead.notes,
+      lastInteractionDate: lead.lastInteractionDate,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt
+    }));
+  }
+
+  async createLead(leadData: InsertLead): Promise<Lead> {
+    const lead = await this.mongoStorage.createLead(leadData);
+    return {
+      id: parseInt(lead._id.toString()),
+      businessName: lead.businessName,
+      contactPerson: lead.contactPerson,
+      contactPhone: lead.contactPhone,
+      contactEmail: lead.contactEmail,
+      source: lead.source,
+      status: lead.status,
+      notes: lead.notes,
+      lastInteractionDate: lead.lastInteractionDate,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt
+    };
+  }
+
+  async updateLead(id: number, updates: Partial<InsertLead>): Promise<Lead | undefined> {
+    const lead = await this.mongoStorage.updateLead(this.parseId(id), updates);
+    if (!lead) return undefined;
+    
+    return {
+      id: parseInt(lead._id.toString()),
+      businessName: lead.businessName,
+      contactPerson: lead.contactPerson,
+      contactPhone: lead.contactPhone,
+      contactEmail: lead.contactEmail,
+      source: lead.source,
+      status: lead.status,
+      notes: lead.notes,
+      lastInteractionDate: lead.lastInteractionDate,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt
+    };
+  }
+
+  async deleteLead(id: number): Promise<boolean> {
+    return await this.mongoStorage.deleteLead(this.parseId(id));
+  }
+
+  // Placeholder methods for CRM features not yet implemented in MongoDB
+  async convertLeadToClient(leadId: number, clientData: any): Promise<any> {
+    // Placeholder implementation
+    return null;
+  }
+
+  async getClients(): Promise<any[]> {
+    // Placeholder implementation - convert from leads or implement separate clients collection
+    return [];
+  }
+
+  async createClient(clientData: any): Promise<any> {
+    // Placeholder implementation
+    return null;
+  }
+
+  async getOnboardingProfiles(): Promise<any[]> {
+    // Placeholder implementation
+    return [];
+  }
+
+  async getOnboardingProfile(id: number): Promise<any> {
+    // Placeholder implementation
+    return null;
+  }
+
+  async updateOnboardingProfile(id: number, updates: any): Promise<any> {
+    // Placeholder implementation
+    return null;
+  }
+
+  async getActionItems(): Promise<any[]> {
+    // Placeholder implementation
+    return [];
+  }
+
+  async createActionItem(itemData: any): Promise<any> {
+    // Placeholder implementation
+    return null;
+  }
+
+  // Credit settlement method
+  async settleCreditEntry(entryId: number, settlementAmount: number, paymentMethod?: string): Promise<boolean> {
+    try {
+      const entry = await this.mongoStorage.getCreditEntries();
+      const creditEntry = entry.find(e => e._id.toString() === this.parseId(entryId));
+      if (!creditEntry) return false;
+
+      const remainingAmount = creditEntry.amount - (creditEntry.settlementAmount || 0) - settlementAmount;
+      const isFullySettled = remainingAmount <= 0;
+
+      await this.mongoStorage.updateCreditEntry(this.parseId(entryId), {
+        settlementAmount: (creditEntry.settlementAmount || 0) + settlementAmount,
+        remainingAmount: Math.max(0, remainingAmount),
+        isSettled: isFullySettled,
+        settlementDate: new Date(),
+        paymentMethod: paymentMethod
+      });
+
+      // Create corresponding cash entry
+      await this.mongoStorage.createCashEntry({
+        userId: creditEntry.userId.toString(),
+        type: creditEntry.creditType === 'sale' ? 'inflow' : 'outflow',
+        amount: settlementAmount,
+        category: `Credit Settlement - ${creditEntry.category}`,
+        description: `Settlement for ${creditEntry.customerSupplier}`,
+        paymentMethod: paymentMethod || 'Cash',
+        customerSupplier: creditEntry.customerSupplier,
+        date: new Date(),
+        isGstEntry: false
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Credit settlement failed:', error);
+      return false;
+    }
+  }
+}
+
+export const storage = new MongoDBAdapter();
+export default storage;

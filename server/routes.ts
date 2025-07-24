@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth, requireAuth, requireBusinessUser, requireAdmin } from "./auth";
-import { storage } from "./storage";
+import { storage } from "./mongodb-adapter";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
 import { generateAIInsights, generateAIPredictions, generateAIScenarios } from "./ai-insights";
 import { generateAllGenerativeInsights, generatePatternInsights, generatePredictiveScenarios, generateStrategicHypotheses, generateCrossFunctionalSynthesis, generateOpportunityInsights, type GenerativeInsight } from "./generative-insights";
