@@ -25,7 +25,7 @@ import RaiseTicket from "./RaiseTicket";
 type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing";
 
 export function DonnaApp() {
-  const { user, logoutMutation } = useAuth();
+  const { user, logoutMutation, isLoading } = useAuth();
   const { hasFeatureAccess, getAccessibleFeatures } = useFeatureAccess();
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
   const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
@@ -57,6 +57,27 @@ export function DonnaApp() {
 
   // Filter tabs based on user's feature access
   const tabs = allTabs.filter(tab => hasFeatureAccess(tab.feature));
+
+  // Debug logging for admin user
+  if (user?.role === "admin") {
+    console.log("Admin user detected:", user.username);
+    console.log("Admin feature access:", user.featureAccess);
+    console.log("Filtered tabs:", tabs.map(t => t.label));
+    console.log("Has admin_panel access:", hasFeatureAccess("admin_panel"));
+    console.log("Is loading user data:", isLoading);
+  }
+
+  // Don't render tabs until user data is fully loaded
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Loading user data...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Set initial tab to first accessible tab
   const accessibleTabs = tabs.map(tab => tab.id);
