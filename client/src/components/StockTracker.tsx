@@ -316,48 +316,50 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
         </Card>
       </div>
 
-      {/* Stock Tracker Sub-Navigation */}
-      <nav className="flex space-x-1 bg-slate-100 rounded-lg p-1 mb-6">
-        <button 
-          onClick={() => setStockSubTab("transactions")}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-            stockSubTab === "transactions" 
-              ? "bg-white text-slate-900 shadow-sm" 
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          📋 Transactions
-        </button>
-        <button 
-          onClick={() => setStockSubTab("add-item")}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-            stockSubTab === "add-item" 
-              ? "bg-white text-slate-900 shadow-sm" 
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          ➕ Add Item
-        </button>
-        <button 
-          onClick={() => setStockSubTab("inventory")}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-            stockSubTab === "inventory" 
-              ? "bg-white text-slate-900 shadow-sm" 
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          📦 Inventory View
-        </button>
-        <button 
-          onClick={() => setStockSubTab("valuation")}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-            stockSubTab === "valuation" 
-              ? "bg-white text-slate-900 shadow-sm" 
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          💰 Valuation
-        </button>
+      {/* Stock Tracker Sub-Navigation - Mobile Responsive */}
+      <nav className="bg-slate-100 rounded-lg p-1 mb-6">
+        <div className="flex space-x-1 overflow-x-auto scrollbar-hide">
+          <button 
+            onClick={() => setStockSubTab("transactions")}
+            className={`flex-shrink-0 px-2 md:px-4 py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+              stockSubTab === "transactions" 
+                ? "bg-white text-slate-900 shadow-sm" 
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            📋 Transactions
+          </button>
+          <button 
+            onClick={() => setStockSubTab("add-item")}
+            className={`flex-shrink-0 px-2 md:px-4 py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+              stockSubTab === "add-item" 
+                ? "bg-white text-slate-900 shadow-sm" 
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            ➕ Add Item
+          </button>
+          <button 
+            onClick={() => setStockSubTab("inventory")}
+            className={`flex-shrink-0 px-2 md:px-4 py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+              stockSubTab === "inventory" 
+                ? "bg-white text-slate-900 shadow-sm" 
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            📦 Inventory View
+          </button>
+          <button 
+            onClick={() => setStockSubTab("valuation")}
+            className={`flex-shrink-0 px-2 md:px-4 py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+              stockSubTab === "valuation" 
+                ? "bg-white text-slate-900 shadow-sm" 
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            💰 Valuation
+          </button>
+        </div>
       </nav>
 
       {/* Tab Content */}

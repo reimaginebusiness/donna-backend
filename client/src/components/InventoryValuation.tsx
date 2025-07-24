@@ -197,31 +197,31 @@ export function InventoryValuation() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">Inventory Valuation</h2>
-          <p className="text-slate-600">Real-time inventory value analysis and reporting</p>
+    <div className="p-3 md:p-6 space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex-1">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900">Inventory Valuation</h2>
+          <p className="text-sm md:text-base text-slate-600">Real-time inventory value analysis and reporting</p>
         </div>
         <Button 
           onClick={exportToCSV} 
           disabled={isExporting}
-          className="gap-2"
+          className="gap-2 w-full sm:w-auto"
         >
           <Download className="h-4 w-4" />
           {isExporting ? "Generating..." : "Export Report"}
         </Button>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Summary Cards - Mobile Responsive */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Value</CardTitle>
-            <TrendingUp className="h-4 w-4 text-green-600" />
+            <CardTitle className="text-xs md:text-sm font-medium">Total Value</CardTitle>
+            <TrendingUp className="h-3 w-3 md:h-4 md:w-4 text-green-600" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+          <CardContent className="p-3 md:p-6">
+            <div className="text-lg md:text-2xl font-bold text-green-600">
               {formatCurrency(valuation.totalValue)}
             </div>
             <p className="text-xs text-slate-600">Current inventory worth</p>
@@ -230,11 +230,11 @@ export function InventoryValuation() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Items</CardTitle>
-            <Package className="h-4 w-4 text-blue-600" />
+            <CardTitle className="text-xs md:text-sm font-medium">Total Items</CardTitle>
+            <Package className="h-3 w-3 md:h-4 md:w-4 text-blue-600" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
+          <CardContent className="p-3 md:p-6">
+            <div className="text-lg md:text-2xl font-bold text-blue-600">
               {valuation.totalItems}
             </div>
             <p className="text-xs text-slate-600">Unique products</p>
@@ -243,11 +243,11 @@ export function InventoryValuation() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Low Stock</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-orange-600" />
+            <CardTitle className="text-xs md:text-sm font-medium">Low Stock</CardTitle>
+            <AlertTriangle className="h-3 w-3 md:h-4 md:w-4 text-orange-600" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
+          <CardContent className="p-3 md:p-6">
+            <div className="text-lg md:text-2xl font-bold text-orange-600">
               {valuation.lowStockItems}
             </div>
             <p className="text-xs text-slate-600">Items need restocking</p>
@@ -256,11 +256,11 @@ export function InventoryValuation() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Overstock</CardTitle>
-            <TrendingDown className="h-4 w-4 text-red-600" />
+            <CardTitle className="text-xs md:text-sm font-medium">Overstock</CardTitle>
+            <TrendingDown className="h-3 w-3 md:h-4 md:w-4 text-red-600" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+          <CardContent className="p-3 md:p-6">
+            <div className="text-lg md:text-2xl font-bold text-red-600">
               {valuation.overstockItems}
             </div>
             <p className="text-xs text-slate-600">Items overstocked</p>
@@ -277,18 +277,18 @@ export function InventoryValuation() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {valuation.categoryBreakdown.map((category, index) => (
-              <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                <div className="flex items-center gap-3">
-                  <Badge variant="outline">{category.category}</Badge>
-                  <span className="text-sm text-slate-600">
+              <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 border rounded-lg gap-2">
+                <div className="flex items-center gap-2 md:gap-3">
+                  <Badge variant="outline" className="text-xs">{category.category}</Badge>
+                  <span className="text-xs md:text-sm text-slate-600">
                     {category.items} item{category.items !== 1 ? 's' : ''}
                   </span>
                 </div>
                 <div className="text-right">
-                  <div className="font-semibold">{formatCurrency(category.value)}</div>
-                  <div className="text-sm text-slate-600">{category.percentage.toFixed(1)}%</div>
+                  <div className="font-semibold text-sm md:text-base">{formatCurrency(category.value)}</div>
+                  <div className="text-xs md:text-sm text-slate-600">{category.percentage.toFixed(1)}%</div>
                 </div>
               </div>
             ))}
@@ -305,7 +305,59 @@ export function InventoryValuation() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Mobile-friendly cards for small screens */}
+          <div className="md:hidden space-y-3">
+            {items
+              .sort((a, b) => {
+                const aValue = parseFloat(a.currentStock) * parseFloat(a.unitPrice);
+                const bValue = parseFloat(b.currentStock) * parseFloat(b.unitPrice);
+                return bValue - aValue;
+              })
+              .map((item) => {
+                const currentStock = parseFloat(item.currentStock);
+                const unitPrice = parseFloat(item.unitPrice);
+                const totalValue = currentStock * unitPrice;
+                const minStock = parseFloat(item.minStock);
+                const maxStock = parseFloat(item.maxStock);
+                
+                let stockStatus = "Normal";
+                let statusColor = "bg-green-100 text-green-800";
+                
+                if (currentStock <= minStock && minStock > 0) {
+                  stockStatus = "Low Stock";
+                  statusColor = "bg-orange-100 text-orange-800";
+                } else if (currentStock >= maxStock && maxStock > 0) {
+                  stockStatus = "Overstock";
+                  statusColor = "bg-red-100 text-red-800";
+                }
+
+                return (
+                  <div key={item.id} className="border rounded-lg p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="font-medium text-sm">{item.name}</div>
+                      <Badge variant="outline" className={`text-xs ${statusColor}`}>
+                        {stockStatus}
+                      </Badge>
+                    </div>
+                    <div className="text-xs text-slate-600">{item.category} • {item.unit}</div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-slate-500">Stock:</span> {currentStock}
+                      </div>
+                      <div>
+                        <span className="text-slate-500">Unit Price:</span> {formatCurrency(unitPrice)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold text-sm">{formatCurrency(totalValue)}</div>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+
+          {/* Desktop table for larger screens */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
