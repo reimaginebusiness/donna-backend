@@ -299,18 +299,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/transactions", requireAuth, async (req, res) => {
     try {
-      const transaction = insertTransactionSchema.parse({
+      const transactionData = {
         ...req.body,
         userId: (req as any).user.id
-      });
+      };
       
       // Calculate total value for stock-in transactions with rate
-      if (transaction.type === 'in' && transaction.rate && transaction.quantity) {
-        const rate = parseFloat(transaction.rate);
-        const quantity = parseFloat(transaction.quantity);
-        transaction.totalValue = (rate * quantity).toFixed(2);
+      if (transactionData.type === 'in' && transactionData.rate && transactionData.quantity) {
+        const rate = parseFloat(transactionData.rate);
+        const quantity = parseFloat(transactionData.quantity);
+        transactionData.totalValue = (rate * quantity).toFixed(2);
       }
       
+      const transaction = insertTransactionSchema.parse(transactionData);
       const newTransaction = await storage.createTransaction(transaction);
       res.status(201).json(newTransaction);
     } catch (error) {
@@ -324,15 +325,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/transactions/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const transaction = insertTransactionSchema.partial().parse(req.body);
+      const transactionData = { ...req.body };
       
       // Calculate total value for stock-in transactions with rate
-      if (transaction.type === 'in' && transaction.rate && transaction.quantity) {
-        const rate = parseFloat(transaction.rate);
-        const quantity = parseFloat(transaction.quantity);
-        transaction.totalValue = (rate * quantity).toFixed(2);
+      if (transactionData.type === 'in' && transactionData.rate && transactionData.quantity) {
+        const rate = parseFloat(transactionData.rate);
+        const quantity = parseFloat(transactionData.quantity);
+        transactionData.totalValue = (rate * quantity).toFixed(2);
       }
       
+      const transaction = insertTransactionSchema.partial().parse(transactionData);
       const updatedTransaction = await storage.updateTransaction(id, transaction);
       if (!updatedTransaction) {
         return res.status(404).json({ message: "Transaction not found" });

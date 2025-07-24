@@ -364,6 +364,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
   lastLogin: true,
+  featureAccess: true,
 }).extend({
   username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Invalid email address"),
@@ -377,6 +378,8 @@ export const insertBusinessProfileSchema = createInsertSchema(businessProfiles).
   id: true,
   createdAt: true,
   updatedAt: true,
+  lastInteraction: true,
+  nextFollowUpDate: true,
 }).extend({
   businessName: z.string().min(1, "Business name is required"),
   onboardingStatus: z.enum(["not_started", "in_progress", "completed", "blocked"]).default("not_started"),
@@ -399,8 +402,10 @@ export const insertTransactionSchema = createInsertSchema(transactions).omit({
     z.date(),
     z.string().transform(val => new Date(val))
   ]).optional(),
-  rate: z.string().optional().transform(str => str ? str : null),
+  rate: z.string().nullable().optional(),
   quantity: z.string().min(1, "Quantity is required"),
+  type: z.enum(["in", "out"]),
+  itemId: z.number(),
 });
 
 export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
