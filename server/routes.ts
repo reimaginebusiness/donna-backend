@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { setupAuth, requireAuth, requireBusinessUser, requireAdmin } from "./auth";
 import { storage } from "./storage";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
 import { generateAIInsights, generateAIPredictions, generateAIScenarios } from "./ai-insights";
@@ -10,6 +11,8 @@ import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySche
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication first
+  setupAuth(app);
   // Health check endpoint
   app.get("/api/health", async (req, res) => {
     try {
@@ -33,10 +36,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Inventory Items Routes
-  app.get("/api/inventory", async (req, res) => {
+  // Admin Routes
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
-      const items = await storage.getInventoryItems();
+      const users = await storage.getUsers();
+      res.json(users);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.put("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updatedUser = await storage.updateUser(id, req.body);
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(updatedUser);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
+  app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteUser(id);
+      if (!success) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  // Business Profile Routes
+  app.get("/api/business-profiles", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const profiles = await storage.getBusinessProfiles(userId);
+      res.json(profiles);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch business profiles" });
+    }
+  });
+
+  app.post("/api/business-profiles", requireAuth, async (req, res) => {
+    try {
+      const profileData = {
+        ...req.body,
+        userId: (req as any).user.id
+      };
+      const newProfile = await storage.createBusinessProfile(profileData);
+      res.status(201).json(newProfile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create business profile" });
+    }
+  });
+
+  app.put("/api/business-profiles/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updatedProfile = await storage.updateBusinessProfile(id, req.body);
+      if (!updatedProfile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      res.json(updatedProfile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update business profile" });
+    }
+  });
+
+  // Inventory Items Routes (protected)
+  app.get("/api/inventory", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const items = await storage.getInventoryItems(userId);
       res.json(items);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch inventory items" });
@@ -56,9 +133,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/inventory", async (req, res) => {
+  app.post("/api/inventory", requireAuth, async (req, res) => {
     try {
-      const item = insertInventoryItemSchema.parse(req.body);
+      const item = insertInventoryItemSchema.parse({
+        ...req.body,
+        userId: (req as any).user.id
+      });
       const newItem = await storage.createInventoryItem(item);
       res.status(201).json(newItem);
     } catch (error) {
@@ -99,10 +179,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Transactions Routes
-  app.get("/api/transactions", async (req, res) => {
+  // Transactions Routes (protected)
+  app.get("/api/transactions", requireAuth, async (req, res) => {
     try {
-      const transactions = await storage.getTransactions();
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const transactions = await storage.getTransactions(userId);
       res.json(transactions);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch transactions" });
@@ -119,9 +200,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/transactions", async (req, res) => {
+  app.post("/api/transactions", requireAuth, async (req, res) => {
     try {
-      const transaction = insertTransactionSchema.parse(req.body);
+      const transaction = insertTransactionSchema.parse({
+        ...req.body,
+        userId: (req as any).user.id
+      });
       
       // Calculate total value for stock-in transactions with rate
       if (transaction.type === 'in' && transaction.rate && transaction.quantity) {

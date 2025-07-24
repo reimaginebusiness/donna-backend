@@ -1,46 +1,190 @@
-import { inventoryItems, transactions, cashEntries, creditEntries, businessDrivers, type InventoryItem, type Transaction, type CashEntry, type CreditEntry, type BusinessDriver, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry, type InsertCreditEntry, type InsertBusinessDriver } from "@shared/schema";
+import { users, businessProfiles, inventoryItems, transactions, cashEntries, creditEntries, businessDrivers, type User, type BusinessProfile, type InventoryItem, type Transaction, type CashEntry, type CreditEntry, type BusinessDriver, type InsertUser, type InsertBusinessProfile, type InsertInventoryItem, type InsertTransaction, type InsertCashEntry, type InsertCreditEntry, type InsertBusinessDriver } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc } from "drizzle-orm";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import createMemoryStore from "memorystore";
+
+const PostgresSessionStore = connectPg(session);
+const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
+  // Session store
+  sessionStore: session.SessionStore;
+  
+  // Users
+  getAllUsers(): Promise<User[]>;
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
+  updateUserLastLogin(id: number): Promise<void>;
+  deleteUser(id: number): Promise<boolean>;
+  
+  // Business Profiles
+  getBusinessProfiles(userId?: number): Promise<BusinessProfile[]>;
+  getBusinessProfile(id: number): Promise<BusinessProfile | undefined>;
+  getUserBusinessProfile(userId: number): Promise<BusinessProfile | undefined>;
+  createBusinessProfile(profile: InsertBusinessProfile): Promise<BusinessProfile>;
+  updateBusinessProfile(id: number, profile: Partial<InsertBusinessProfile>): Promise<BusinessProfile | undefined>;
+  deleteBusinessProfile(id: number): Promise<boolean>;
+  
   // Inventory Items
-  getInventoryItems(): Promise<InventoryItem[]>;
+  getInventoryItems(userId?: number): Promise<InventoryItem[]>;
   getInventoryItem(id: number): Promise<InventoryItem | undefined>;
   createInventoryItem(item: InsertInventoryItem): Promise<InventoryItem>;
   updateInventoryItem(id: number, item: Partial<InsertInventoryItem>): Promise<InventoryItem | undefined>;
   deleteInventoryItem(id: number): Promise<boolean>;
   
   // Transactions
-  getTransactions(): Promise<Transaction[]>;
+  getTransactions(userId?: number): Promise<Transaction[]>;
   getTransactionsByItem(itemId: number): Promise<Transaction[]>;
   createTransaction(transaction: InsertTransaction): Promise<Transaction>;
   updateTransaction(id: number, transaction: Partial<InsertTransaction>): Promise<Transaction | undefined>;
   deleteTransaction(id: number): Promise<boolean>;
   
   // Cash Entries
-  getCashEntries(): Promise<CashEntry[]>;
+  getCashEntries(userId?: number): Promise<CashEntry[]>;
   createCashEntry(entry: InsertCashEntry): Promise<CashEntry>;
   updateCashEntry(id: number, entry: Partial<InsertCashEntry>): Promise<CashEntry | undefined>;
   deleteCashEntry(id: number): Promise<boolean>;
   
   // Credit Entries
-  getCreditEntries(): Promise<CreditEntry[]>;
+  getCreditEntries(userId?: number): Promise<CreditEntry[]>;
   createCreditEntry(entry: InsertCreditEntry): Promise<CreditEntry>;
   updateCreditEntry(id: number, entry: Partial<InsertCreditEntry>): Promise<CreditEntry | undefined>;
   settleCreditEntry(id: number, settlementData: { settlementDate: Date; settlementAmount: number; paymentMethod: string; }): Promise<CreditEntry | undefined>;
   deleteCreditEntry(id: number): Promise<boolean>;
   
   // Business Drivers
-  getBusinessDrivers(): Promise<BusinessDriver[]>;
+  getBusinessDrivers(userId?: number): Promise<BusinessDriver[]>;
   createBusinessDriver(driver: InsertBusinessDriver): Promise<BusinessDriver>;
   updateBusinessDriver(id: number, driver: Partial<InsertBusinessDriver>): Promise<BusinessDriver | undefined>;
   deleteBusinessDriver(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
+  sessionStore: session.SessionStore;
+
+  constructor() {
+    // Check if we have a pool in the db object; if not, use a different session store
+    try {
+      if ((db as any).pool) {
+        this.sessionStore = new PostgresSessionStore({ 
+          pool: (db as any).pool, 
+          createTableIfMissing: true 
+        });
+      } else {
+        // For serverless databases without pool, use memory store
+        this.sessionStore = new MemoryStore({
+          checkPeriod: 86400000, // prune expired entries every 24h
+        });
+      }
+    } catch (error) {
+      console.log('Using memory session store');
+      this.sessionStore = new MemoryStore({
+        checkPeriod: 86400000,
+      });
+    }
+  }
+
+  // Users
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(asc(users.username));
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db
+      .insert(users)
+      .values(user as any)
+      .returning();
+    return newUser;
+  }
+
+  async updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ ...user, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser || undefined;
+  }
+
+  async updateUserLastLogin(id: number): Promise<void> {
+    await db
+      .update(users)
+      .set({ lastLogin: new Date() })
+      .where(eq(users.id, id));
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    const result = await db.delete(users).where(eq(users.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Business Profiles
+  async getBusinessProfiles(userId?: number): Promise<BusinessProfile[]> {
+    let query = db.select().from(businessProfiles);
+    if (userId) {
+      query = query.where(eq(businessProfiles.userId, userId));
+    }
+    return await query.orderBy(asc(businessProfiles.businessName));
+  }
+
+  async getBusinessProfile(id: number): Promise<BusinessProfile | undefined> {
+    const [profile] = await db.select().from(businessProfiles).where(eq(businessProfiles.id, id));
+    return profile || undefined;
+  }
+
+  async getUserBusinessProfile(userId: number): Promise<BusinessProfile | undefined> {
+    const [profile] = await db.select().from(businessProfiles).where(eq(businessProfiles.userId, userId));
+    return profile || undefined;
+  }
+
+  async createBusinessProfile(profile: InsertBusinessProfile): Promise<BusinessProfile> {
+    const [newProfile] = await db
+      .insert(businessProfiles)
+      .values(profile as any)
+      .returning();
+    return newProfile;
+  }
+
+  async updateBusinessProfile(id: number, profile: Partial<InsertBusinessProfile>): Promise<BusinessProfile | undefined> {
+    const [updatedProfile] = await db
+      .update(businessProfiles)
+      .set({ ...profile, updatedAt: new Date() })
+      .where(eq(businessProfiles.id, id))
+      .returning();
+    return updatedProfile || undefined;
+  }
+
+  async deleteBusinessProfile(id: number): Promise<boolean> {
+    const result = await db.delete(businessProfiles).where(eq(businessProfiles.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
   // Inventory Items
-  async getInventoryItems(): Promise<InventoryItem[]> {
-    return await db.select().from(inventoryItems).orderBy(asc(inventoryItems.name));
+  async getInventoryItems(userId?: number): Promise<InventoryItem[]> {
+    let query = db.select().from(inventoryItems);
+    if (userId) {
+      query = query.where(eq(inventoryItems.userId, userId));
+    }
+    return await query.orderBy(asc(inventoryItems.name));
   }
 
   async getInventoryItem(id: number): Promise<InventoryItem | undefined> {
@@ -71,8 +215,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Transactions
-  async getTransactions(): Promise<Transaction[]> {
-    return await db.select().from(transactions).orderBy(desc(transactions.createdAt));
+  async getTransactions(userId?: number): Promise<Transaction[]> {
+    let query = db.select().from(transactions);
+    if (userId) {
+      query = query.where(eq(transactions.userId, userId));
+    }
+    return await query.orderBy(desc(transactions.createdAt));
   }
 
   async getTransactionsByItem(itemId: number): Promise<Transaction[]> {
@@ -194,8 +342,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Cash Entries
-  async getCashEntries(): Promise<CashEntry[]> {
-    return await db.select().from(cashEntries).orderBy(desc(cashEntries.date));
+  async getCashEntries(userId?: number): Promise<CashEntry[]> {
+    let query = db.select().from(cashEntries);
+    if (userId) {
+      query = query.where(eq(cashEntries.userId, userId));
+    }
+    return await query.orderBy(desc(cashEntries.date));
   }
 
   async createCashEntry(entry: InsertCashEntry): Promise<CashEntry> {
@@ -221,8 +373,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Credit Entries
-  async getCreditEntries(): Promise<CreditEntry[]> {
-    return await db.select().from(creditEntries).orderBy(desc(creditEntries.createdAt));
+  async getCreditEntries(userId?: number): Promise<CreditEntry[]> {
+    let query = db.select().from(creditEntries);
+    if (userId) {
+      query = query.where(eq(creditEntries.userId, userId));
+    }
+    return await query.orderBy(desc(creditEntries.createdAt));
   }
 
   async createCreditEntry(entry: InsertCreditEntry): Promise<CreditEntry> {
@@ -300,9 +456,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Business Drivers
-  async getBusinessDrivers(): Promise<BusinessDriver[]> {
+  async getBusinessDrivers(userId?: number): Promise<BusinessDriver[]> {
     try {
-      return await db.select().from(businessDrivers).orderBy(desc(businessDrivers.date));
+      let query = db.select().from(businessDrivers);
+      if (userId) {
+        query = query.where(eq(businessDrivers.userId, userId));
+      }
+      return await query.orderBy(desc(businessDrivers.date));
     } catch (error) {
       console.error('Error fetching business drivers:', error);
       return [];

@@ -5,6 +5,8 @@ import { z } from "zod";
 
 export const inventoryItems = pgTable("inventory_items", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id),
+  businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   name: text("name").notNull(),
   category: text("category").notNull(),
   unit: text("unit").notNull(),
@@ -17,6 +19,8 @@ export const inventoryItems = pgTable("inventory_items", {
 
 export const transactions = pgTable("transactions", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id),
+  businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   itemId: integer("item_id").references(() => inventoryItems.id),
   type: text("type").notNull(), // 'in' or 'out'
   quantity: decimal("quantity", { precision: 10, scale: 2 }).notNull(),
@@ -29,6 +33,8 @@ export const transactions = pgTable("transactions", {
 
 export const cashEntries = pgTable("cash_entries", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id),
+  businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   type: text("type").notNull(), // 'inflow' or 'outflow'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   category: text("category").notNull(),
@@ -49,6 +55,8 @@ export const cashEntries = pgTable("cash_entries", {
 
 export const creditEntries = pgTable("credit_entries", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id),
+  businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   creditType: text("credit_type").notNull(), // 'sale' (receivable) or 'purchase' (payable)
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   customerSupplier: text("customer_supplier").notNull(),
@@ -69,8 +77,56 @@ export const creditEntries = pgTable("credit_entries", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Users table for authentication and role management
+export const users = pgTable("users", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(), // hashed
+  role: text("role").notNull().default("business_user"), // 'admin', 'business_user', 'viewer'
+  isActive: boolean("is_active").notNull().default(true),
+  emailVerified: boolean("email_verified").default(false),
+  emailVerificationToken: text("email_verification_token"),
+  passwordResetToken: text("password_reset_token"),
+  passwordResetExpires: timestamp("password_reset_expires"),
+  lastLogin: timestamp("last_login"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Business profiles for each user
+export const businessProfiles = pgTable("business_profiles", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  businessName: text("business_name").notNull(),
+  businessType: text("business_type"), // 'retail', 'service', 'manufacturing', etc.
+  contactPerson: text("contact_person"),
+  phone: text("phone"),
+  address: text("address"),
+  gstNumber: text("gst_number"),
+  panNumber: text("pan_number"),
+  
+  // Business characteristics for AI insights
+  businessTraits: text("business_traits"), // JSON string with traits like manual_register, excel_user, etc.
+  pricingKnowledge: text("pricing_knowledge").default("basic"), // 'none', 'basic', 'advanced'
+  cashControlLevel: text("cash_control_level").default("basic"), // 'poor', 'basic', 'good', 'excellent'
+  receivablesTracking: text("receivables_tracking").default("manual"), // 'none', 'manual', 'digital'
+  
+  // Onboarding status
+  onboardingStatus: text("onboarding_status").default("not_started"), // 'not_started', 'in_progress', 'completed', 'blocked'
+  onboardingChecklist: text("onboarding_checklist"), // JSON string with checklist items
+  nextFollowUpDate: timestamp("next_followup_date"),
+  lastInteraction: timestamp("last_interaction"),
+  onboardingNotes: text("onboarding_notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const businessDrivers = pgTable("business_drivers", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id),
+  businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   date: timestamp("date").notNull(),
   
   // Customers
@@ -99,25 +155,116 @@ export const businessDrivers = pgTable("business_drivers", {
 });
 
 // Relations
-export const inventoryItemsRelations = relations(inventoryItems, ({ many }) => ({
+export const usersRelations = relations(users, ({ many }) => ({
+  businessProfiles: many(businessProfiles),
+  inventoryItems: many(inventoryItems),
+  transactions: many(transactions),
+  cashEntries: many(cashEntries),
+  creditEntries: many(creditEntries),
+  businessDrivers: many(businessDrivers),
+}));
+
+export const businessProfilesRelations = relations(businessProfiles, ({ one, many }) => ({
+  user: one(users, {
+    fields: [businessProfiles.userId],
+    references: [users.id],
+  }),
+  inventoryItems: many(inventoryItems),
+  transactions: many(transactions),
+  cashEntries: many(cashEntries),
+  creditEntries: many(creditEntries),
+  businessDrivers: many(businessDrivers),
+}));
+
+export const inventoryItemsRelations = relations(inventoryItems, ({ one, many }) => ({
+  user: one(users, {
+    fields: [inventoryItems.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [inventoryItems.businessProfileId],
+    references: [businessProfiles.id],
+  }),
   transactions: many(transactions),
 }));
 
 export const transactionsRelations = relations(transactions, ({ one }) => ({
+  user: one(users, {
+    fields: [transactions.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [transactions.businessProfileId],
+    references: [businessProfiles.id],
+  }),
   item: one(inventoryItems, {
     fields: [transactions.itemId],
     references: [inventoryItems.id],
   }),
 }));
 
+export const cashEntriesRelations = relations(cashEntries, ({ one }) => ({
+  user: one(users, {
+    fields: [cashEntries.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [cashEntries.businessProfileId],
+    references: [businessProfiles.id],
+  }),
+}));
+
 export const creditEntriesRelations = relations(creditEntries, ({ one }) => ({
+  user: one(users, {
+    fields: [creditEntries.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [creditEntries.businessProfileId],
+    references: [businessProfiles.id],
+  }),
   stockItem: one(inventoryItems, {
     fields: [creditEntries.stockItemId],
     references: [inventoryItems.id],
   }),
 }));
 
+export const businessDriversRelations = relations(businessDrivers, ({ one }) => ({
+  user: one(users, {
+    fields: [businessDrivers.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [businessDrivers.businessProfileId],
+    references: [businessProfiles.id],
+  }),
+}));
+
 // Insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastLogin: true,
+}).extend({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.enum(["admin", "business_user", "viewer"]).default("business_user"),
+});
+
+export const insertBusinessProfileSchema = createInsertSchema(businessProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  businessName: z.string().min(1, "Business name is required"),
+  onboardingStatus: z.enum(["not_started", "in_progress", "completed", "blocked"]).default("not_started"),
+  pricingKnowledge: z.enum(["none", "basic", "advanced"]).default("basic"),
+  cashControlLevel: z.enum(["poor", "basic", "good", "excellent"]).default("basic"),
+  receivablesTracking: z.enum(["none", "manual", "digital"]).default("manual"),
+});
+
 export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({
   id: true,
   createdAt: true,
@@ -192,12 +339,16 @@ export const insertBusinessDriverSchema = z.object({
 });
 
 // Types
+export type User = typeof users.$inferSelect;
+export type BusinessProfile = typeof businessProfiles.$inferSelect;
 export type InventoryItem = typeof inventoryItems.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type CashEntry = typeof cashEntries.$inferSelect;
 export type CreditEntry = typeof creditEntries.$inferSelect;
 export type BusinessDriver = typeof businessDrivers.$inferSelect;
 
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertBusinessProfile = z.infer<typeof insertBusinessProfileSchema>;
 export type InsertInventoryItem = z.infer<typeof insertInventoryItemSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type InsertCashEntry = z.infer<typeof insertCashEntrySchema>;

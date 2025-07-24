@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { AgentDashboard } from "./AgentDashboard";
 import { DailyEntries } from "./DailyEntries";
 import { StockTracker } from "./StockTracker";
@@ -8,12 +9,17 @@ import { BusinessDrivers } from "./BusinessDrivers";
 import { GenerativeInsights } from "./GenerativeInsights";
 import { GenerativeDashboards } from "./GenerativeDashboards";
 import { ChatBotToggle } from "./ChatBot";
+import AdminPanel from "./AdminPanel";
+import AIAgentTesting from "./AIAgentTesting";
 import { Button } from "@/components/ui/button";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield } from "lucide-react";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing";
 
 export function DonnaApp() {
+  const { user, logoutMutation } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
   const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
     start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
@@ -25,7 +31,7 @@ export function DonnaApp() {
     setCurrentDateRange(dateRange);
   };
 
-  const tabs = [
+  const coreTabs = [
     { id: "daily-entries", label: "Daily Entries", icon: Edit },
     { id: "stock-tracker", label: "Stock Tracker", icon: Package },
     { id: "cash-pulse", label: "Cash Pulse", icon: TrendingUp },
@@ -36,13 +42,60 @@ export function DonnaApp() {
     { id: "ai-dashboards", label: "AI Dashboards", icon: Target },
   ] as const;
 
+  const adminTabs = [
+    { id: "admin-panel", label: "Admin Panel", icon: Shield },
+    { id: "ai-testing", label: "AI Testing", icon: TestTube },
+  ] as const;
+
+  const tabs = user?.role === "admin" ? [...coreTabs, ...adminTabs] : coreTabs;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">The Donna</h1>
-          <p className="text-xl text-slate-600">Reimagine business</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold text-slate-900 mb-2">The Donna</h1>
+            <p className="text-xl text-slate-600">Reimagine business</p>
+          </div>
+          <div className="flex items-center gap-4">
+            {user && (
+              <>
+                <div className="text-right">
+                  <p className="text-sm font-medium text-gray-900">{user.username}</p>
+                  <Badge variant={user.role === "admin" ? "destructive" : "default"}>
+                    {user.role}
+                  </Badge>
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="icon">
+                      <User className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem disabled>
+                      <User className="mr-2 h-4 w-4" />
+                      {user.email}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem disabled>
+                      <Settings className="mr-2 h-4 w-4" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem 
+                      onClick={() => logoutMutation.mutate()}
+                      disabled={logoutMutation.isPending}
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Navigation */}
@@ -75,6 +128,14 @@ export function DonnaApp() {
           {activeTab === "business-drivers" && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
           {activeTab === "generative-insights" && <GenerativeInsights />}
           {activeTab === "ai-dashboards" && <GenerativeDashboards />}
+
+          {activeTab === "admin-panel" && user?.role === "admin" && (
+            <AdminPanel />
+          )}
+
+          {activeTab === "ai-testing" && user?.role === "admin" && (
+            <AIAgentTesting />
+          )}
         </div>
       </div>
       
