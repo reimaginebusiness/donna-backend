@@ -45,30 +45,24 @@ export function TrendAnalysisNew({ cashEntries, creditEntries, inventory, transa
   // Fetch AI data only when specific tabs are active
   const { data: aiInsights, isLoading: insightsLoading } = useQuery({
     queryKey: ['ai-insights', selectedTimeframe],
-    queryFn: () => apiRequest('/api/ai/trend-insights', {
-      method: 'POST',
-      body: JSON.stringify({ timeframe: selectedTimeframe })
-    }).then(res => res.json()).then(data => data.insights),
+    queryFn: () => apiRequest('POST', '/api/ai/trend-insights', { timeframe: selectedTimeframe })
+      .then(res => res.json()).then(data => data.insights),
     enabled: activeTab === 'ai-insights',
     staleTime: 5 * 60 * 1000
   });
 
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery({
     queryKey: ['ai-predictions', selectedTimeframe],
-    queryFn: () => apiRequest('/api/ai/predictions', {
-      method: 'POST',
-      body: JSON.stringify({ timeframe: selectedTimeframe })
-    }).then(res => res.json()).then(data => data.predictions),
+    queryFn: () => apiRequest('POST', '/api/ai/predictions', { timeframe: selectedTimeframe })
+      .then(res => res.json()).then(data => data.predictions),
     enabled: activeTab === 'predictions',
     staleTime: 5 * 60 * 1000
   });
 
   const { data: aiScenarios, isLoading: scenariosLoading } = useQuery({
     queryKey: ['ai-scenarios', selectedTimeframe],
-    queryFn: () => apiRequest('/api/ai/scenarios', {
-      method: 'POST',
-      body: JSON.stringify({ timeframe: selectedTimeframe })
-    }).then(res => res.json()).then(data => data.scenarios),
+    queryFn: () => apiRequest('POST', '/api/ai/scenarios', { timeframe: selectedTimeframe })
+      .then(res => res.json()).then(data => data.scenarios),
     enabled: activeTab === 'scenarios',
     staleTime: 5 * 60 * 1000
   });
