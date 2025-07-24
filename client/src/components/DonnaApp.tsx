@@ -117,34 +117,42 @@ export function DonnaApp() {
                   <DropdownMenuLabel>Account Settings</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   
-                  <Dialog open={userManagementOpen} onOpenChange={setUserManagementOpen}>
-                    <DialogTrigger asChild>
-                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                        <UserPlus className="mr-2 h-4 w-4" />
-                        Add Users
-                      </DropdownMenuItem>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
-                      <UserManagement onClose={() => setUserManagementOpen(false)} />
-                    </DialogContent>
-                  </Dialog>
+                  {/* Admin-only features */}
+                  {user.role === "admin" && (
+                    <>
+                      <Dialog open={userManagementOpen} onOpenChange={setUserManagementOpen}>
+                        <DialogTrigger asChild>
+                          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            Add Users
+                          </DropdownMenuItem>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+                          <UserManagement onClose={() => setUserManagementOpen(false)} />
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <Dialog open={ticketRaiseOpen} onOpenChange={setTicketRaiseOpen}>
+                        <DialogTrigger asChild>
+                          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Raise Ticket
+                          </DropdownMenuItem>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+                          <RaiseTicket onClose={() => setTicketRaiseOpen(false)} />
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
                   
+                  {/* Available to all users */}
                   <DropdownMenuItem onClick={() => setActiveTab("account-settings")}>
                     <Settings className="mr-2 h-4 w-4" />
                     Account Settings
                   </DropdownMenuItem>
-                  
-                  <Dialog open={ticketRaiseOpen} onOpenChange={setTicketRaiseOpen}>
-                    <DialogTrigger asChild>
-                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        Raise Ticket
-                      </DropdownMenuItem>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
-                      <RaiseTicket onClose={() => setTicketRaiseOpen(false)} />
-                    </DialogContent>
-                  </Dialog>
                   
                   <DropdownMenuSeparator />
                   

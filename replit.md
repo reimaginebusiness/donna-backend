@@ -65,6 +65,16 @@ The Donna is a comprehensive business management application built with modern f
   - AI Dashboard Builder: Custom business intelligence dashboards with AI templates
   - AI Agent Training: Real OpenAI API integration with four trained business personalities
 
+### July 24, 2025 - Account Settings Consolidation & Role-Based UI
+- **Streamlined Account Settings**: Consolidated all account management into single interface with 7 specified fields:
+  - Company name and logo upload with preview/remove functionality
+  - Username, email, phone number, and address fields
+  - Separate password change section with secure visibility toggles
+- **Company Branding Removal**: Removed separate company branding dialog from settings dropdown menu
+- **Role-Based Settings Access**: Admin users see additional options (Add Users, Raise Ticket) while regular users see only Account Settings
+- **Unified User Experience**: Both admin and regular users now use the same comprehensive account settings form
+- **Clean UI**: Removed unused imports and components, maintaining clean codebase with proper TypeScript compliance
+
 ### July 24, 2025 - CRM System Complete & UI Updates
 - **Navigation Update**: Renamed "Agent Dashboard" to "Finance Agent" for clearer business intelligence context
 - **Complete CRM Implementation**: Successfully transformed admin panel into comprehensive CRM system with three core modules:
