@@ -90,11 +90,17 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
     const bank = filtered
-      .filter(entry => entry.paymentMethod === "Bank Transfer" || entry.paymentMethod === "Online" || entry.paymentMethod === "UPI")
+      .filter(entry => 
+        entry.paymentMethod === "Bank Transfer" || 
+        entry.paymentMethod === "Online" || 
+        entry.paymentMethod === "UPI" ||
+        entry.paymentMethod === "UPI/Bank" || // Handle legacy entries
+        entry.paymentMethod === "Credit Card"
+      )
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
     const other = filtered
-      .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI"].includes(entry.paymentMethod))
+      .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI", "UPI/Bank", "Credit Card"].includes(entry.paymentMethod))
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
     return { cash, bank, other, total: cash + bank + other };

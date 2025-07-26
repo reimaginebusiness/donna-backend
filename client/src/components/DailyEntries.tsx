@@ -846,7 +846,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="Cash">Cash</SelectItem>
-                          <SelectItem value="UPI/Bank">UPI/Bank</SelectItem>
+                          <SelectItem value="UPI">UPI</SelectItem>
+                          <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
+                          <SelectItem value="Online">Online</SelectItem>
+                          <SelectItem value="Credit Card">Credit Card</SelectItem>
                           <SelectItem value="None">None</SelectItem>
                         </SelectContent>
                       </Select>
