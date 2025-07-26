@@ -67,3 +67,25 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Force hide any overlaying developer console or inspector elements */
+iframe[src*="inspector"],
+iframe[src*="console"],
+div[class*="console"],
+div[class*="inspector"],
+div[class*="devtools"],
+div[style*="position: fixed"][style*="z-index"],
+[data-testid*="console"],
+[data-testid*="inspector"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Ensure main app content is fully visible */
+#root {
+  position: relative !important;
+  z-index: 1 !important;
+  min-height: 100vh !important;
+}

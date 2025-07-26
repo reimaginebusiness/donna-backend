@@ -6,6 +6,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Clear any console overlays or logs on page load
+      if (console && console.clear) {
+        console.clear();
+      }
+      // Remove any overlays that might be blocking the view
+      document.addEventListener('DOMContentLoaded', function() {
+        // Remove any elements that might be overlaying the content
+        const overlays = document.querySelectorAll('[style*="position: fixed"], [style*="z-index"]');
+        overlays.forEach(overlay => {
+          if (overlay.style.zIndex > 1000) {
+            overlay.style.display = 'none';
+          }
+        });
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
