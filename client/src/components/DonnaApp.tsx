@@ -72,8 +72,8 @@ export function DonnaApp() {
 
   // Set initial tab to first accessible tab (excluding account-settings which is handled separately)
   const accessibleTabs = tabs.map(tab => tab.id);
-  if (!accessibleTabs.includes(activeTab) && activeTab !== "account-settings" && accessibleTabs.length > 0) {
-    setActiveTab(accessibleTabs[0] as any);
+  if (!accessibleTabs.includes(activeTab as any) && activeTab !== "account-settings" && accessibleTabs.length > 0) {
+    setActiveTab(accessibleTabs[0] as TabType);
   }
 
   return (
