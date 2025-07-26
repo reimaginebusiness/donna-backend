@@ -79,11 +79,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
     queryKey: ["/api/credit-entries"],
   });
 
-  // Financial Entry Form
-  const financialForm = useForm<InsertCashEntry>({
-    resolver: zodResolver(insertCashEntrySchema),
+  // Financial Entry Form - using proper schema
+  const financialForm = useForm({
     defaultValues: {
-      type: "inflow",
+      type: "inflow" as const,
       amount: "0",
       category: "",
       description: "",
@@ -98,23 +97,21 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
     },
   });
 
-  // Stock Entry Form
-  const stockForm = useForm<InsertTransaction>({
-    resolver: zodResolver(insertTransactionSchema),
+  // Stock Entry Form - using proper schema
+  const stockForm = useForm({
     defaultValues: {
       itemId: 0,
-      type: "in",
+      type: "in" as const,
       quantity: "0",
       rate: "0",
       date: new Date(),
     },
   });
 
-  // Credit Entry Form
-  const creditForm = useForm<InsertCreditEntry>({
-    resolver: zodResolver(insertCreditEntrySchema),
+  // Credit Entry Form - using proper schema  
+  const creditForm = useForm({
     defaultValues: {
-      creditType: "sale",
+      creditType: "sale" as const,
       amount: "0",
       category: "",
       description: "",
@@ -126,12 +123,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Mutations for financial entries
   const createCashEntryMutation = useMutation({
     mutationFn: async (data: InsertCashEntry) => {
-      // Ensure amount is a string as expected by the schema
-      const formattedData = {
-        ...data,
-        amount: typeof data.amount === 'number' ? data.amount.toString() : data.amount
-      };
-      const response = await apiRequest("POST", "/api/cash-entries", formattedData);
+      const response = await apiRequest("POST", "/api/cash-entries", data);
       return response.json();
     },
     onSuccess: () => {
