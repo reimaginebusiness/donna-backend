@@ -833,11 +833,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   >
                     <option value="" disabled>Select payment method</option>
                     <option value="Cash">Cash</option>
-                    <option value="UPI">UPI</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="Online">Online</option>
-                    <option value="Credit Card">Credit Card</option>
-                    <option value="None">None</option>
+                    <option value="UPI/Bank">UPI/Bank</option>
                   </select>
                 </div>
                 
