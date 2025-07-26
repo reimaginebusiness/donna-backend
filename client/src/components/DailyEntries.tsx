@@ -86,7 +86,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       amount: "0",
       category: "",
       description: "",
-      paymentMethod: "None",
+      paymentMethod: "",
       customerSupplier: "",
       tag: "",
       date: new Date(),
@@ -823,58 +823,40 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   </div>
                 )}
                 
-                {/* Payment Method - moved above Category */}
-                <FormField
-                  control={financialForm.control}
-                  name="paymentMethod"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Payment Method</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select payment method" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Cash">Cash</SelectItem>
-                          <SelectItem value="UPI">UPI</SelectItem>
-                          <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
-                          <SelectItem value="Online">Online</SelectItem>
-                          <SelectItem value="Credit Card">Credit Card</SelectItem>
-                          <SelectItem value="None">None</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Payment Method */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Payment Method</label>
+                  <select 
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    onChange={(e) => financialForm.setValue("paymentMethod", e.target.value)}
+                    defaultValue=""
+                  >
+                    <option value="" disabled>Select payment method</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Online">Online</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="None">None</option>
+                  </select>
+                </div>
                 
                 {/* Category */}
-                <FormField
-                  control={financialForm.control}
-                  name="category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Sales">Sales</SelectItem>
-                          <SelectItem value="COGS">COGS</SelectItem>
-                          <SelectItem value="Operating Expenses">Operating Expenses</SelectItem>
-                          <SelectItem value="Assets">Assets</SelectItem>
-                          <SelectItem value="Others">Others</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Category</label>
+                  <select 
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    onChange={(e) => financialForm.setValue("category", e.target.value)}
+                    defaultValue=""
+                  >
+                    <option value="" disabled>Select category</option>
+                    <option value="Sales">Sales</option>
+                    <option value="COGS">COGS</option>
+                    <option value="Operating Expenses">Operating Expenses</option>
+                    <option value="Assets">Assets</option>
+                    <option value="Others">Others</option>
+                  </select>
+                </div>
                 
                 {/* Tag */}
                 <FormField
