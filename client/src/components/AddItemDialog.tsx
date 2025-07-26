@@ -120,30 +120,30 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Unit</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select unit type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="pieces">Pieces</SelectItem>
-                      <SelectItem value="kg">Kilograms (kg)</SelectItem>
-                      <SelectItem value="grams">Grams (g)</SelectItem>
-                      <SelectItem value="liters">Liters (L)</SelectItem>
-                      <SelectItem value="ml">Milliliters (ml)</SelectItem>
-                      <SelectItem value="bags">Bags</SelectItem>
-                      <SelectItem value="boxes">Boxes</SelectItem>
-                      <SelectItem value="bottles">Bottles</SelectItem>
-                      <SelectItem value="packs">Packs</SelectItem>
-                      <SelectItem value="meters">Meters (m)</SelectItem>
-                      <SelectItem value="feet">Feet (ft)</SelectItem>
-                      <SelectItem value="tons">Tons</SelectItem>
-                      <SelectItem value="dozen">Dozen</SelectItem>
-                      <SelectItem value="units">Units</SelectItem>
-                      <SelectItem value="sets">Sets</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <select 
+                      className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      value={field.value}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    >
+                      <option value="" disabled>Select unit type</option>
+                      <option value="pieces">Pieces</option>
+                      <option value="kg">Kilograms (kg)</option>
+                      <option value="grams">Grams (g)</option>
+                      <option value="liters">Liters (L)</option>
+                      <option value="ml">Milliliters (ml)</option>
+                      <option value="bags">Bags</option>
+                      <option value="boxes">Boxes</option>
+                      <option value="bottles">Bottles</option>
+                      <option value="packs">Packs</option>
+                      <option value="meters">Meters (m)</option>
+                      <option value="feet">Feet (ft)</option>
+                      <option value="tons">Tons</option>
+                      <option value="dozen">Dozen</option>
+                      <option value="units">Units</option>
+                      <option value="sets">Sets</option>
+                    </select>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
