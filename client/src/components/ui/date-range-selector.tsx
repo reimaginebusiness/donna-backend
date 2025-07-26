@@ -106,19 +106,18 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
   return (
     <div className={`space-y-3 ${className}`}>
       <div className="flex flex-col sm:flex-row gap-2">
-        <Select value={getCurrentPresetLabel()} onValueChange={handlePresetSelect}>
-          <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder="Select period" />
-          </SelectTrigger>
-          <SelectContent>
-            {presets.map((preset) => (
-              <SelectItem key={preset.label} value={preset.label}>
-                {preset.label}
-              </SelectItem>
-            ))}
-            <SelectItem value="custom">Custom Range</SelectItem>
-          </SelectContent>
-        </Select>
+        <select 
+          className="w-full sm:w-48 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          value={getCurrentPresetLabel()} 
+          onChange={(e) => handlePresetSelect(e.target.value)}
+        >
+          {presets.map((preset) => (
+            <option key={preset.label} value={preset.label}>
+              {preset.label}
+            </option>
+          ))}
+          <option value="custom">Custom Range</option>
+        </select>
 
         {showCustom && (
           <div className="flex flex-col sm:flex-row gap-2">

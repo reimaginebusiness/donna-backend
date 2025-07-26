@@ -364,34 +364,32 @@ function AddLeadForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void; i
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label htmlFor="source">Source</Label>
-          <Select value={formData.source} onValueChange={(value) => setFormData(prev => ({ ...prev, source: value }))}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Website">Website</SelectItem>
-              <SelectItem value="Referral">Referral</SelectItem>
-              <SelectItem value="Cold Outreach">Cold Outreach</SelectItem>
-              <SelectItem value="Social Media">Social Media</SelectItem>
-              <SelectItem value="Event">Event</SelectItem>
-              <SelectItem value="Other">Other</SelectItem>
-            </SelectContent>
-          </Select>
+          <select 
+            className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            value={formData.source}
+            onChange={(e) => setFormData(prev => ({ ...prev, source: e.target.value }))}
+          >
+            <option value="Website">Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Cold Outreach">Cold Outreach</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Event">Event</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
         <div>
           <Label htmlFor="status">Status</Label>
-          <Select value={formData.status} onValueChange={(value) => setFormData(prev => ({ ...prev, status: value }))}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="New">New</SelectItem>
-              <SelectItem value="Contacted">Contacted</SelectItem>
-              <SelectItem value="Qualified">Qualified</SelectItem>
-              <SelectItem value="Proposal Sent">Proposal Sent</SelectItem>
-              <SelectItem value="Lost">Lost</SelectItem>
-            </SelectContent>
-          </Select>
+          <select 
+            className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            value={formData.status}
+            onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value }))}
+          >
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Qualified">Qualified</option>
+            <option value="Proposal Sent">Proposal Sent</option>
+            <option value="Lost">Lost</option>
+          </select>
         </div>
       </div>
 

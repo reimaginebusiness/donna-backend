@@ -160,51 +160,30 @@ export default function RaiseTicket({ onClose }: RaiseTicketProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="category">Category *</Label>
-              <Select value={ticket.category} onValueChange={(value) => setTicket({ ...ticket, category: value })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="bug">
-                    <div className="flex items-center gap-2">
-                      <Bug className="h-4 w-4" />
-                      Bug Report
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="feature">
-                    <div className="flex items-center gap-2">
-                      <Zap className="h-4 w-4" />
-                      Feature Request
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="support">
-                    <div className="flex items-center gap-2">
-                      <HelpCircle className="h-4 w-4" />
-                      General Support
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="urgent">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="h-4 w-4" />
-                      Urgent Issue
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <select 
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                value={ticket.category}
+                onChange={(e) => setTicket({ ...ticket, category: e.target.value })}
+              >
+                <option value="" disabled>Select category</option>
+                <option value="bug">🐛 Bug Report</option>
+                <option value="feature">⚡ Feature Request</option>
+                <option value="support">❓ General Support</option>
+                <option value="urgent">🚨 Urgent Issue</option>
+              </select>
             </div>
 
             <div>
               <Label htmlFor="priority">Priority</Label>
-              <Select value={ticket.priority} onValueChange={(value) => setTicket({ ...ticket, priority: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="low">Low Priority</SelectItem>
-                  <SelectItem value="medium">Medium Priority</SelectItem>
-                  <SelectItem value="high">High Priority</SelectItem>
-                </SelectContent>
-              </Select>
+              <select 
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                value={ticket.priority}
+                onChange={(e) => setTicket({ ...ticket, priority: e.target.value })}
+              >
+                <option value="low">Low Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="high">High Priority</option>
+              </select>
             </div>
           </div>
 
