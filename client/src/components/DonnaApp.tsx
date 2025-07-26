@@ -221,8 +221,7 @@ export function DonnaApp() {
           )}
           
           {activeTab === "account-settings" && (
-            <div>
-              {console.log("Rendering AccountSettings, user:", user)}
+            <div className="p-6">
               <AccountSettings user={user!} />
             </div>
           )}
