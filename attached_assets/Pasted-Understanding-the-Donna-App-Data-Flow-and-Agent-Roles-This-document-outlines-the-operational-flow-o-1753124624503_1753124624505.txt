@@ -1,0 +1,103 @@
+Understanding the Donna App Data Flow and Agent Roles
+
+This document outlines the operational flow of the Donna business management app, focusing on data entry, interconnected modules, and the role of "Agent" AI personas in providing actionable insights.
+
+I. Core Data Entry Points & Their Impact
+
+The app's foundation is built upon daily user entries that populate and influence various core modules:
+
+Daily Entries (Transactions & Stock):
+
+This is the primary point of daily data input. Users record their day-to-day business transactions (sales, expenses, etc.) and manage stock movements (inflow, outflow, current levels).
+
+Impacts:
+
+Stock Track: Directly updates inventory levels, identifies popular items, and highlights potential stockouts or overstock.
+
+Cash Pulse: Records all cash inflows and outflows, contributing to the overall cash flow picture.
+
+Profit Lens: Captures revenue and expense data necessary for calculating daily and period-based profits.
+
+Cash Pulse Specific Entries (Dues):
+
+Beyond daily transactions, the "Cash Pulse" module has dedicated sections for managing specific financial obligations and receivables.
+
+Entries:
+
+Dues Owed: Users input amounts the business owes to suppliers, creditors, etc. (Accounts Payable).
+
+Dues Owned: Users input amounts the business is owed by customers, clients, etc. (Accounts Receivable).
+
+Impacts: These entries contribute to a holistic view of the business's liquidity and financial health within the "Cash Pulse" module.
+
+II. Business Drivers Module
+
+This module acts as a hub for key performance indicators (KPIs) that influence the business's success.
+
+Automatic Data Capture:
+
+The "Business Drivers" module automatically pulls and connects relevant metrics directly from "Cash Pulse" and "Profit Lens." Examples of metrics it should capture from these modules include:
+
+Revenue Growth Rate (from Profit Lens)
+
+Gross Profit Margin (from Profit Lens)
+
+Net Profit Margin (from Profit Lens)
+
+Operating Cash Flow (from Cash Pulse)
+
+Accounts Receivable/Payable turnover (derived from Cash Pulse dues)
+
+Average Transaction Value (derived from Daily Entries/Profit Lens)
+
+The system should identify and integrate any other relevant metrics that can be directly derived from the data within "Cash Pulse" and "Profit Lens."
+
+Manual Entries:
+
+For drivers that cannot be automatically calculated from the "Cash Pulse" or "Profit Lens" data (e.g., customer satisfaction scores, foot traffic, marketing campaign reach, employee productivity), users will need to manually input this information into the "Business Drivers" module.
+
+III. Agent Dashboard: Actionable Insights
+
+The "Agent Dashboard" is the central intelligence hub where AI personas (Agents) analyze all available data from the different tabs to provide important, actionable insights.
+
+Agent Data Access: Each Agent on the dashboard has access to all the data presented across the following tabs/modules:
+
+Stock Track
+
+Cash Pulse (including Dues Owed/Owned)
+
+Profit Lens
+
+Business Drivers (both automatically pulled and manually entered data)
+
+Agent Persona & Role-Based Analysis:
+
+Each Agent has a specific name and an implied role. Their analysis and insights should be tailored to their assigned persona.
+
+The Agent's Name Dictates Their Focus:
+
+If the agent's name suggests a financial role (e.g., "The Accountant," "The CFO," "The Bookkeeper"), they should prioritize and analyze data related to:
+
+Profitability (from Profit Lens)
+
+Cash flow, liquidity, and debt management (from Cash Pulse, especially dues)
+
+Cost control and revenue optimization.
+
+If the agent's name suggests an operational/inventory role (e.g., "The Operations Manager," "The Stock Guru"), they should prioritize and analyze data related to:
+
+Inventory levels, turnover, and popular items (from Stock Track)
+
+Efficiency of daily operations (potentially inferred from transaction volume, stock movements).
+
+If the agent's name suggests a growth/marketing role (e.g., "The Growth Strategist," "The Marketing Guru"), they should prioritize and analyze data related to:
+
+Customer-centric metrics (from Business Drivers, e.g., customer satisfaction, foot traffic)
+
+Sales trends and top-selling items (from Profit Lens and Stock Track).
+
+Opportunities for expansion or new offerings.
+
+If the agent's name suggests a general advisory/mentoring role (e.g., "The Mentor," "The Advisor," "Donna"), they should provide holistic insights, synthesizing information from all modules, and offer broad strategic advice, possibly with a "motherly" or "fatherly" tone as previously discussed.
+
+Output Requirement: The Agents must read the data from their respective "tabs" (modules) and then provide actionable insights. These are not just data summaries but recommendations or observations that the business owner can act upon to improve their business.

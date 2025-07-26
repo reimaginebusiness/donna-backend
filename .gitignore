@@ -4,7 +4,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Production builds
+# Production build
 dist/
 build/
 
@@ -14,10 +14,6 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
-
-# Database
-*.db
-*.sqlite
 
 # Logs
 logs
@@ -32,12 +28,6 @@ pids
 # Coverage directory used by tools like istanbul
 coverage/
 
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-
 # OS generated files
 .DS_Store
 .DS_Store?
@@ -47,59 +37,24 @@ coverage/
 ehthumbs.db
 Thumbs.db
 
-# Replit specific
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Replit specific files (to be removed for deployment)
 .replit
 .config/
-generated-icon.png
+attached_assets/test_*.txt
+*_session.txt
+admin_session.txt
+admin_test_session.txt
+donald_session.txt
+khraw_session.txt
+test_session.txt
+cookies.txt
 
 # Temporary files
 *.tmp
 *.temp
-
-# Cache
-.cache/
-.parcel-cache/
-
-# TypeScript
-*.tsbuildinfo
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Microbundle cache
-.rpt2_cache/
-.rts2_cache_cjs/
-.rts2_cache_es/
-.rts2_cache_umd/
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# dotenv environment variables file
-.env.test
-
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
-
-# yarn v2
-.yarn/cache
-.yarn/unplugged
-.yarn/build-state.yml
-.yarn/install-state.gz
-.pnp.*
-
-# Attached assets (testing files)
-attached_assets/
-
-# Health check reports
-HEALTH_CHECK_REPORT.md
-TESTING_SETUP.md

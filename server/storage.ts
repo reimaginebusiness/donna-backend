@@ -45,7 +45,7 @@ const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
   // Session store
-  sessionStore: session.SessionStore;
+  sessionStore: any;
   
   // Users
   getAllUsers(): Promise<User[]>;
@@ -124,7 +124,7 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   constructor() {
     // Check if we have a pool in the db object; if not, use a different session store
@@ -650,7 +650,6 @@ export class DatabaseStorage implements IStorage {
       // Create client from lead data
       const clientData: InsertClient = {
         businessName: lead.businessName,
-        businessType: lead.businessType || 'Other',
         subscriptionPlan: 'Basic',
         customerStatus: 'Active',
         contacts: [
@@ -658,7 +657,7 @@ export class DatabaseStorage implements IStorage {
             name: lead.contactPerson,
             role: 'Primary Contact',
             phone: lead.contactPhone,
-            email: lead.contactEmail,
+            email: lead.contactEmail || '',
             isPrimary: true
           }
         ],
@@ -677,7 +676,6 @@ export class DatabaseStorage implements IStorage {
         clientId: client.id,
         implementationStages: DEFAULT_IMPLEMENTATION_STAGES,
         overallStatus: 'Not Started',
-        overallProgress: 0,
         notes: `Converted from lead: ${lead.businessName}`
       };
 
@@ -722,7 +720,6 @@ export class DatabaseStorage implements IStorage {
         clientId: newClient.id,
         implementationStages: DEFAULT_IMPLEMENTATION_STAGES,
         overallStatus: 'Not Started',
-        overallProgress: 0,
         notes: `Onboarding profile created for ${newClient.businessName}`
       };
 
@@ -781,9 +778,17 @@ export class DatabaseStorage implements IStorage {
 
   async updateOnboardingProfile(clientId: string, profile: Partial<InsertOnboardingProfile>): Promise<OnboardingProfile | undefined> {
     try {
+      // Convert date fields to strings for database compatibility
+      const updateData = { 
+        ...profile, 
+        updatedAt: new Date(),
+        onboardingStartDate: profile.onboardingStartDate ? profile.onboardingStartDate.toISOString() : undefined,
+        actualCompletionDate: profile.actualCompletionDate ? profile.actualCompletionDate.toISOString() : undefined
+      };
+      
       const [updatedProfile] = await db
         .update(onboardingProfiles)
-        .set({ ...profile, updatedAt: new Date() })
+        .set(updateData as any)
         .where(eq(onboardingProfiles.clientId, clientId))
         .returning();
       return updatedProfile || undefined;
@@ -815,9 +820,17 @@ export class DatabaseStorage implements IStorage {
 
   async updateActionItem(id: string, item: Partial<InsertActionItem>): Promise<ActionItem | undefined> {
     try {
+      // Convert date fields to strings for database compatibility
+      const updateData = { 
+        ...item, 
+        updatedAt: new Date(),
+        dueDate: item.dueDate ? item.dueDate.toISOString() : undefined,
+        completedDate: item.completedDate ? item.completedDate.toISOString() : undefined
+      };
+      
       const [updatedItem] = await db
         .update(actionItems)
-        .set({ ...item, updatedAt: new Date() })
+        .set(updateData as any)
         .where(eq(actionItems.id, id))
         .returning();
       return updatedItem || undefined;

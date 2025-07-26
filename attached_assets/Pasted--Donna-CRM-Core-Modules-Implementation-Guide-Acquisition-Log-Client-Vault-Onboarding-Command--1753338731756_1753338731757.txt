@@ -1,0 +1,526 @@
+# Donna CRM Core Modules Implementation Guide
+## Acquisition Log, Client Vault & Onboarding Command Center
+
+### Overview
+This guide provides detailed specifications for implementing three core customer success modules within the Donna app: Acquisition Log, Client Vault, and Onboarding Command Center. These modules create a comprehensive customer relationship management workflow.
+
+---
+
+## Module 1: Acquisition Log (Lead Management)
+
+### Purpose
+Track and manage potential customers through the lead acquisition process with automated conversion workflow.
+
+### Core Features
+
+#### Lead Data Structure
+```typescript
+interface Lead {
+  id: string;
+  businessName: string; // Required
+  contactPerson: string; // Required
+  contactPhone: string; // Required
+  contactEmail?: string; // Optional
+  source: "Website" | "Referral" | "Cold Outreach" | "Social Media" | "Event" | "Other";
+  status: "New" | "Contacted" | "Qualified" | "Proposal Sent" | "Lost";
+  notes?: string;
+  createdAt: Date;
+  lastInteractionDate?: Date;
+}
+```
+
+#### User Interface Requirements
+
+**Main Dashboard:**
+- Table view with sortable columns: Business Name, Contact Person, Phone, Email, Source, Status, Last Interaction
+- Search functionality across all text fields
+- Filter dropdowns for Source and Status
+- "Add Lead" button that opens modal form
+- "Convert to Client" button for each lead (with confirmation dialog)
+- Export functionality for lead data
+
+**Add/Edit Lead Modal:**
+- Form validation: Business Name, Contact Person, and Contact Phone are required
+- Contact Email is optional
+- Source dropdown with predefined options
+- Status dropdown with workflow states
+- Notes textarea for additional context
+- Save and Cancel buttons
+
+**Conversion Workflow:**
+- Convert lead to client with one-click action
+- Confirmation dialog before conversion
+- Automatic data transfer to Client Vault
+- Lead removal from Acquisition Log after successful conversion
+- Default values assignment for client-specific fields
+
+#### Business Logic
+1. **Lead Creation**: Validate required fields, auto-generate ID, set creation timestamp
+2. **Lead Updates**: Track last interaction date on any modification
+3. **Status Progression**: Enforce logical status flow (New → Contacted → Qualified → Proposal Sent)
+4. **Conversion Process**: Map lead data to client structure, handle optional fields gracefully
+5. **Data Integrity**: Prevent duplicate business names, validate phone/email formats
+
+---
+
+## Module 2: Client Vault (Enhanced Client Repository)
+
+### Purpose
+Comprehensive client management with operational context and business intelligence tracking.
+
+### Core Features
+
+#### Client Data Structure
+```typescript
+interface Client {
+  id: string;
+  businessName: string;
+  contacts: Array<{
+    name: string;
+    email: string;
+    phone: string;
+  }>;
+  businessType: "Restaurant" | "Retail" | "Service" | "Manufacturing" | "Technology" | "Healthcare" | "General";
+  subscriptionPlan: "Basic" | "Standard" | "Premium" | "Enterprise";
+  customerStatus: "Active" | "Inactive" | "At Risk" | "Churned";
+  currentSystem: string; // Previous accounting/management system
+  
+  // Operational Context Fields
+  financialKnowledgeLevel: "Beginner" | "Intermediate" | "Advanced";
+  keyOperationalProblems: string[]; // Multi-select array
+  primaryDonnaGoals: string[]; // Multi-select array
+  personalBusinessNotes: string; // Free-form context
+  
+  onboardingCompletionDate?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+#### Operational Context Options
+**Key Operational Problems** (checkboxes):
+- Cash flow management
+- Inventory tracking
+- Employee scheduling
+- Customer management
+- Financial reporting
+- Tax preparation
+- Expense tracking
+- Revenue forecasting
+
+**Primary Donna Goals** (checkboxes):
+- Automate bookkeeping
+- Improve cash flow visibility
+- Streamline expense tracking
+- Better financial reporting
+- Tax compliance
+- Growth analytics
+- Operational efficiency
+- Cost reduction
+
+#### User Interface Requirements
+
+**Main Dashboard:**
+- Card-based layout with client overview cards
+- Search functionality across business name and contacts
+- Filter by business type, subscription plan, customer status
+- Sort by business name, creation date, onboarding completion
+- "Add Client" button for manual client creation
+- Export client data functionality
+
+**Client Cards Display:**
+- Business name and primary contact prominently displayed
+- Visual status indicators (colored badges for customer status)
+- Subscription plan and business type
+- Onboarding completion status (badge or icon)
+- "View Details" and "Edit" action buttons
+
+**Add/Edit Client Modal:**
+- Tabbed interface for basic info and operational context
+- **Basic Info Tab**: Business details, contacts, subscription, status
+- **Operational Context Tab**: Financial knowledge, problems, goals, notes
+- Multi-select checkboxes for operational problems and goals
+- Rich text area for personal business notes
+- Form validation and error handling
+
+**Enhanced Client Detail View:**
+- Comprehensive client profile with all information
+- Edit-in-place functionality for quick updates
+- Activity timeline (future enhancement)
+- Integration points for onboarding status
+
+#### Business Logic
+1. **Client Creation**: Generate unique ID, set timestamps, validate required fields
+2. **Operational Context**: Store arrays efficiently, allow multiple selections
+3. **Status Management**: Track status changes with timestamps
+4. **Search Optimization**: Index searchable fields for performance
+5. **Data Relationships**: Maintain loose coupling with leads for conversion tracking
+
+---
+
+## Module 3: Onboarding Command Center
+
+### Purpose
+Comprehensive onboarding workflow management with stage tracking and action item coordination.
+
+### Core Features
+
+#### Onboarding Data Structure
+```typescript
+interface OnboardingProfile {
+  clientId: string;
+  clientName: string;
+  primaryContact: string;
+  overallStatus: "Not Started" | "In Progress" | "Completed" | "On Hold";
+  onboardingStartDate?: Date;
+  expectedGoLiveDate?: Date;
+  actualCompletionDate?: Date;
+  
+  implementationStages: Array<{
+    id: number;
+    name: string;
+    status: "Not Started" | "In Progress" | "Completed" | "Blocked/Issue";
+    completedDate?: Date;
+    notes?: string;
+    blockageReason?: string; // Required when status is "Blocked/Issue"
+  }>;
+  
+  actionItems: Array<{
+    id: string;
+    description: string;
+    dueDate: Date;
+    priority: "Low" | "Medium" | "High";
+    status: "Not Started" | "In Progress" | "Completed";
+    associatedStage: number;
+    notes?: string;
+    completedDate?: Date;
+  }>;
+}
+```
+
+#### Implementation Stages (7-Stage Workflow)
+1. **Initial Setup** - Account creation and basic configuration
+2. **Core Business Info** - Business details and operational setup
+3. **Daily Entries** - Transaction recording processes
+4. **Cash Pulse** - Cash flow monitoring setup
+5. **Business Drivers** - Key metrics and reporting configuration
+6. **Agent Dashboard** - User interface and workflow training
+7. **Go-Live** - Final testing and deployment
+
+#### User Interface Requirements
+
+**Main Overview Dashboard:**
+- KPI summary cards: Total Clients, In Progress, Completed This Month, Overdue Actions
+- Client pipeline table with sortable columns
+- Search and filter functionality
+- Visual progress indicators (progress bars for completion percentage)
+- Color-coded status indicators
+- Quick action buttons for each client
+
+**Individual Client Onboarding Profile:**
+- Header with client name, primary contact, overall status dropdown
+- Editable date fields for start date and expected go-live
+- Implementation stages section with individual stage status dropdowns
+- Stage notes textarea for each stage
+- Mandatory blockage reason field when status is "Blocked/Issue"
+- Visual stage indicators (checkmarks, clocks, warning icons)
+
+**Action Items Management:**
+- Sortable action items table with priority visual indicators
+- Add/Edit action item modal with full form editing
+- Overdue highlighting with red badges
+- Stage association for workflow organization
+- Bulk action capabilities (mark complete, reassign, etc.)
+- Notes/comments functionality with edit capabilities
+
+**Daily Workspace Design:**
+- Professional interface optimized for customer success manager productivity
+- Clear visual distinction between overdue and upcoming actions
+- Quick filters for priority levels and stages
+- Progress tracking with completion percentages
+- Time-based organization (today, this week, overdue)
+
+#### Business Logic
+1. **Stage Progression**: Enforce logical stage sequence, track completion dates
+2. **Status Management**: Update overall status based on stage completion
+3. **Action Item Tracking**: Associate with stages, track due dates, priority management
+4. **Completion Logic**: Auto-update client onboarding completion date when all stages complete
+5. **Risk Detection**: Identify overdue items, blocked stages, delayed timelines
+6. **Progress Calculation**: Calculate completion percentages based on stage status
+
+---
+
+## Implementation Specifications
+
+### Database Schema Design
+
+#### PostgreSQL Tables
+```sql
+-- Leads table
+CREATE TABLE leads (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_name VARCHAR(255) NOT NULL,
+  contact_person VARCHAR(255) NOT NULL,
+  contact_phone VARCHAR(50) NOT NULL,
+  contact_email VARCHAR(255),
+  source VARCHAR(50) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  last_interaction_date TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Clients table
+CREATE TABLE clients (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_name VARCHAR(255) NOT NULL,
+  contacts JSONB NOT NULL,
+  business_type VARCHAR(50) NOT NULL,
+  subscription_plan VARCHAR(50) NOT NULL,
+  customer_status VARCHAR(50) NOT NULL,
+  current_system VARCHAR(255),
+  financial_knowledge_level VARCHAR(50) NOT NULL,
+  key_operational_problems TEXT[], -- Array of strings
+  primary_donna_goals TEXT[], -- Array of strings
+  personal_business_notes TEXT,
+  onboarding_completion_date TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Onboarding profiles table
+CREATE TABLE onboarding_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id UUID REFERENCES clients(id) ON DELETE CASCADE,
+  overall_status VARCHAR(50) NOT NULL,
+  onboarding_start_date DATE,
+  expected_go_live_date DATE,
+  actual_completion_date DATE,
+  implementation_stages JSONB NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Action items table
+CREATE TABLE action_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id UUID REFERENCES clients(id) ON DELETE CASCADE,
+  description TEXT NOT NULL,
+  due_date DATE NOT NULL,
+  priority VARCHAR(50) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  associated_stage INTEGER,
+  notes TEXT,
+  completed_date DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### API Endpoints Design
+
+#### Lead Management APIs
+```typescript
+// GET /api/leads - Retrieve leads with filtering
+// POST /api/leads - Create new lead
+// PUT /api/leads/:id - Update existing lead
+// DELETE /api/leads/:id - Delete lead
+// POST /api/leads/:id/convert - Convert lead to client
+```
+
+#### Client Management APIs
+```typescript
+// GET /api/clients - Retrieve clients with filtering
+// GET /api/clients/:id - Get specific client
+// POST /api/clients - Create new client
+// PUT /api/clients/:id - Update existing client
+// DELETE /api/clients/:id - Delete client
+// GET /api/clients/stats - Get client statistics
+```
+
+#### Onboarding APIs
+```typescript
+// GET /api/onboarding - Get onboarding overview
+// GET /api/onboarding/:clientId - Get client onboarding profile
+// PUT /api/onboarding/:clientId - Update onboarding profile
+// GET /api/action-items - Get action items with filtering
+// POST /api/action-items - Create new action item
+// PUT /api/action-items/:id - Update action item
+// DELETE /api/action-items/:id - Delete action item
+```
+
+### Frontend Framework Requirements
+
+#### Technology Stack
+- **Framework**: React with TypeScript
+- **UI Library**: Tailwind CSS with Radix UI components (shadcn/ui)
+- **State Management**: TanStack Query for server state, React hooks for local state
+- **Form Handling**: React Hook Form with Zod validation
+- **Date Handling**: date-fns for date manipulation and formatting
+- **Icons**: Lucide React for consistent iconography
+
+#### Component Architecture
+```
+src/
+├── components/
+│   ├── ui/ (shadcn/ui components)
+│   ├── acquisition-log/ (Lead management components)
+│   ├── client-vault/ (Client management components)
+│   ├── onboarding-center/ (Onboarding workflow components)
+│   └── shared/ (Common components)
+├── hooks/ (Custom React hooks)
+├── lib/ (Utility functions)
+├── types/ (TypeScript type definitions)
+└── pages/ (Page-level components)
+```
+
+### Business Logic Implementation
+
+#### Lead-to-Client Conversion Workflow
+```typescript
+async function convertLeadToClient(leadId: string) {
+  // 1. Retrieve lead data
+  const lead = await getLeadById(leadId);
+  
+  // 2. Transform lead data to client structure
+  const clientData = {
+    businessName: lead.businessName,
+    contacts: [{
+      name: lead.contactPerson,
+      email: lead.contactEmail || "",
+      phone: lead.contactPhone
+    }],
+    businessType: "General", // Default, user can edit
+    subscriptionPlan: "Basic", // Default
+    customerStatus: "Active",
+    currentSystem: "Unknown",
+    financialKnowledgeLevel: "Intermediate",
+    keyOperationalProblems: [],
+    primaryDonnaGoals: [],
+    personalBusinessNotes: `Converted from lead. Original source: ${lead.source}`
+  };
+  
+  // 3. Create client record
+  const newClient = await createClient(clientData);
+  
+  // 4. Initialize onboarding profile
+  await createOnboardingProfile(newClient.id);
+  
+  // 5. Remove lead from acquisition log
+  await deleteLead(leadId);
+  
+  return newClient;
+}
+```
+
+#### Automated Status Updates
+```typescript
+// Update onboarding completion when all stages are complete
+function updateOnboardingCompletion(clientId: string, stages: Stage[]) {
+  const allCompleted = stages.every(stage => stage.status === "Completed");
+  
+  if (allCompleted) {
+    // Update client record with completion date
+    updateClient(clientId, {
+      onboardingCompletionDate: new Date()
+    });
+    
+    // Update onboarding profile status
+    updateOnboardingProfile(clientId, {
+      overallStatus: "Completed",
+      actualCompletionDate: new Date()
+    });
+  }
+}
+```
+
+---
+
+## Development Prompts for Implementation
+
+### For Lead Management Module
+```
+Create a comprehensive lead management system with the following requirements:
+
+1. **Lead Data Model**: Implement the Lead interface with required fields (businessName, contactPerson, contactPhone) and optional email field
+2. **Lead Dashboard**: Build a sortable table with search, filtering by source/status, and export functionality
+3. **Add/Edit Forms**: Create modal forms with proper validation and error handling
+4. **Conversion Workflow**: Implement one-click lead-to-client conversion with confirmation dialogs
+5. **Business Logic**: Add validation, duplicate prevention, and status progression rules
+
+Key Features:
+- Real-time search across all text fields
+- Source and status filtering with dropdowns
+- Modal-based add/edit forms with validation
+- Automated conversion workflow to client records
+- Data export capabilities for reporting
+
+Use React Hook Form with Zod validation, TanStack Query for server state, and shadcn/ui components for consistent UI.
+```
+
+### For Client Vault Module
+```
+Build an enhanced client repository system with operational context tracking:
+
+1. **Client Data Structure**: Implement comprehensive client model with contacts array, business context, and operational fields
+2. **Operational Context**: Create multi-select checkboxes for operational problems and Donna goals
+3. **Client Dashboard**: Design card-based layout with search, filtering, and status indicators
+4. **Enhanced Forms**: Build tabbed interface for basic info and operational context
+5. **Data Relationships**: Maintain connections with onboarding system and lead conversion
+
+Operational Context Categories:
+- Financial Knowledge Levels: Beginner, Intermediate, Advanced
+- Key Problems: Cash flow, inventory, scheduling, reporting, etc.
+- Primary Goals: Automation, visibility, compliance, efficiency, etc.
+
+Focus on user experience with intuitive forms, clear visual status indicators, and efficient data entry workflows.
+```
+
+### For Onboarding Command Center
+```
+Develop a comprehensive onboarding workflow management system:
+
+1. **7-Stage Implementation Process**: Initial Setup → Core Business Info → Daily Entries → Cash Pulse → Business Drivers → Agent Dashboard → Go-Live
+2. **Individual Client Profiles**: Detailed onboarding tracking with stage status, notes, and blockage reasons
+3. **Action Items Management**: Full CRUD operations with priority, due dates, and stage associations
+4. **Overview Dashboard**: KPI cards, pipeline table, and progress tracking
+5. **Workflow Automation**: Auto-update completion dates and overall status
+
+Critical Features:
+- Mandatory blockage reason when stage status is "Blocked/Issue"
+- Visual progress indicators and completion percentages
+- Overdue action item highlighting with priority badges
+- Professional daily workspace for customer success managers
+- Automated status updates based on stage completion
+
+Implement with real-time updates, intuitive status management, and comprehensive progress tracking.
+```
+
+---
+
+## Quality Assurance Requirements
+
+### Testing Checklist
+- [ ] Form validation works for all required fields
+- [ ] Lead-to-client conversion preserves all data accurately
+- [ ] Onboarding status updates trigger appropriate completion logic
+- [ ] Search and filtering functions work across all modules
+- [ ] Export functionality generates accurate data reports
+- [ ] Mobile responsiveness across all interfaces
+- [ ] Error handling prevents data loss
+- [ ] Performance optimization for large client datasets
+
+### Security Considerations
+- Input sanitization for all user data entry
+- API endpoint authentication and authorization
+- Database query optimization to prevent injection attacks
+- Data encryption for sensitive client information
+
+### Performance Requirements
+- Page load times under 2 seconds
+- Search results display within 500ms
+- Bulk operations complete without UI blocking
+- Efficient database queries with proper indexing
+
+This implementation guide provides all the specifications needed to recreate the complete customer success management system within your main Donna app.
