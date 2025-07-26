@@ -7,19 +7,54 @@
   <body>
     <div id="root"></div>
     <script>
-      // Clear any console overlays or logs on page load
+      // Aggressive console clearing and overlay removal
       if (console && console.clear) {
         console.clear();
       }
-      // Remove any overlays that might be blocking the view
-      document.addEventListener('DOMContentLoaded', function() {
-        // Remove any elements that might be overlaying the content
-        const overlays = document.querySelectorAll('[style*="position: fixed"], [style*="z-index"]');
-        overlays.forEach(overlay => {
-          if (overlay.style.zIndex > 1000) {
-            overlay.style.display = 'none';
-          }
+      
+      // Function to aggressively remove overlays
+      function removeOverlays() {
+        // Target all possible overlay selectors
+        const selectors = [
+          'iframe[src*="console"]',
+          'iframe[src*="inspector"]', 
+          'div[class*="console"]',
+          'div[class*="devtools"]',
+          'div[class*="inspector"]',
+          'div[data-testid*="console"]',
+          'div[data-testid*="inspector"]',
+          '[style*="position: fixed"]',
+          '[style*="z-index"]'
+        ];
+        
+        selectors.forEach(selector => {
+          const elements = document.querySelectorAll(selector);
+          elements.forEach(element => {
+            if (element.style.zIndex > 100 || element.classList.contains('console') || element.classList.contains('devtools')) {
+              element.style.display = 'none !important';
+              element.style.visibility = 'hidden !important';
+              element.style.opacity = '0 !important';
+              element.style.pointerEvents = 'none !important';
+              element.remove();
+            }
+          });
         });
+      }
+      
+      // Run immediately and on DOM ready
+      removeOverlays();
+      document.addEventListener('DOMContentLoaded', removeOverlays);
+      
+      // Run periodically to catch dynamically added overlays
+      setInterval(removeOverlays, 1000);
+      
+      // Try to close any open dev tools programmatically
+      window.addEventListener('keydown', function(e) {
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+          e.preventDefault();
+          e.stopPropagation();
+          removeOverlays();
+        }
       });
     </script>
     <script type="module" src="/src/main.tsx"></script>

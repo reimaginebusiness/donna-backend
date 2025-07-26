@@ -68,19 +68,30 @@
   }
 }
 
-/* Force hide any overlaying developer console or inspector elements */
+/* Aggressively hide any overlaying developer console or inspector elements */
 iframe[src*="inspector"],
 iframe[src*="console"],
 div[class*="console"],
 div[class*="inspector"],
 div[class*="devtools"],
-div[style*="position: fixed"][style*="z-index"],
+div[class*="overlay"],
+div[style*="position: fixed"],
+div[style*="z-index"],
 [data-testid*="console"],
-[data-testid*="inspector"] {
+[data-testid*="inspector"],
+[data-testid*="devtools"],
+[data-testid*="overlay"] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  z-index: -9999 !important;
 }
 
 /* Ensure main app content is fully visible */
