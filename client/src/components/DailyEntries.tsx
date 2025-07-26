@@ -127,11 +127,13 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Mutations for financial entries
   const createCashEntryMutation = useMutation({
     mutationFn: async (data: InsertCashEntry) => {
-      const response = await apiRequest("/api/cash-entries", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
-      return response;
+      // Ensure amount is a string as expected by the schema
+      const formattedData = {
+        ...data,
+        amount: typeof data.amount === 'number' ? data.amount.toString() : data.amount
+      };
+      const response = await apiRequest("POST", "/api/cash-entries", formattedData);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
@@ -142,6 +144,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       });
     },
     onError: (error) => {
+      console.error("Cash entry error:", error);
       toast({
         title: "Error",
         description: "Failed to record cash entry",
@@ -153,11 +156,14 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Mutations for stock entries
   const createTransactionMutation = useMutation({
     mutationFn: async (data: InsertTransaction) => {
-      const response = await apiRequest("/api/transactions", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
-      return response;
+      // Ensure numeric fields are properly formatted
+      const formattedData = {
+        ...data,
+        quantity: typeof data.quantity === 'string' ? parseFloat(data.quantity) : data.quantity,
+        rate: data.rate ? (typeof data.rate === 'string' ? parseFloat(data.rate) : data.rate) : undefined
+      };
+      const response = await apiRequest("POST", "/api/transactions", formattedData);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
@@ -168,6 +174,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       });
     },
     onError: (error) => {
+      console.error("Transaction error:", error);
       toast({
         title: "Error",
         description: "Failed to record stock transaction",
@@ -179,11 +186,13 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Mutations for credit entries
   const createCreditEntryMutation = useMutation({
     mutationFn: async (data: InsertCreditEntry) => {
-      const response = await apiRequest("/api/credit-entries", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
-      return response;
+      // Ensure amount is a string as expected by the schema
+      const formattedData = {
+        ...data,
+        amount: typeof data.amount === 'number' ? data.amount.toString() : data.amount
+      };
+      const response = await apiRequest("POST", "/api/credit-entries", formattedData);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
@@ -194,6 +203,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       });
     },
     onError: (error) => {
+      console.error("Credit entry error:", error);
       toast({
         title: "Error",
         description: "Failed to record credit entry",

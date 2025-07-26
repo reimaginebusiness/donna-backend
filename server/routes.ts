@@ -406,21 +406,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cash Entries Routes
-  app.get("/api/cash-entries", async (req, res) => {
+  app.get("/api/cash-entries", requireAuth, async (req, res) => {
     try {
-      const entries = await storage.getCashEntries();
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const entries = await storage.getCashEntries(userId);
       res.json(entries);
     } catch (error) {
+      console.error("Cash entries fetch error:", error);
       res.status(500).json({ message: "Failed to fetch cash entries" });
     }
   });
 
-  app.post("/api/cash-entries", async (req, res) => {
+  app.post("/api/cash-entries", requireAuth, async (req, res) => {
     try {
-      const entry = insertCashEntrySchema.parse(req.body);
+      const entryData = {
+        ...req.body,
+        userId: (req as any).user.id
+      };
+      console.log("Creating cash entry:", entryData);
+      const entry = insertCashEntrySchema.parse(entryData);
       const newEntry = await storage.createCashEntry(entry);
       res.status(201).json(newEntry);
     } catch (error) {
+      console.error("Cash entry creation error:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid cash entry data", errors: error.errors });
       }
@@ -428,7 +436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/cash-entries/:id", async (req, res) => {
+  app.put("/api/cash-entries/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const entry = insertCashEntrySchema.partial().parse(req.body);
@@ -445,7 +453,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/cash-entries/:id", async (req, res) => {
+  app.delete("/api/cash-entries/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const success = await storage.deleteCashEntry(id);
@@ -459,18 +467,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Credit Entries Routes
-  app.get("/api/credit-entries", async (req, res) => {
+  app.get("/api/credit-entries", requireAuth, async (req, res) => {
     try {
-      const entries = await storage.getCreditEntries();
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const entries = await storage.getCreditEntries(userId);
       res.json(entries);
     } catch (error) {
+      console.error("Credit entries fetch error:", error);
       res.status(500).json({ message: "Failed to fetch credit entries" });
     }
   });
 
-  app.post("/api/credit-entries", async (req, res) => {
+  app.post("/api/credit-entries", requireAuth, async (req, res) => {
     try {
-      const entry = insertCreditEntrySchema.parse(req.body);
+      const entryData = {
+        ...req.body,
+        userId: (req as any).user.id
+      };
+      console.log("Creating credit entry:", entryData);
+      const entry = insertCreditEntrySchema.parse(entryData);
       const newEntry = await storage.createCreditEntry(entry);
       res.status(201).json(newEntry);
     } catch (error) {
