@@ -943,20 +943,20 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Item</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(parseInt(value))} defaultValue={field.value?.toString()}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select item" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
+                      <FormControl>
+                        <select 
+                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          value={field.value?.toString() || ""}
+                          onChange={(e) => field.onChange(parseInt(e.target.value))}
+                        >
+                          <option value="" disabled>Select item</option>
                           {items.map((item) => (
-                            <SelectItem key={item.id} value={item.id.toString()}>
+                            <option key={item.id} value={item.id.toString()}>
                               {item.name} - {item.category}
-                            </SelectItem>
+                            </option>
                           ))}
-                        </SelectContent>
-                      </Select>
+                        </select>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -968,17 +968,17 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Transaction Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select transaction type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="in">Stock In</SelectItem>
-                          <SelectItem value="out">Stock Out</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormControl>
+                        <select 
+                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          value={field.value || ""}
+                          onChange={(e) => field.onChange(e.target.value)}
+                        >
+                          <option value="" disabled>Select transaction type</option>
+                          <option value="in">Stock In</option>
+                          <option value="out">Stock Out</option>
+                        </select>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
