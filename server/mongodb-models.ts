@@ -183,7 +183,7 @@ export interface ITransaction extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
   businessProfileId?: Types.ObjectId;
-  itemId: Types.ObjectId;
+  itemId: any; // Changed to any to handle both ObjectId and numeric IDs
   type: 'in' | 'out';
   quantity: number;
   rate?: number;
@@ -196,7 +196,7 @@ export interface ITransaction extends Document {
 const TransactionSchema = new Schema<ITransaction>({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
-  itemId: { type: Schema.Types.ObjectId, ref: 'InventoryItem', required: true },
+  itemId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   type: { type: String, enum: ['in', 'out'], required: true },
   quantity: { type: Number, required: true },
   rate: Number,

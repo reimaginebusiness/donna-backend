@@ -212,9 +212,24 @@ export class MongoDBStorage {
   }
 
   async getTransactionsByItem(itemId: string): Promise<ITransaction[]> {
-    return Transaction.find({ itemId: new Types.ObjectId(itemId) })
-      .populate('itemId', 'name category unit')
-      .sort({ createdAt: -1 });
+    try {
+      // Handle both ObjectId and legacy numeric IDs
+      if (Types.ObjectId.isValid(itemId)) {
+        return Transaction.find({ itemId: new Types.ObjectId(itemId) })
+          .populate('itemId', 'name category unit')
+          .sort({ createdAt: -1 });
+      } else if (/^\d+$/.test(itemId)) {
+        // For numeric IDs, search for transactions where itemId matches the number
+        return Transaction.find({ itemId: parseInt(itemId) })
+          .sort({ createdAt: -1 });
+      } else {
+        console.warn(`Invalid itemId format: ${itemId}`);
+        return [];
+      }
+    } catch (error) {
+      console.error(`Error getting transactions for item ${itemId}:`, error);
+      return [];
+    }
   }
 
   async createTransaction(transactionData: any): Promise<ITransaction> {
@@ -228,7 +243,7 @@ export class MongoDBStorage {
       ...transactionData,
       userId: new Types.ObjectId(transactionData.userId),
       businessProfileId: transactionData.businessProfileId ? new Types.ObjectId(transactionData.businessProfileId) : undefined,
-      itemId: new Types.ObjectId(transactionData.itemId),
+      itemId: transactionData.itemId, // Keep as-is, will be handled in stock update
       quantity: parseFloat(transactionData.quantity),
       rate: transactionData.rate ? parseFloat(transactionData.rate) : undefined,
       totalValue: totalValue ? parseFloat(totalValue.toString()) : undefined
@@ -237,7 +252,7 @@ export class MongoDBStorage {
     const savedTransaction = await transaction.save();
 
     // Update inventory stock levels
-    await this.updateInventoryStock(transactionData.itemId, transactionData.type, parseFloat(transactionData.quantity));
+    await this.updateInventoryStock(transactionData.itemId.toString(), transactionData.type, parseFloat(transactionData.quantity));
 
     return savedTransaction;
   }
@@ -256,15 +271,37 @@ export class MongoDBStorage {
   }
 
   private async updateInventoryStock(itemId: string, type: 'in' | 'out', quantity: number): Promise<void> {
-    const item = await InventoryItem.findById(itemId);
-    if (!item) return;
+    try {
+      let item;
+      
+      // Handle both ObjectId and legacy numeric IDs
+      if (Types.ObjectId.isValid(itemId)) {
+        item = await InventoryItem.findById(itemId);
+      } else if (/^\d+$/.test(itemId)) {
+        // For numeric IDs, try to find by searching all items and matching the converted ID
+        const allItems = await InventoryItem.find();
+        item = allItems.find(i => parseInt(i._id.toString()) === parseInt(itemId) || 
+                                  i._id.toString() === itemId);
+        
+        if (!item) {
+          console.warn(`Item with ID ${itemId} not found, skipping stock update`);
+          return;
+        }
+      }
+      
+      if (item) {
+        const currentStock = item.currentStock;
+        const newStock = type === 'in' 
+          ? currentStock + quantity 
+          : Math.max(0, currentStock - quantity);
 
-    const currentStock = item.currentStock;
-    const newStock = type === 'in' 
-      ? currentStock + quantity 
-      : Math.max(0, currentStock - quantity);
-
-    await InventoryItem.findByIdAndUpdate(itemId, { currentStock: newStock });
+        await InventoryItem.findByIdAndUpdate(item._id, { currentStock: newStock });
+        console.log(`Updated stock for item ${itemId}: ${currentStock} -> ${newStock}`);
+      }
+    } catch (error) {
+      console.error(`Error updating inventory stock for item ${itemId}:`, error);
+      // Don't throw - allow transaction creation to continue even if stock update fails
+    }
   }
 
   // Cash Entries

@@ -223,12 +223,14 @@ class MongoDBAdapter {
   }
 
   async updateInventoryItem(id: number, updates: Partial<InsertInventoryItem>): Promise<InventoryItem | undefined> {
-    const item = await this.mongoStorage.updateInventoryItem(this.parseId(id), updates);
+    // Handle numeric id properly - convert to string for MongoDB
+    const item = await this.mongoStorage.updateInventoryItem(id.toString(), updates);
     return item ? this.convertInventoryItem(item) : undefined;
   }
 
   async deleteInventoryItem(id: number): Promise<boolean> {
-    return await this.mongoStorage.deleteInventoryItem(this.parseId(id));
+    // Handle numeric id properly - convert to string for MongoDB
+    return await this.mongoStorage.deleteInventoryItem(id.toString());
   }
 
   // Transactions
@@ -238,7 +240,8 @@ class MongoDBAdapter {
   }
 
   async getTransactionsByItem(itemId: number): Promise<Transaction[]> {
-    const transactions = await this.mongoStorage.getTransactionsByItem(this.parseId(itemId));
+    // Handle numeric itemId properly - convert to string for MongoDB
+    const transactions = await this.mongoStorage.getTransactionsByItem(itemId.toString());
     return transactions.map(transaction => this.convertTransaction(transaction));
   }
 

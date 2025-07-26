@@ -276,13 +276,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/inventory", requireAuth, async (req, res) => {
     try {
-      const item = insertInventoryItemSchema.parse({
+      const itemData = {
         ...req.body,
-        userId: (req as any).user.id
-      });
+        userId: (req as any).user.id,
+        // Convert numeric fields to strings as expected by schema
+        currentStock: typeof req.body.currentStock === 'number' ? req.body.currentStock.toString() : req.body.currentStock,
+        minStock: typeof req.body.minStock === 'number' ? req.body.minStock.toString() : req.body.minStock,
+        maxStock: typeof req.body.maxStock === 'number' ? req.body.maxStock.toString() : req.body.maxStock,
+        unitPrice: typeof req.body.unitPrice === 'number' ? req.body.unitPrice.toString() : req.body.unitPrice
+      };
+      console.log("Creating inventory item:", itemData);
+      const item = insertInventoryItemSchema.parse(itemData);
       const newItem = await storage.createInventoryItem(item);
       res.status(201).json(newItem);
     } catch (error) {
+      console.error("Inventory creation error:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid item data", errors: error.errors });
       }
@@ -290,10 +298,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/inventory/:id", async (req, res) => {
+  app.put("/api/inventory/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const item = insertInventoryItemSchema.partial().parse(req.body);
+      const itemData = {
+        ...req.body,
+        // Convert numeric fields to strings as expected by schema
+        currentStock: req.body.currentStock ? (typeof req.body.currentStock === 'number' ? req.body.currentStock.toString() : req.body.currentStock) : undefined,
+        minStock: req.body.minStock ? (typeof req.body.minStock === 'number' ? req.body.minStock.toString() : req.body.minStock) : undefined,
+        maxStock: req.body.maxStock ? (typeof req.body.maxStock === 'number' ? req.body.maxStock.toString() : req.body.maxStock) : undefined,
+        unitPrice: req.body.unitPrice ? (typeof req.body.unitPrice === 'number' ? req.body.unitPrice.toString() : req.body.unitPrice) : undefined
+      };
+      const item = insertInventoryItemSchema.partial().parse(itemData);
       const updatedItem = await storage.updateInventoryItem(id, item);
       if (!updatedItem) {
         return res.status(404).json({ message: "Item not found" });
@@ -345,8 +361,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const transactionData = {
         ...req.body,
-        userId: (req as any).user.id
+        userId: (req as any).user.id,
+        // Ensure quantity and rate are strings as expected by schema
+        quantity: typeof req.body.quantity === 'number' ? req.body.quantity.toString() : req.body.quantity,
+        rate: req.body.rate ? (typeof req.body.rate === 'number' ? req.body.rate.toString() : req.body.rate) : undefined
       };
+      
+      console.log("Creating transaction:", transactionData);
       
       // Calculate total value for stock-in transactions with rate
       if (transactionData.type === 'in' && transactionData.rate && transactionData.quantity) {
@@ -359,6 +380,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newTransaction = await storage.createTransaction(transaction);
       res.status(201).json(newTransaction);
     } catch (error) {
+      console.error("Transaction creation error:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid transaction data", errors: error.errors });
       }
