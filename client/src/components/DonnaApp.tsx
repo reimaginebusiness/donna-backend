@@ -70,10 +70,10 @@ export function DonnaApp() {
     );
   }
 
-  // Set initial tab to first accessible tab
+  // Set initial tab to first accessible tab (excluding account-settings which is handled separately)
   const accessibleTabs = tabs.map(tab => tab.id);
-  if (!accessibleTabs.includes(activeTab) && accessibleTabs.length > 0) {
-    setActiveTab(accessibleTabs[0] as TabType);
+  if (!accessibleTabs.includes(activeTab) && activeTab !== "account-settings" && accessibleTabs.length > 0) {
+    setActiveTab(accessibleTabs[0] as any);
   }
 
   return (
@@ -150,7 +150,6 @@ export function DonnaApp() {
                   
                   {/* Available to all users */}
                   <DropdownMenuItem onClick={() => {
-                    console.log("Setting activeTab to account-settings");
                     setActiveTab("account-settings");
                   }}>
                     <Settings className="mr-2 h-4 w-4" />
