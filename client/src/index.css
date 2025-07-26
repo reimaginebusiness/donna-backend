@@ -68,13 +68,13 @@
   }
 }
 
-/* Nuclear option: Completely hide ALL browser developer interface elements */
+/* Hide browser developer tools - very specific to avoid affecting app UI */
 iframe[src*="inspector"], iframe[src*="console"], iframe[src*="devtools"] { display: none !important; }
 
-/* Hide by class but preserve our app components */
-*[class*="console"]:not([data-radix-dropdown-menu-content]):not([role]):not(#root *),
-*[class*="inspector"]:not([data-radix-dropdown-menu-content]):not([role]):not(#root *),
-*[class*="devtools"]:not([data-radix-dropdown-menu-content]):not([role]):not(#root *) {
+/* Only target elements clearly from developer tools, preserve all Radix/app components */
+html > body > *[class*="console"]:not(#root):not([data-radix-collection-item]):not([data-radix-dropdown-menu-content]):not([data-radix-select-content]):not([role]),
+html > body > *[class*="inspector"]:not(#root):not([data-radix-collection-item]):not([data-radix-dropdown-menu-content]):not([data-radix-select-content]):not([role]),
+html > body > *[class*="devtools"]:not(#root):not([data-radix-collection-item]):not([data-radix-dropdown-menu-content]):not([data-radix-select-content]):not([role]) {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -85,11 +85,6 @@ iframe[src*="inspector"], iframe[src*="console"], iframe[src*="devtools"] { disp
   width: 0 !important;
   height: 0 !important;
   z-index: -999999 !important;
-}
-
-/* Force hide browser developer panels - aggressive approach */
-body:has(div[style*="position: fixed"][style*="z-index"]:not(#root *)) {
-  --devtools-detected: true;
 }
 
 /* Force hide browser dev tools panels */

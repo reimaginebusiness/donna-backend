@@ -55,12 +55,11 @@
           }
         }, 1000);
         
-        // Nuclear CSS injection to hide developer panels
+        // CSS injection to hide developer panels but preserve app UI
         const style = document.createElement('style');
         style.textContent = `
-          div[style*="position: fixed"]:not(#root *):not([data-radix-dropdown-menu-content]) { display: none !important; }
           iframe[src*="devtools"], iframe[src*="console"] { display: none !important; }
-          [class*="console"]:not(#root *), [class*="devtools"]:not(#root *), [class*="inspector"]:not(#root *) { display: none !important; }
+          html > body > div[style*="position: fixed"]:not(#root):not([data-radix-dropdown-menu-content]):not([data-radix-select-content]) { display: none !important; }
         `;
         document.head.appendChild(style);
         

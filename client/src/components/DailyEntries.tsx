@@ -92,9 +92,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       tag: "",
       date: new Date(),
       isGstEntry: false,
-      taxableAmount: "",
-      gstRate: "",
-      gstAmount: "",
+      taxableAmount: "0",
+      gstRate: "0",
+      gstAmount: "0",
     },
   });
 
@@ -102,11 +102,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const stockForm = useForm<InsertTransaction>({
     resolver: zodResolver(insertTransactionSchema),
     defaultValues: {
-      itemId: undefined,
+      itemId: 0,
       type: "in",
       quantity: "0",
-      rate: "",
-      notes: "",
+      rate: "0",
       date: new Date(),
     },
   });
@@ -559,6 +558,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
         description: data.description,
         customerSupplier: data.customerSupplier || "",
         date: data.date,
+        isSettled: false,
       };
       onCreditSubmit(creditData);
     } else {
@@ -838,7 +838,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Payment Method</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select payment method" />
@@ -865,7 +865,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Category</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select category" />
