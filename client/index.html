@@ -6,74 +6,65 @@
   </head>
   <body>
     <div id="root"></div>
+    <style>
+      /* Force hide all browser developer tools - Nuclear option */
+      body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: transparent; z-index: 999999; pointer-events: none; }
+      body:has([class*="console"]) { display: none !important; }
+      body:has([class*="devtools"]) { display: none !important; }
+      body:has([class*="inspector"]) { display: none !important; }
+    </style>
     <script>
-      // Aggressive console clearing and overlay removal
-      if (console && console.clear) {
-        console.clear();
-      }
-      
-      // Function to aggressively remove overlays
-      function removeOverlays() {
-        // Target ALL possible developer tools and overlay selectors
-        const selectors = [
-          '*[class*="console"]',
-          '*[class*="inspector"]',
-          '*[class*="devtools"]',
-          '*[class*="dev-tools"]',
-          '*[class*="developer"]',
-          '*[class*="debug"]',
-          '*[id*="console"]',
-          '*[id*="inspector"]',
-          '*[id*="devtools"]',
-          'iframe[src*="console"]',
-          'iframe[src*="inspector"]',
-          'iframe[src*="devtools"]',
-          '[style*="position: fixed"]',
-          '[style*="z-index"]'
-        ];
+      // Immediate action to hide developer console
+      (function() {
+        'use strict';
         
-        selectors.forEach(selector => {
-          try {
-            const elements = document.querySelectorAll(selector);
-            elements.forEach(element => {
-              // Skip our main app elements and legitimate UI components
-              if (element.id === 'root' || element.closest('#root')) return;
-              if (element.classList.contains('toast') || element.classList.contains('dialog')) return;
-              if (element.hasAttribute('data-radix-dropdown-menu-content')) return;
-              if (element.getAttribute('role') === 'menu' || element.getAttribute('role') === 'dialog') return;
-              
-              // Remove developer tools elements
-              if (element.style.zIndex > 100 || 
-                  element.className.includes('console') ||
-                  element.className.includes('devtools') ||
-                  element.className.includes('inspector') ||
-                  element.id.includes('console') ||
-                  element.id.includes('devtools')) {
-                element.style.cssText = 'display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; position: absolute !important; top: -99999px !important; left: -99999px !important; width: 0 !important; height: 0 !important; transform: scale(0) !important;';
-                try {
-                  element.remove();
-                } catch(e) {}
-              }
-            });
-          } catch(e) {}
+        // Disable right-click completely
+        document.addEventListener('contextmenu', e => { e.preventDefault(); return false; }, true);
+        
+        // Disable ALL developer shortcuts
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'F12' || 
+              (e.ctrlKey && e.shiftKey && ['I', 'C', 'J'].includes(e.key)) ||
+              (e.ctrlKey && ['U', 'S'].includes(e.key))) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return false;
+          }
+        }, true);
+        
+        // Override console methods completely
+        const noop = () => {};
+        Object.assign(console, {
+          log: noop, warn: noop, error: noop, info: noop, debug: noop,
+          trace: noop, dir: noop, dirxml: noop, table: noop, clear: noop
         });
-      }
-      
-      // Run immediately and on DOM ready
-      removeOverlays();
-      document.addEventListener('DOMContentLoaded', removeOverlays);
-      
-      // Run periodically to catch dynamically added overlays
-      setInterval(removeOverlays, 1000);
-      
-      // Try to close any open dev tools programmatically
-      window.addEventListener('keydown', function(e) {
-        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
-          e.preventDefault();
-          e.stopPropagation();
-          removeOverlays();
-        }
-      });
+        
+        // Detect devtools by timing
+        let devtools = false;
+        setInterval(() => {
+          const start = performance.now();
+          debugger; // This will pause if devtools is open
+          const end = performance.now();
+          if (end - start > 100) {
+            if (!devtools) {
+              devtools = true;
+              window.location.reload(); // Force reload when devtools detected
+            }
+          } else {
+            devtools = false;
+          }
+        }, 1000);
+        
+        // Nuclear CSS injection to hide developer panels
+        const style = document.createElement('style');
+        style.textContent = `
+          div[style*="position: fixed"]:not(#root *):not([data-radix-dropdown-menu-content]) { display: none !important; }
+          iframe[src*="devtools"], iframe[src*="console"] { display: none !important; }
+          [class*="console"]:not(#root *), [class*="devtools"]:not(#root *), [class*="inspector"]:not(#root *) { display: none !important; }
+        `;
+        document.head.appendChild(style);
+        
+      })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
