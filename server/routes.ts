@@ -155,7 +155,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/user/profile", requireAuth, async (req, res) => {
     try {
       const userId = (req as any).user.id;
-      const { firstName, lastName, email, phone, address, city, state, zipCode, country, companyName, companyLogo, businessType, website } = req.body;
+      const { firstName, lastName, email, phone, address, city, state, zipCode, country, companyName, companyLogo, businessType, website, username } = req.body;
+      
+      console.log(`Updating user profile for userId: ${userId}, type: ${typeof userId}`);
       
       const updatedUser = await storage.updateUser(userId, { 
         firstName,
@@ -170,12 +172,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         companyName, 
         companyLogo,
         businessType,
-        website
+        website,
+        username
       });
       
       if (!updatedUser) {
+        console.log(`User not found for ID: ${userId}`);
         return res.status(404).json({ message: "User not found" });
       }
+      
+      console.log(`User profile updated successfully for ID: ${userId}`);
       res.json(updatedUser);
     } catch (error) {
       console.error("Profile update error:", error);

@@ -18,7 +18,16 @@ class MongoDBAdapter {
 
   // Helper to convert string ID to number for compatibility
   private parseId(id: string | number): string {
-    return typeof id === 'number' ? id.toString() : id;
+    const stringId = typeof id === 'number' ? id.toString() : id;
+    
+    // For user IDs that are numeric strings (legacy), we need to find by a different approach
+    // This is a temporary fix for the transition from numeric IDs to ObjectIds
+    if (/^\d+$/.test(stringId)) {
+      console.log(`Legacy numeric ID detected: ${stringId}, using findOne approach`);
+      return stringId;
+    }
+    
+    return stringId;
   }
 
   // Helper to convert MongoDB document to PostgreSQL format
@@ -140,8 +149,13 @@ class MongoDBAdapter {
   }
 
   async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
-    const user = await this.mongoStorage.updateUser(this.parseId(id), updates);
-    return user ? this.convertUser(user) : undefined;
+    try {
+      const user = await this.mongoStorage.updateUser(this.parseId(id), updates);
+      return user ? this.convertUser(user) : undefined;
+    } catch (error) {
+      console.error(`Update user error for id ${id}:`, error);
+      throw error;
+    }
   }
 
   async updateUserLastLogin(id: number): Promise<void> {

@@ -17,7 +17,26 @@ export class MongoDBStorage {
   }
 
   async getUserById(id: string): Promise<IUser | null> {
-    return User.findById(id).select('-password');
+    try {
+      // Handle both ObjectId and legacy numeric IDs
+      if (Types.ObjectId.isValid(id)) {
+        return User.findById(id).select('-password');
+      } else if (/^\d+$/.test(id)) {
+        // Legacy numeric ID - try different lookup strategies
+        let user = await User.findOne({ legacyId: parseInt(id) }).select('-password');
+        if (!user) {
+          // Fallback: search by username if it matches the numeric ID
+          user = await User.findOne({ username: id }).select('-password');
+        }
+        return user;
+      } else {
+        console.error(`Invalid user ID format: ${id}`);
+        return null;
+      }
+    } catch (error) {
+      console.error(`MongoDB getUserById error for ID ${id}:`, error);
+      return null;
+    }
   }
 
   async getUserByUsername(username: string): Promise<IUser | null> {
@@ -74,10 +93,42 @@ export class MongoDBStorage {
   }
 
   async updateUser(id: string, updates: Partial<IUser>): Promise<IUser | null> {
-    if (updates.password) {
-      updates.password = await bcrypt.hash(updates.password, 10);
+    try {
+      let user;
+      
+      if (updates.password) {
+        updates.password = await bcrypt.hash(updates.password, 10);
+      }
+      
+      // Handle both ObjectId and legacy numeric IDs
+      if (Types.ObjectId.isValid(id)) {
+        // Standard ObjectId update
+        user = await User.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).select('-password');
+      } else if (/^\d+$/.test(id)) {
+        // Legacy numeric ID - find by numeric field if it exists, or by string match
+        user = await User.findOneAndUpdate(
+          { $or: [{ legacyId: parseInt(id) }, { _id: id }] },
+          updates,
+          { new: true, runValidators: true }
+        ).select('-password');
+        
+        if (!user) {
+          // Fallback: try to find by username if it's a numeric username
+          const userByUsername = await User.findOne({ username: id });
+          if (userByUsername) {
+            user = await User.findByIdAndUpdate(userByUsername._id, updates, { new: true, runValidators: true }).select('-password');
+          }
+        }
+      } else {
+        console.error(`Invalid ID format: ${id}`);
+        return null;
+      }
+      
+      return user;
+    } catch (error) {
+      console.error(`MongoDB updateUser error for ID ${id}:`, error);
+      return null;
     }
-    return User.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).select('-password');
   }
 
   async deleteUser(id: string): Promise<boolean> {
