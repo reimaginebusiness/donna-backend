@@ -14,8 +14,8 @@ import AdminPanel from "./AdminPanel";
 import AIAgentTesting from "./AIAgentTesting";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+// Removed DropdownMenu imports - replaced with simple HTML dropdown
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, ChevronDown, UserPlus, MessageSquare } from "lucide-react";
 import { AccountSettings } from "./AccountSettings";
 import UserManagement from "./UserManagement";
@@ -33,6 +33,7 @@ export function DonnaApp() {
   });
   const [userManagementOpen, setUserManagementOpen] = useState(false);
   const [ticketRaiseOpen, setTicketRaiseOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Handle date range changes from child components
   const handleDateRangeChange = (dateRange: { start: Date; end: Date }) => {
@@ -105,69 +106,104 @@ export function DonnaApp() {
           {/* Settings Dropdown */}
           <div className="flex items-center gap-2 md:gap-4 self-end sm:self-auto">
             {user && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
-                    <Settings className="h-3 w-3 md:h-4 md:w-4" />
-                    <span className="hidden sm:inline">Settings</span>
-                    <ChevronDown className="h-3 w-3 md:h-4 md:w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>Account Settings</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  
-                  {/* Admin-only features */}
-                  {user.role === "admin" && (
-                    <>
-                      <Dialog open={userManagementOpen} onOpenChange={setUserManagementOpen}>
-                        <DialogTrigger asChild>
-                          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+              <div className="relative">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex items-center gap-1 md:gap-2 text-xs md:text-sm"
+                  onClick={() => setSettingsOpen(!settingsOpen)}
+                >
+                  <Settings className="h-3 w-3 md:h-4 md:w-4" />
+                  <span className="hidden sm:inline">Settings</span>
+                  <ChevronDown className="h-3 w-3 md:h-4 md:w-4" />
+                </Button>
+                
+                {settingsOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-white border rounded-lg shadow-lg z-50">
+                    <div className="p-2">
+                      <div className="px-2 py-1 text-sm font-medium text-slate-700 border-b border-slate-200 mb-2">
+                        Account Settings
+                      </div>
+                      
+                      {/* Admin-only features */}
+                      {user.role === "admin" && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setUserManagementOpen(true);
+                              setSettingsOpen(false);
+                            }}
+                            className="w-full flex items-center px-2 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded"
+                          >
                             <UserPlus className="mr-2 h-4 w-4" />
                             Add Users
-                          </DropdownMenuItem>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
-                          <UserManagement onClose={() => setUserManagementOpen(false)} />
-                        </DialogContent>
-                      </Dialog>
-                      
-                      <Dialog open={ticketRaiseOpen} onOpenChange={setTicketRaiseOpen}>
-                        <DialogTrigger asChild>
-                          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                          </button>
+                          
+                          <button
+                            onClick={() => {
+                              setTicketRaiseOpen(true);
+                              setSettingsOpen(false);
+                            }}
+                            className="w-full flex items-center px-2 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded"
+                          >
                             <MessageSquare className="mr-2 h-4 w-4" />
                             Raise Ticket
-                          </DropdownMenuItem>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
-                          <RaiseTicket onClose={() => setTicketRaiseOpen(false)} />
-                        </DialogContent>
-                      </Dialog>
+                          </button>
+                          
+                          <div className="border-t border-slate-200 my-2"></div>
+                        </>
+                      )}
                       
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
-                  
-                  {/* Available to all users */}
-                  <DropdownMenuItem onClick={() => {
-                    setActiveTab("account-settings");
-                  }}>
-                    <Settings className="mr-2 h-4 w-4" />
-                    Account Settings
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuSeparator />
-                  
-                  <DropdownMenuItem 
-                    onClick={() => logoutMutation.mutate()}
-                    disabled={logoutMutation.isPending}
-                    className="text-red-600"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Logout
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      {/* Available to all users */}
+                      <button
+                        onClick={() => {
+                          setActiveTab("account-settings");
+                          setSettingsOpen(false);
+                        }}
+                        className="w-full flex items-center px-2 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded"
+                      >
+                        <Settings className="mr-2 h-4 w-4" />
+                        Account Settings
+                      </button>
+                      
+                      <div className="border-t border-slate-200 my-2"></div>
+                      
+                      <button
+                        onClick={() => {
+                          logoutMutation.mutate();
+                          setSettingsOpen(false);
+                        }}
+                        disabled={logoutMutation.isPending}
+                        className="w-full flex items-center px-2 py-2 text-sm text-red-600 hover:bg-red-50 rounded"
+                      >
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Logout
+                      </button>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Click outside to close dropdown */}
+                {settingsOpen && (
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setSettingsOpen(false)}
+                  />
+                )}
+
+                {/* Dialog components for admin features */}
+                <Dialog open={userManagementOpen} onOpenChange={setUserManagementOpen}>
+                  <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+                    <UserManagement onClose={() => setUserManagementOpen(false)} />
+                  </DialogContent>
+                </Dialog>
+                
+                <Dialog open={ticketRaiseOpen} onOpenChange={setTicketRaiseOpen}>
+                  <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+                    <RaiseTicket onClose={() => setTicketRaiseOpen(false)} />
+                  </DialogContent>
+                </Dialog>
+              </div>
             )}
           </div>
         </div>
