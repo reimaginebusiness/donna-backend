@@ -1,0 +1,14 @@
+# Environment Variables for Render.com Deployment
+# Copy these values to your Render dashboard under Environment tab
+
+# Required Variables
+NODE_ENV=production
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/donna?retryWrites=true&w=majority
+
+# Optional Variables (for AI features)
+OPENAI_API_KEY=sk-your-openai-api-key-here
+
+# Notes:
+# - Replace 'username', 'password', and 'cluster' in MONGODB_URI with your actual MongoDB Atlas credentials
+# - OPENAI_API_KEY is optional - app will work without AI features if not provided
+# - Make sure your MongoDB Atlas IP whitelist includes 0.0.0.0/0 or Render's IP ranges
