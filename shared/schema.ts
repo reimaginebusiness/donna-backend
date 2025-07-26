@@ -420,6 +420,7 @@ export const insertTransactionSchema = createInsertSchema(transactions).omit({
   quantity: z.string().min(1, "Quantity is required"),
   type: z.enum(["in", "out"]),
   itemId: z.number(),
+  notes: z.string().optional(),
 });
 
 export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({

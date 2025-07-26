@@ -48,10 +48,7 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
 
   const createItemMutation = useMutation({
     mutationFn: async (data: InsertInventoryItem) => {
-      const response = await apiRequest("/api/inventory", {
-        method: "POST",
-        body: JSON.stringify(data)
-      });
+      const response = await apiRequest("POST", "/api/inventory", data);
       return response;
     },
     onSuccess: () => {

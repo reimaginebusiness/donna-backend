@@ -206,10 +206,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Update mutations for editing entries
   const updateCashEntryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertCashEntry }) => {
-      const response = await apiRequest(`/api/cash-entries/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest("PUT", `/api/cash-entries/${id}`, data);
       return response;
     },
     onSuccess: () => {
@@ -232,10 +229,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const updateTransactionMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertTransaction }) => {
-      const response = await apiRequest(`/api/transactions/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest("PUT", `/api/transactions/${id}`, data);
       return response;
     },
     onSuccess: () => {
@@ -258,10 +252,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const updateCreditEntryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertCreditEntry }) => {
-      const response = await apiRequest(`/api/credit-entries/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest("PUT", `/api/credit-entries/${id}`, data);
       return response;
     },
     onSuccess: () => {
@@ -285,7 +276,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Delete mutations
   const deleteCashEntryMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest(`/api/cash-entries/${id}`, { method: "DELETE" });
+      await apiRequest("DELETE", `/api/cash-entries/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
@@ -305,7 +296,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const deleteTransactionMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest(`/api/transactions/${id}`, { method: "DELETE" });
+      await apiRequest("DELETE", `/api/transactions/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
@@ -325,7 +316,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const deleteCreditEntryMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest(`/api/credit-entries/${id}`, { method: "DELETE" });
+      await apiRequest("DELETE", `/api/credit-entries/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });

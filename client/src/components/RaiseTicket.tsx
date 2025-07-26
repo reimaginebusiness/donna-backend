@@ -87,7 +87,7 @@ export default function RaiseTicket({ onClose }: RaiseTicketProps) {
       userInfo: {
         username: user?.username || "",
         email: user?.email || "",
-        companyName: user?.companyName
+        companyName: user?.companyName || undefined
       }
     };
 
@@ -110,7 +110,7 @@ export default function RaiseTicket({ onClose }: RaiseTicketProps) {
       medium: "default",
       high: "destructive"
     };
-    return <Badge variant={variants[priority as keyof typeof variants] || "secondary"}>{priority}</Badge>;
+    return <Badge variant={(variants[priority as keyof typeof variants] || "secondary") as "default" | "destructive" | "outline" | "secondary"}>{priority}</Badge>;
   };
 
   return (
