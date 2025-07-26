@@ -638,31 +638,22 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
             <Form {...financialForm}>
               <form onSubmit={financialForm.handleSubmit(handleUnifiedSubmit)} className="space-y-4">
                 {/* Entry Type */}
-                <FormField
-                  control={financialForm.control}
-                  name="type"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Entry Type</FormLabel>
-                      <Select onValueChange={(value) => {
-                        field.onChange(value);
-                        setEntryType(value);
-                      }} value={entryType}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select entry type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="inflow">Cash Inflow</SelectItem>
-                          <SelectItem value="outflow">Cash Outflow</SelectItem>
-                          <SelectItem value="credit">Credit</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Entry Type</label>
+                  <select 
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      financialForm.setValue("type", value as any);
+                      setEntryType(value);
+                    }}
+                    value={entryType}
+                  >
+                    <option value="inflow">Cash Inflow</option>
+                    <option value="outflow">Cash Outflow</option>
+                    <option value="credit">Credit</option>
+                  </select>
+                </div>
                 
                 {/* Date */}
                 <FormField
