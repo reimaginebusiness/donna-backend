@@ -68,27 +68,17 @@
   }
 }
 
-/* Aggressively hide ANY developer tools interface */
-*[class*="console"],
-*[class*="inspector"], 
-*[class*="devtools"],
-*[class*="dev-tools"],
-*[class*="developer"],
-*[class*="debug"],
-*[class*="overlay"],
-*[id*="console"],
-*[id*="inspector"],
-*[id*="devtools"],
-*[id*="dev-tools"],
-*[data-testid*="console"],
-*[data-testid*="inspector"],
-*[data-testid*="devtools"],
-*[data-testid*="overlay"],
+/* Hide developer tools interface - more specific selectors to avoid UI conflicts */
 iframe[src*="inspector"],
 iframe[src*="console"],
 iframe[src*="devtools"],
-div[style*="position: fixed"],
-div[style*="z-index"]:not(#root):not([class*="toast"]):not([class*="dialog"]):not([class*="popover"]) {
+body > *[class*="console"]:not([data-radix-dropdown-menu-content]):not([role="dialog"]):not([role="menu"]),
+body > *[class*="inspector"]:not([data-radix-dropdown-menu-content]):not([role="dialog"]):not([role="menu"]),
+body > *[class*="devtools"]:not([data-radix-dropdown-menu-content]):not([role="dialog"]):not([role="menu"]),
+body > *[class*="dev-tools"]:not([data-radix-dropdown-menu-content]):not([role="dialog"]):not([role="menu"]),
+*[id*="console"]:not(#root *),
+*[id*="inspector"]:not(#root *),
+*[id*="devtools"]:not(#root *) {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;

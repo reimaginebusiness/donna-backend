@@ -36,9 +36,11 @@
           try {
             const elements = document.querySelectorAll(selector);
             elements.forEach(element => {
-              // Skip our main app elements
+              // Skip our main app elements and legitimate UI components
               if (element.id === 'root' || element.closest('#root')) return;
               if (element.classList.contains('toast') || element.classList.contains('dialog')) return;
+              if (element.hasAttribute('data-radix-dropdown-menu-content')) return;
+              if (element.getAttribute('role') === 'menu' || element.getAttribute('role') === 'dialog') return;
               
               // Remove developer tools elements
               if (element.style.zIndex > 100 || 
