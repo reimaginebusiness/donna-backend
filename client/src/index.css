@@ -68,30 +68,48 @@
   }
 }
 
-/* Aggressively hide any overlaying developer console or inspector elements */
+/* Aggressively hide ANY developer tools interface */
+*[class*="console"],
+*[class*="inspector"], 
+*[class*="devtools"],
+*[class*="dev-tools"],
+*[class*="developer"],
+*[class*="debug"],
+*[class*="overlay"],
+*[id*="console"],
+*[id*="inspector"],
+*[id*="devtools"],
+*[id*="dev-tools"],
+*[data-testid*="console"],
+*[data-testid*="inspector"],
+*[data-testid*="devtools"],
+*[data-testid*="overlay"],
 iframe[src*="inspector"],
 iframe[src*="console"],
-div[class*="console"],
-div[class*="inspector"],
-div[class*="devtools"],
-div[class*="overlay"],
+iframe[src*="devtools"],
 div[style*="position: fixed"],
-div[style*="z-index"],
-[data-testid*="console"],
-[data-testid*="inspector"],
-[data-testid*="devtools"],
-[data-testid*="overlay"] {
+div[style*="z-index"]:not(#root):not([class*="toast"]):not([class*="dialog"]):not([class*="popover"]) {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
   position: absolute !important;
-  top: -9999px !important;
-  left: -9999px !important;
+  top: -99999px !important;
+  left: -99999px !important;
   width: 0 !important;
   height: 0 !important;
   overflow: hidden !important;
-  z-index: -9999 !important;
+  z-index: -99999 !important;
+  transform: scale(0) !important;
+}
+
+/* Force hide browser dev tools panels */
+.developer-tools,
+.dev-tools,
+.inspector-panel,
+.console-panel,
+.debugger-panel {
+  display: none !important;
 }
 
 /* Ensure main app content is fully visible */

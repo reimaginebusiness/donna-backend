@@ -14,30 +14,46 @@
       
       // Function to aggressively remove overlays
       function removeOverlays() {
-        // Target all possible overlay selectors
+        // Target ALL possible developer tools and overlay selectors
         const selectors = [
+          '*[class*="console"]',
+          '*[class*="inspector"]',
+          '*[class*="devtools"]',
+          '*[class*="dev-tools"]',
+          '*[class*="developer"]',
+          '*[class*="debug"]',
+          '*[id*="console"]',
+          '*[id*="inspector"]',
+          '*[id*="devtools"]',
           'iframe[src*="console"]',
-          'iframe[src*="inspector"]', 
-          'div[class*="console"]',
-          'div[class*="devtools"]',
-          'div[class*="inspector"]',
-          'div[data-testid*="console"]',
-          'div[data-testid*="inspector"]',
+          'iframe[src*="inspector"]',
+          'iframe[src*="devtools"]',
           '[style*="position: fixed"]',
           '[style*="z-index"]'
         ];
         
         selectors.forEach(selector => {
-          const elements = document.querySelectorAll(selector);
-          elements.forEach(element => {
-            if (element.style.zIndex > 100 || element.classList.contains('console') || element.classList.contains('devtools')) {
-              element.style.display = 'none !important';
-              element.style.visibility = 'hidden !important';
-              element.style.opacity = '0 !important';
-              element.style.pointerEvents = 'none !important';
-              element.remove();
-            }
-          });
+          try {
+            const elements = document.querySelectorAll(selector);
+            elements.forEach(element => {
+              // Skip our main app elements
+              if (element.id === 'root' || element.closest('#root')) return;
+              if (element.classList.contains('toast') || element.classList.contains('dialog')) return;
+              
+              // Remove developer tools elements
+              if (element.style.zIndex > 100 || 
+                  element.className.includes('console') ||
+                  element.className.includes('devtools') ||
+                  element.className.includes('inspector') ||
+                  element.id.includes('console') ||
+                  element.id.includes('devtools')) {
+                element.style.cssText = 'display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; position: absolute !important; top: -99999px !important; left: -99999px !important; width: 0 !important; height: 0 !important; transform: scale(0) !important;';
+                try {
+                  element.remove();
+                } catch(e) {}
+              }
+            });
+          } catch(e) {}
         });
       }
       

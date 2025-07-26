@@ -6,6 +6,18 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 26, 2025 - Developer Console Overlay Removal & UPI Payment Fix
+- **Console Overlay Issue Resolution**: Implemented aggressive CSS and JavaScript to hide persistent browser developer console overlays
+  - Enhanced CSS selectors targeting all developer tools interface elements
+  - JavaScript running every second to detect and remove console overlays
+  - Keyboard event prevention to stop F12 and Ctrl+Shift+I from opening developer tools
+  - Alternative solution provided for users experiencing persistent console blocking
+- **UPI Payment Method Categorization Fix**: Resolved Cash vs Bank breakdown categorization bug
+  - Updated Daily Entries form with specific payment options (UPI, Bank Transfer, Online, Credit Card)
+  - Fixed Cash Pulse logic to properly categorize UPI transactions as "Bank Transactions"
+  - Added backward compatibility for existing "UPI/Bank" entries
+  - API tests confirm UPI transactions now correctly appear in Bank Transactions section
+
 ### July 25, 2025 - Render Deployment Preparation Complete
 - **Production-Ready Codebase**: Fixed all TypeScript errors and optimized for deployment
   - Resolved session store type issues and date handling compatibility
