@@ -1,0 +1,101 @@
+2025-07-27T14:47:01.94677357Z ==> Using Node.js version 22.16.0 (default)
+2025-07-27T14:47:01.97185858Z ==> Docs on specifying a Node.js version: https://render.com/docs/node-version
+2025-07-27T14:47:03.909183912Z ==> Using Bun version 1.1.0 (default)
+2025-07-27T14:47:03.914714572Z ==> Docs on specifying a Bun version: https://render.com/docs/bun-version
+2025-07-27T14:47:03.972482111Z ==> Running build command 'npm install; npm run build'...
+2025-07-27T14:47:12.859817158Z 
+2025-07-27T14:47:12.859843179Z added 505 packages, and audited 506 packages in 9s
+2025-07-27T14:47:12.859854319Z 
+2025-07-27T14:47:12.85987234Z 66 packages are looking for funding
+2025-07-27T14:47:12.85987781Z   run `npm fund` for details
+2025-07-27T14:47:12.884635222Z 
+2025-07-27T14:47:12.884657143Z 9 vulnerabilities (1 low, 8 moderate)
+2025-07-27T14:47:12.884660593Z 
+2025-07-27T14:47:12.884663933Z To address issues that do not require attention, run:
+2025-07-27T14:47:12.884666923Z   npm audit fix
+2025-07-27T14:47:12.884669643Z 
+2025-07-27T14:47:12.884672613Z To address all issues (including breaking changes), run:
+2025-07-27T14:47:12.884675653Z   npm audit fix --force
+2025-07-27T14:47:12.884678353Z 
+2025-07-27T14:47:12.884681743Z Run `npm audit` for details.
+2025-07-27T14:47:13.060644972Z 
+2025-07-27T14:47:13.060672643Z > rest-express@1.0.0 build
+2025-07-27T14:47:13.060678313Z > vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+2025-07-27T14:47:13.060685133Z 
+2025-07-27T14:47:13.245698856Z vite v5.4.19 building for production...
+2025-07-27T14:47:13.297300659Z transforming...
+2025-07-27T14:47:13.528846836Z Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+2025-07-27T14:47:13.528866166Z   npx update-browserslist-db@latest
+2025-07-27T14:47:13.528871346Z   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+2025-07-27T14:47:20.314378082Z ✓ 3486 modules transformed.
+2025-07-27T14:47:20.875497692Z rendering chunks...
+2025-07-27T14:47:20.889554412Z computing gzip size...
+2025-07-27T14:47:20.919827394Z ../dist/public/index.html                                   3.04 kB │ gzip:   1.28 kB
+2025-07-27T14:47:20.919944967Z ../dist/public/assets/image_1753347834395-Dm4VdLRb.png     41.76 kB
+2025-07-27T14:47:20.919989958Z ../dist/public/assets/index-DjyxBA5O.css                   83.80 kB │ gzip:  14.11 kB
+2025-07-27T14:47:20.920111601Z ../dist/public/assets/index-BKqC4Oii.js                 1,174.80 kB │ gzip: 324.54 kB
+2025-07-27T14:47:20.920233254Z 
+2025-07-27T14:47:20.920240314Z (!) Some chunks are larger than 500 kB after minification. Consider:
+2025-07-27T14:47:20.920244874Z - Using dynamic import() to code-split the application
+2025-07-27T14:47:20.920249414Z - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+2025-07-27T14:47:20.920253254Z - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2025-07-27T14:47:20.92052256Z ✓ built in 7.65s
+2025-07-27T14:47:21.003931873Z 
+2025-07-27T14:47:21.003968763Z   dist/index.js  209.0kb
+2025-07-27T14:47:21.003972254Z 
+2025-07-27T14:47:21.003975234Z ⚡ Done in 11ms
+2025-07-27T14:47:25.117964247Z ==> Uploading build...
+2025-07-27T14:47:34.701352008Z ==> Uploaded in 6.0s. Compression took 3.6s
+2025-07-27T14:47:34.747285299Z ==> Build successful 🎉
+2025-07-27T14:47:44.855647084Z ==> Deploying...
+2025-07-27T14:48:06.291307837Z ==> Running 'npm run start'
+2025-07-27T14:48:07.487015618Z 
+2025-07-27T14:48:07.487049889Z > rest-express@1.0.0 start
+2025-07-27T14:48:07.487058679Z > NODE_ENV=production node dist/index.js
+2025-07-27T14:48:07.487061929Z 
+2025-07-27T14:48:19.694577158Z (node:128) [MONGOOSE] Warning: Duplicate schema index on {"username":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+2025-07-27T14:48:19.694618939Z (Use `node --trace-warnings ...` to show where the warning was created)
+2025-07-27T14:48:19.776942443Z (node:128) [MONGOOSE] Warning: Duplicate schema index on {"email":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+2025-07-27T14:48:19.880955561Z 2:48:19 PM [express] serving on port 5000
+2025-07-27T14:48:20.896443598Z ❌ MongoDB connection failed: MongoServerError: bad auth : authentication failed
+2025-07-27T14:48:20.896472998Z     at Connection.sendCommand (/opt/render/project/src/node_modules/mongodb/lib/cmap/connection.js:305:27)
+2025-07-27T14:48:20.896476099Z     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+2025-07-27T14:48:20.896478328Z     at async Connection.command (/opt/render/project/src/node_modules/mongodb/lib/cmap/connection.js:333:26)
+2025-07-27T14:48:20.896481319Z     at async continueScramConversation (/opt/render/project/src/node_modules/mongodb/lib/cmap/auth/scram.js:131:15)
+2025-07-27T14:48:20.896483579Z     at async executeScram (/opt/render/project/src/node_modules/mongodb/lib/cmap/auth/scram.js:80:5)
+2025-07-27T14:48:20.896485949Z     at async ScramSHA1.auth (/opt/render/project/src/node_modules/mongodb/lib/cmap/auth/scram.js:39:16)
+2025-07-27T14:48:20.896488479Z     at async performInitialHandshake (/opt/render/project/src/node_modules/mongodb/lib/cmap/connect.js:104:13)
+2025-07-27T14:48:20.896490689Z     at async connect (/opt/render/project/src/node_modules/mongodb/lib/cmap/connect.js:24:9) {
+2025-07-27T14:48:20.896493379Z   errorLabelSet: Set(2) { 'HandshakeError', 'ResetPool' },
+2025-07-27T14:48:20.896496249Z   errorResponse: {
+2025-07-27T14:48:20.896498529Z     ok: 0,
+2025-07-27T14:48:20.896501429Z     errmsg: 'bad auth : authentication failed',
+2025-07-27T14:48:20.896503999Z     code: 8000,
+2025-07-27T14:48:20.896506739Z     codeName: 'AtlasError'
+2025-07-27T14:48:20.896509039Z   },
+2025-07-27T14:48:20.896511229Z   ok: 0,
+2025-07-27T14:48:20.896513469Z   code: 8000,
+2025-07-27T14:48:20.896515569Z   codeName: 'AtlasError',
+2025-07-27T14:48:20.89651785Z   connectionGeneration: 0
+2025-07-27T14:48:20.89652003Z }
+2025-07-27T14:48:20.89652231Z MongoServerError: bad auth : authentication failed
+2025-07-27T14:48:20.89652459Z     at Connection.sendCommand (/opt/render/project/src/node_modules/mongodb/lib/cmap/connection.js:305:27)
+2025-07-27T14:48:20.89652739Z     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+2025-07-27T14:48:20.89653023Z     at async Connection.command (/opt/render/project/src/node_modules/mongodb/lib/cmap/connection.js:333:26)
+2025-07-27T14:48:20.89653261Z     at async continueScramConversation (/opt/render/project/src/node_modules/mongodb/lib/cmap/auth/scram.js:131:15)
+2025-07-27T14:48:20.89653498Z     at async executeScram (/opt/render/project/src/node_modules/mongodb/lib/cmap/auth/scram.js:80:5)
+2025-07-27T14:48:20.8965373Z     at async ScramSHA1.auth (/opt/render/project/src/node_modules/mongodb/lib/cmap/auth/scram.js:39:16)
+2025-07-27T14:48:20.89654021Z     at async performInitialHandshake (/opt/render/project/src/node_modules/mongodb/lib/cmap/connect.js:104:13)
+2025-07-27T14:48:20.896560951Z     at async connect (/opt/render/project/src/node_modules/mongodb/lib/cmap/connect.js:24:9) {
+2025-07-27T14:48:20.896563611Z   errorLabelSet: Set(2) { 'HandshakeError', 'ResetPool' },
+2025-07-27T14:48:20.896565881Z   errorResponse: {
+2025-07-27T14:48:20.896568131Z     ok: 0,
+2025-07-27T14:48:20.896570311Z     errmsg: 'bad auth : authentication failed',
+2025-07-27T14:48:20.896572621Z     code: 8000,
+2025-07-27T14:48:20.896574831Z     codeName: 'AtlasError'
+2025-07-27T14:48:20.896577051Z   },
+2025-07-27T14:48:20.896579421Z   ok: 0,
+2025-07-27T14:48:20.896581701Z   code: 8000,
+2025-07-27T14:48:20.896583922Z   codeName: 'AtlasError',
+2025-07-27T14:48:20.896586171Z   connectionGeneration: 0
+2025-07-27T14:48:20.896588362Z }
