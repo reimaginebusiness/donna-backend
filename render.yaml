@@ -1,15 +1,24 @@
 services:
   - type: web
-    name: donna-business-app
+    name: the-donna-app
     env: node
-    plan: free
-    buildCommand: npm run build
+    plan: starter
+    buildCommand: npm install && npm run build
     startCommand: npm run start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGODB_URI
-        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: the-donna-mongodb
+          property: connectionString
       - key: OPENAI_API_KEY
         sync: false
-    healthCheckPath: /api/health
+    autoDeploy: false
+
+databases:
+  - name: the-donna-mongodb
+    databaseName: the_donna_production
+    user: the_donna_user
+    plan: starter

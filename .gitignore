@@ -4,7 +4,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Production build
+# Production builds
 dist/
 build/
 
@@ -14,6 +14,16 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Replit specific files
+.replit
+.config/
+replit.nix
+.upm/
+
+# Database
+*.db
+*.sqlite
 
 # Logs
 logs
@@ -28,6 +38,13 @@ pids
 # Coverage directory used by tools like istanbul
 coverage/
 
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
 # OS generated files
 .DS_Store
 .DS_Store?
@@ -37,24 +54,35 @@ coverage/
 ehthumbs.db
 Thumbs.db
 
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
+# Temporary folders
+tmp/
+temp/
 
-# Replit specific files (to be removed for deployment)
-.replit
-.config/
-attached_assets/test_*.txt
-*_session.txt
-admin_session.txt
-admin_test_session.txt
-donald_session.txt
-khraw_session.txt
-test_session.txt
-cookies.txt
+# Cache
+.cache/
+.npm/
+.eslintcache
 
-# Temporary files
-*.tmp
-*.temp
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env
+
+# parcel-bundler cache (https://parceljs.org/)
+.parcel-cache
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Webpack bundles
+bundles/
