@@ -41,19 +41,19 @@ Convert "Mama's Kitchen" lead to client:
 
 ## Step 3: Create Client User Account
 ### Registration Process
-1. Go to: `http://localhost:5000/register` (or your domain + /register)
+1. Go to: `http://localhost:5000/register`
 2. Fill registration form:
-   - **Email**: sarah@mamaskitchen.com 
-   - **Username**: sarah_mama
-   - **Password**: mama123
-   - **Confirm Password**: mama123
+   - **Email**: accounts4@chillibreeze.com (from converted Ceefle client)
+   - **Username**: ceefle_user (or any preferred username)
+   - **Password**: ceefle123
+   - **Confirm Password**: ceefle123
 3. Submit registration
 
 ### Expected Result
 - Account created successfully
 - Redirected to login page
-- Can login as sarah_mama/mama123
-- Only sees features assigned during conversion
+- Can login with created credentials
+- Only sees features assigned during conversion (Daily Entries, Stock Tracker, Cash Pulse, Profit Lens, Business Drivers)
 
 ## Step 4: Create Staff Account (from Business Owner)
 Login as business_owner/owner123:
