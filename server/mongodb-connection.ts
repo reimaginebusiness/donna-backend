@@ -10,7 +10,7 @@ export async function connectMongoDB() {
     
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(MONGODB_URI, {
-        dbName: 'donna_production'
+        dbName: 'test'
       });
       console.log('✅ MongoDB connected successfully');
     }

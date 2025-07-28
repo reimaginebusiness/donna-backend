@@ -6,7 +6,8 @@ export interface IUser extends Document {
   username: string;
   email: string;
   password: string;
-  role: 'admin' | 'business_user' | 'viewer';
+  role: 'admin' | 'owner' | 'staff' | 'viewer';
+  businessRole?: 'owner' | 'staff';
   isActive: boolean;
   emailVerified: boolean;
   emailVerificationToken?: string;
@@ -41,8 +42,13 @@ const UserSchema = new Schema<IUser>({
   password: { type: String, required: true },
   role: { 
     type: String, 
-    enum: ['admin', 'business_user', 'viewer'], 
-    default: 'business_user' 
+    enum: ['admin', 'owner', 'staff', 'viewer'], 
+    default: 'owner' 
+  },
+  businessRole: { 
+    type: String, 
+    enum: ['owner', 'staff'], 
+    default: 'owner' 
   },
   isActive: { type: Boolean, default: true },
   emailVerified: { type: Boolean, default: false },

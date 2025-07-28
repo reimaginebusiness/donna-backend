@@ -12,7 +12,7 @@ const MemoryStore = createMemoryStore(session);
 // Initialize MongoDB connection
 connectMongoDB();
 
-class MongoDBAdapter {
+export class MongoDBAdapter {
   private mongoStorage = new MongoDBStorage();
   public sessionStore = new MemoryStore();
 
@@ -42,6 +42,7 @@ class MongoDBAdapter {
       email: user.email,
       password: user.password,
       role: user.role,
+      businessRole: user.businessRole || user.role, // Map businessRole for role-based access control
       isActive: user.isActive,
       emailVerified: user.emailVerified,
       emailVerificationToken: user.emailVerificationToken || null,
@@ -1006,4 +1007,3 @@ class MongoDBAdapter {
 }
 
 export const storage = new MongoDBAdapter();
-export default storage;
