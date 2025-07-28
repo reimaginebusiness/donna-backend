@@ -66,6 +66,11 @@ export default function AdminPanel() {
     notes: ""
   });
 
+  // Debug function to check dropdown values
+  console.log("Current form state:", newLeadData);
+  console.log("Status filter:", statusFilter);
+  console.log("Source filter:", sourceFilter);
+
   // Only show admin panel for admin users
   if (user?.role !== "admin") {
     return (
@@ -264,11 +269,14 @@ export default function AdminPanel() {
                     />
                   </div>
                 </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <Select value={statusFilter} onValueChange={(value) => {
+                  console.log("Status filter changed:", value);
+                  setStatusFilter(value);
+                }}>
                   <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent position="popper" className="z-50">
                     <SelectItem value="All">All Status</SelectItem>
                     <SelectItem value="New">New</SelectItem>
                     <SelectItem value="Contacted">Contacted</SelectItem>
@@ -277,11 +285,14 @@ export default function AdminPanel() {
                     <SelectItem value="Lost">Lost</SelectItem>
                   </SelectContent>
                 </Select>
-                <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                <Select value={sourceFilter} onValueChange={(value) => {
+                  console.log("Source filter changed:", value);
+                  setSourceFilter(value);
+                }}>
                   <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by source" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent position="popper" className="z-50">
                     <SelectItem value="All">All Sources</SelectItem>
                     <SelectItem value="Website">Website</SelectItem>
                     <SelectItem value="Referral">Referral</SelectItem>
@@ -558,12 +569,15 @@ export default function AdminPanel() {
                 <Label htmlFor="source">Source *</Label>
                 <Select 
                   value={newLeadData.source} 
-                  onValueChange={(value) => setNewLeadData(prev => ({ ...prev, source: value }))}
+                  onValueChange={(value) => {
+                    console.log("Source selected:", value);
+                    setNewLeadData(prev => ({ ...prev, source: value }));
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select source" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent position="popper" className="z-50" side="bottom">
                     <SelectItem value="Website">Website</SelectItem>
                     <SelectItem value="Referral">Referral</SelectItem>
                     <SelectItem value="Cold Outreach">Cold Outreach</SelectItem>
