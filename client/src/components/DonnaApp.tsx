@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 // Removed DropdownMenu imports - replaced with simple HTML dropdown
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, ChevronDown, UserPlus, MessageSquare } from "lucide-react";
+import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, User, LogOut, Settings, TestTube, Shield, ChevronDown, UserPlus, MessageSquare, Crown } from "lucide-react";
 import { AccountSettings } from "./AccountSettings";
 import UserManagement from "./UserManagement";
 import RaiseTicket from "./RaiseTicket";
