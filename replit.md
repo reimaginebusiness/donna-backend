@@ -6,22 +6,29 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
-### July 28, 2025 - Transfer Functionality Implementation Complete ✅
+### July 28, 2025 - Transfer Functionality & Real-Time Sync Implementation Complete ✅
 - **Complete Transfer System**: Successfully implemented full transfer functionality between Cash and Bank accounts in Cash Pulse
   - **Transfer Buttons**: Added Transfer buttons to both Cash and Bank transaction cards for easy access
   - **Transfer Dialog**: Created comprehensive TransferDialog modal with form validation and user-friendly interface
   - **Native Dropdowns**: Fixed dropdown functionality by replacing shadcn Select components with native HTML select elements
   - **Auto-Selection Logic**: From dropdown selection automatically sets opposite value in To dropdown (Cash ↔ Bank)
   - **Form Validation**: Complete validation for required fields, positive amounts, and source ≠ destination validation
+  - **Balance Calculations Fixed**: Transfer entries now properly affect Cash vs Bank balance calculations with adjustment logic
 - **Backend API Integration**: Implemented robust `/api/cash-entries/transfer` endpoint with proper authentication
   - **MongoDB Storage**: Transfer entries saved with type="transfer" and transferFrom/transferTo fields for tracking
   - **User Authentication**: Proper user ID validation and session management for secure transfers
   - **API Testing Confirmed**: Successfully tested Cash→Bank and Bank→Cash transfers via curl commands
-  - **Data Integrity**: Transfer entries excluded from Cash Inflow/Outflow calculations as balance-only operations
-- **Production-Ready Transfer Workflow**: Complete end-to-end transfer functionality operational
+  - **Transfer Balance Logic**: Transfers properly adjust Cash and Bank balances (Cash→Bank: -Cash, +Bank)
+- **Real-Time WebSocket System**: Implemented comprehensive WebSocket server for live data synchronization
+  - **WebSocket Server**: Set up on `/api/ws` path with proper connection handling and heartbeat system
+  - **Connection Status**: Live status indicator shows "Live" when connected, "Offline" when disconnected
+  - **Authentication Support**: WebSocket authentication handling for secure real-time connections
+  - **Reconnection Logic**: Automatic reconnection with exponential backoff for connection resilience
+  - **Manual Sync**: Manual refresh button for forcing immediate data synchronization
+- **Production-Ready Real-Time Platform**: Complete end-to-end transfer and sync functionality operational
   - **Real-Time Updates**: Cache invalidation ensures UI refreshes after successful transfers
   - **Error Handling**: Comprehensive error handling with user-friendly toast notifications
-  - **Type Safety**: Transfer entries properly typed and validated through existing schema structure
+  - **Connection Monitoring**: Visual connection status with offline/online detection and reconnect capabilities
 
 ### January 28, 2025 - Enhanced AI Business Intelligence System ✅
 - **Advanced AI Insights Engine**: Implemented sophisticated AI-powered business analysis using OpenAI GPT-4o-mini

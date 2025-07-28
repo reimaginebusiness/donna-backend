@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { setupAuth, requireAuth, requireBusinessUser, requireAdmin } from "./auth";
 import { storage } from "./mongodb-adapter";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
@@ -1578,6 +1579,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error deleting staff user:', error);
       res.status(500).json({ error: 'Failed to delete staff user' });
     }
+  });
+
+  // Setup WebSocket server on the same HTTP server
+  const wss = new WebSocketServer({ server: httpServer, path: '/api/ws' });
+
+  wss.on('connection', (ws: WebSocket, req) => {
+    console.log('WebSocket client connected');
+    
+    // Send initial connection confirmation
+    ws.send(JSON.stringify({
+      type: 'connected',
+      message: 'WebSocket connection established'
+    }));
+
+    ws.on('message', (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        if (message.type === 'auth') {
+          // Handle authentication
+          console.log(`WebSocket authenticated for user: ${message.userId}`);
+          ws.send(JSON.stringify({
+            type: 'auth_success',
+            message: 'Authentication successful'
+          }));
+        } else if (message.type === 'ping') {
+          // Handle ping/pong for keep-alive
+          ws.send(JSON.stringify({
+            type: 'pong',
+            timestamp: new Date().toISOString()
+          }));
+        }
+      } catch (error) {
+        console.error('WebSocket message parsing error:', error);
+      }
+    });
+
+    ws.on('close', () => {
+      console.log('WebSocket client disconnected');
+    });
+
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+    });
+
+    // Send periodic heartbeat to keep connection alive
+    const heartbeat = setInterval(() => {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({
+          type: 'heartbeat',
+          timestamp: new Date().toISOString()
+        }));
+      } else {
+        clearInterval(heartbeat);
+      }
+    }, 30000); // Every 30 seconds
   });
 
   return httpServer;
