@@ -50,6 +50,13 @@ export default function AdminPanel() {
   // Lead management state
   const [showAddLead, setShowAddLead] = useState(false);
   const [showConvertDialog, setShowConvertDialog] = useState<Lead | null>(null);
+  const [showEditClient, setShowEditClient] = useState<Client | null>(null);
+  const [clientEditData, setClientEditData] = useState({
+    financialKnowledgeLevel: "",
+    keyOperationalProblems: [] as string[],
+    primaryDonnaGoals: [] as string[],
+    personalBusinessNotes: ""
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sourceFilter, setSourceFilter] = useState("All");
@@ -158,6 +165,92 @@ export default function AdminPanel() {
       });
     },
   });
+
+  // Update Client mutation
+  const updateClientMutation = useMutation({
+    mutationFn: async ({ clientId, data }: { clientId: string; data: any }) => {
+      const res = await apiRequest("PATCH", `/api/clients/${clientId}`, data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+      toast({
+        title: "Client updated successfully",
+        description: "Client information has been updated.",
+      });
+      setShowEditClient(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to update client",
+        description: error.message || "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Client status update function
+  const updateClientStatus = async (clientId: string, newStatus: string) => {
+    try {
+      let finalStatus = newStatus;
+      
+      // If status is "Completed", move to Active clients (change status to "Active")
+      if (newStatus === 'Completed') {
+        finalStatus = 'Active';
+      }
+      
+      const updateData = {
+        status: finalStatus,
+        ...(finalStatus === 'Active' && {
+          trainingEndDate: new Date().toISOString(),
+          activeDate: new Date().toISOString()
+        })
+      };
+      
+      await updateClientMutation.mutateAsync({ clientId, data: updateData });
+      
+      toast({
+        title: "Status Updated",
+        description: finalStatus === 'Active' 
+          ? "Client moved to Active status and completed training!" 
+          : `Client status updated to ${newStatus}`,
+      });
+    } catch (error) {
+      console.error('Failed to update client status:', error);
+    }
+  };
+
+  // Open edit client modal
+  const openEditClientModal = (client: any) => {
+    setShowEditClient(client);
+    setClientEditData({
+      financialKnowledgeLevel: client.financialKnowledgeLevel || '',
+      keyOperationalProblems: client.keyOperationalProblems || [],
+      primaryDonnaGoals: client.primaryDonnaGoals || [],
+      personalBusinessNotes: client.personalBusinessNotes || ''
+    });
+  };
+
+  // Handle checkbox changes for operational problems and goals
+  const handleCheckboxChange = (field: 'keyOperationalProblems' | 'primaryDonnaGoals', value: string, checked: boolean) => {
+    setClientEditData(prev => ({
+      ...prev,
+      [field]: checked 
+        ? [...prev[field], value]
+        : prev[field].filter(item => item !== value)
+    }));
+  };
+
+  // Submit client edit form
+  const handleClientEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!showEditClient) return;
+    
+    await updateClientMutation.mutateAsync({
+      clientId: showEditClient.id,
+      data: clientEditData
+    });
+  };
 
   // Filter and sort leads
   const filteredLeads = leads
@@ -402,7 +495,7 @@ export default function AdminPanel() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Active</p>
                         <p className="text-2xl font-bold">
-                          {clients?.filter(c => c.status === 'Active').length || 0}
+                          {clients?.filter((c: any) => c.status === 'Active').length || 0}
                         </p>
                       </div>
                     </div>
@@ -418,7 +511,7 @@ export default function AdminPanel() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">In Training</p>
                         <p className="text-2xl font-bold">
-                          {clients?.filter(c => c.status === 'In Training').length || 0}
+                          {clients?.filter((c: any) => c.status === 'In Training').length || 0}
                         </p>
                       </div>
                     </div>
@@ -434,7 +527,7 @@ export default function AdminPanel() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">At Risk</p>
                         <p className="text-2xl font-bold">
-                          {clients?.filter(c => c.status === 'At Risk').length || 0}
+                          {clients?.filter((c: any) => c.status === 'At Risk').length || 0}
                         </p>
                       </div>
                     </div>
@@ -450,15 +543,14 @@ export default function AdminPanel() {
                       <TableHead>Business Name</TableHead>
                       <TableHead>Primary Contact</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Training</TableHead>
-                      <TableHead>Knowledge Level</TableHead>
-                      <TableHead>Converted</TableHead>
+                      <TableHead>Converted Date</TableHead>
+                      <TableHead>No of Days</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {clients && clients.length > 0 ? (
-                      clients.map((client) => (
+                      clients.map((client: any) => (
                         <TableRow key={client.id}>
                           <TableCell className="font-medium">
                             {client.businessName}
@@ -473,53 +565,40 @@ export default function AdminPanel() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                              client.status === 'Active' ? 'bg-green-100 text-green-800' :
-                              client.status === 'In Training' ? 'bg-yellow-100 text-yellow-800' :
-                              client.status === 'Training Complete' ? 'bg-blue-100 text-blue-800' :
-                              client.status === 'Training Scheduled' ? 'bg-gray-100 text-gray-800' :
-                              client.status === 'At Risk' ? 'bg-red-100 text-red-800' :
-                              'bg-gray-100 text-gray-800'
-                            }`}>
-                              {client.status}
-                            </span>
+                            <Select
+                              value={client.status || 'Not started'}
+                              onValueChange={(value) => updateClientStatus(client.id, value)}
+                            >
+                              <SelectTrigger className="w-[150px]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Not started">Not started</SelectItem>
+                                <SelectItem value="Under training">Under training</SelectItem>
+                                <SelectItem value="Completed">Completed</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </TableCell>
                           <TableCell>
-                            {client.trainingStartDate ? (
-                              <div className="text-sm">
-                                <div>Started: {new Date(client.trainingStartDate).toLocaleDateString()}</div>
-                                {client.trainingEndDate && (
-                                  <div>Ends: {new Date(client.trainingEndDate).toLocaleDateString()}</div>
-                                )}
-                                {client.trainer && (
-                                  <div className="text-gray-500">Trainer: {client.trainer}</div>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-gray-400">Not scheduled</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                              client.financialKnowledgeLevel === 'Advanced' ? 'bg-green-100 text-green-700' :
-                              client.financialKnowledgeLevel === 'Intermediate' ? 'bg-yellow-100 text-yellow-700' :
-                              'bg-gray-100 text-gray-700'
-                            }`}>
-                              {client.financialKnowledgeLevel}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-sm text-gray-500">
+                            <div className="text-sm text-gray-900">
                               {client.convertedDate ? new Date(client.convertedDate).toLocaleDateString() : 'N/A'}
                             </div>
                           </TableCell>
                           <TableCell>
+                            <div className="text-sm text-gray-900 font-medium">
+                              {client.convertedDate ? 
+                                Math.floor((new Date().getTime() - new Date(client.convertedDate).getTime()) / (1000 * 60 * 60 * 24)) 
+                                : 0} days
+                            </div>
+                          </TableCell>
+                          <TableCell>
                             <div className="flex items-center gap-2">
-                              <Button variant="outline" size="sm">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => openEditClientModal(client)}
+                              >
                                 <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="outline" size="sm">
-                                <Calendar className="h-4 w-4" />
                               </Button>
                               <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
                                 <Trash2 className="h-4 w-4" />
@@ -530,7 +609,7 @@ export default function AdminPanel() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={7} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                           <div className="flex flex-col items-center justify-center">
                             <Building2 className="h-8 w-8 text-gray-400 mb-2" />
                             <p className="text-gray-500">No clients found</p>
@@ -755,6 +834,112 @@ export default function AdminPanel() {
               {convertLeadMutation.isPending ? "Converting..." : "Convert to Client"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Client Dialog */}
+      <Dialog open={!!showEditClient} onOpenChange={(open) => !open && setShowEditClient(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Client Information</DialogTitle>
+            <DialogDescription>
+              Update {showEditClient?.businessName}'s operational context and training details
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleClientEditSubmit} className="space-y-6">
+            {/* Financial Knowledge Level */}
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Financial Knowledge Level</Label>
+              <Select
+                value={clientEditData.financialKnowledgeLevel}
+                onValueChange={(value) => setClientEditData(prev => ({ ...prev, financialKnowledgeLevel: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select knowledge level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Beginner">Beginner - Little to no knowledge of margins/P&L</SelectItem>
+                  <SelectItem value="Intermediate">Intermediate - Some understanding, needs simplification</SelectItem>
+                  <SelectItem value="Advanced">Advanced - Familiar with financial terms</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Key Operational Problems */}
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Key Operational Problems</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  'Difficulty with Cash Flow Management',
+                  'Manual Reporting',
+                  'Inventory Tracking Issues',
+                  'Customer Payment Delays',
+                  'Expense Control Problems',
+                  'Profit Margin Confusion',
+                  'Stock Management Issues',
+                  'Sales Tracking Difficulties'
+                ].map((problem) => (
+                  <label key={problem} className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={clientEditData.keyOperationalProblems.includes(problem)}
+                      onChange={(e) => handleCheckboxChange('keyOperationalProblems', problem, e.target.checked)}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm">{problem}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Primary Donna Goals */}
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Primary Donna Goals</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  'Just Cash Pulse (cash tracking only)',
+                  'P&L Clarity',
+                  'Full Stock Management',
+                  'Automate All Sales Recording',
+                  'Improve Profit Margins',
+                  'Reduce Wastage',
+                  'Better Business Insights',
+                  'Customer Management'
+                ].map((goal) => (
+                  <label key={goal} className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={clientEditData.primaryDonnaGoals.includes(goal)}
+                      onChange={(e) => handleCheckboxChange('primaryDonnaGoals', goal, e.target.checked)}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm">{goal}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Personal & Business-Specific Notes */}
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Personal & Business-Specific Notes</Label>
+              <textarea
+                value={clientEditData.personalBusinessNotes}
+                onChange={(e) => setClientEditData(prev => ({ ...prev, personalBusinessNotes: e.target.value }))}
+                placeholder="Personal observations, unique business details, or specific historical context..."
+                className="w-full h-32 p-3 border border-gray-300 rounded-md resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowEditClient(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateClientMutation.isPending}>
+                {updateClientMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
