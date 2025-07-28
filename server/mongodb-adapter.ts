@@ -362,6 +362,15 @@ class MongoDBAdapter {
         
         // Find the corresponding credit entry by customer/supplier and category
         const creditEntries = await this.mongoStorage.getCreditEntries();
+        console.log(`Looking for credit entry with customerSupplier: ${cashEntry.customerSupplier}, category: ${cashEntry.category}`);
+        console.log('Available credit entries:', creditEntries.map(ce => ({
+          id: ce._id.toString(),
+          customerSupplier: ce.customerSupplier,
+          category: ce.category,
+          isSettled: ce.isSettled,
+          amount: ce.amount
+        })));
+        
         const relatedCreditEntry = creditEntries.find(ce => 
           ce.customerSupplier === cashEntry.customerSupplier &&
           ce.category === cashEntry.category &&
