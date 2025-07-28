@@ -7,9 +7,9 @@ When you convert a lead to a client in the Admin Panel, provide them with this l
 **https://${REPL_SLUG}.${REPL_OWNER}.repl.co/register**
 
 For your current Replit app, the registration link is:
-**https://your-replit-app-url.repl.co/register**
+**https://68d03a3b-dd65-4b1d-ae3e-da4fe379455f-00-172auprdpixm6.kirk.replit.dev/register**
 
-*(You can find your exact Replit app URL by clicking the "Open in new tab" button in your Replit webview)*
+You can also find your app URL by looking at the webview panel in your Replit workspace.
 
 ## 📋 Registration Process
 

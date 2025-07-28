@@ -17,6 +17,9 @@
    - Send this link to clients after converting them in the Admin Panel
    - They will be able to verify their email and create their account
 
+## Your Current Registration Link:
+**https://68d03a3b-dd65-4b1d-ae3e-da4fe379455f-00-172auprdpixm6.kirk.replit.dev/register**
+
 ## Example:
 If your app URL is: `https://donna-app.johndoe.repl.co`
 Then your registration link is: `https://donna-app.johndoe.repl.co/register`
