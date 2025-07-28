@@ -33,7 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/login", credentials);
+      const res = await apiRequest("/api/login", {
+        method: "POST",
+        body: credentials
+      });
       if (!res.ok) {
         throw new Error("Invalid credentials");
       }
@@ -62,7 +65,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      const res = await apiRequest("POST", "/api/register", credentials);
+      const res = await apiRequest("/api/register", {
+        method: "POST",
+        body: credentials
+      });
       if (!res.ok) {
         const errorText = await res.text();
         throw new Error(errorText || "Registration failed");
@@ -89,7 +95,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/logout");
+      const res = await apiRequest("/api/logout", {
+        method: "POST"
+      });
       if (!res.ok) {
         throw new Error("Logout failed");
       }
