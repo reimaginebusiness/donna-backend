@@ -32,14 +32,14 @@ interface FeatureOption {
 }
 
 const AVAILABLE_FEATURES: FeatureOption[] = [
-  { id: "daily_entries", label: "Daily Entries", description: "Record financial and inventory transactions" },
-  { id: "stock_tracker", label: "Stock Tracker", description: "Manage inventory and stock levels" },
-  { id: "cash_pulse", label: "Cash Pulse", description: "Monitor cash flow and payments" },
-  { id: "profit_lens", label: "Profit Lens", description: "View profit analysis and financial metrics" },
-  { id: "business_drivers", label: "Business Drivers", description: "Key performance indicators and metrics" },
-  { id: "agent_dashboard", label: "Finance Agent", description: "AI-powered business insights" },
-  { id: "ai_dashboards", label: "AI Dashboards", description: "Custom business intelligence dashboards" },
-  { id: "generative_ai", label: "Generative AI", description: "AI content generation and business planning" }
+  { id: "daily-entries", label: "Daily Entries", description: "Record financial and inventory transactions" },
+  { id: "stock-tracker", label: "Stock Tracker", description: "Manage inventory and stock levels" },
+  { id: "cash-pulse", label: "Cash Pulse", description: "Monitor cash flow and payments" },
+  { id: "profit-lens", label: "Profit Lens", description: "View profit analysis and financial metrics" },
+  { id: "business-drivers", label: "Business Drivers", description: "Key performance indicators and metrics" },
+  { id: "agent-dashboard", label: "Finance Agent", description: "AI-powered business insights" },
+  { id: "ai-dashboards", label: "AI Dashboards", description: "Custom business intelligence dashboards" },
+  { id: "generative-ai", label: "Generative AI", description: "AI content generation and business planning" }
 ];
 
 export function StaffManagement() {
