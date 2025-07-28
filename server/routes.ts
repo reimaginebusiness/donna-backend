@@ -511,7 +511,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newEntry = await storage.createCreditEntry(entry);
       res.status(201).json(newEntry);
     } catch (error) {
+      console.error("Credit entry creation error:", error);
       if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", error.errors);
         return res.status(400).json({ message: "Invalid credit entry data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to create credit entry" });
