@@ -652,12 +652,22 @@ class MongoDBAdapter {
       }
 
       // Create corresponding cash entry
+      // Sales category = receivables (money coming in) = inflow
+      // COGS, Operating Expenses, Assets, Others = payables (money going out) = outflow
+      const isReceivable = creditEntry.category === "Sales";
+      const cashEntryType = isReceivable ? "inflow" : "outflow";
+      const cashEntryDescription = isReceivable 
+        ? `Collection from ${creditEntry.customerSupplier} - ${creditEntry.description || "Credit settlement"}`
+        : `Payment to ${creditEntry.customerSupplier} - ${creditEntry.description || "Credit settlement"}`;
+
+      console.log(`Creating ${cashEntryType} cash entry for ${creditEntry.category} settlement`);
+      
       await this.mongoStorage.createCashEntry({
         userId: creditEntry.userId.toString(),
-        type: creditEntry.creditType === 'sale' ? 'inflow' : 'outflow',
+        type: cashEntryType,
         amount: settlementData.settlementAmount,
-        category: `Credit Settlement - ${creditEntry.category}`,
-        description: `Settlement for ${creditEntry.customerSupplier}`,
+        category: creditEntry.category, // Keep original category for tracking
+        description: cashEntryDescription,
         paymentMethod: settlementData.paymentMethod,
         customerSupplier: creditEntry.customerSupplier,
         date: settlementData.settlementDate,
