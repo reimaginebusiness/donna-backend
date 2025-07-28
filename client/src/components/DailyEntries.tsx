@@ -279,7 +279,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       await apiRequest("DELETE", `/api/cash-entries/${id}`);
     },
     onSuccess: () => {
+      // Invalidate both cash and credit entries since settlement reversals affect both
       queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
       toast({
         title: "Success",
         description: "Cash entry deleted successfully",

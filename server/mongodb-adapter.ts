@@ -371,10 +371,11 @@ class MongoDBAdapter {
           amount: ce.amount
         })));
         
+        // Look for either settled or partially settled credit entries  
         const relatedCreditEntry = creditEntries.find(ce => 
           ce.customerSupplier === cashEntry.customerSupplier &&
           ce.category === cashEntry.category &&
-          ce.isSettled === true
+          (ce.isSettled === true || (ce.settlementAmount && ce.settlementAmount > 0))
         );
         
         if (relatedCreditEntry) {
