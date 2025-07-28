@@ -39,7 +39,7 @@ export function usePermissions() {
       hasPermission(userRole, permission),
     
     hasFeatureAccess: (feature: string) => 
-      hasFeatureAccess(userRole, feature),
+      hasFeatureAccess(userRole, feature, user),
     
     canAccessFinancialData: (dataType: 'full' | 'limited' | 'own-only' = 'full') => 
       canAccessFinancialData(userRole, dataType),

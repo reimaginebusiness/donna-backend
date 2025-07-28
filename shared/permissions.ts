@@ -82,7 +82,16 @@ export function hasPermission(userRole: UserRole, permission: keyof typeof ROLE_
   return rolePerms[permission] || false;
 }
 
-export function hasFeatureAccess(userRole: UserRole, feature: string): boolean {
+export function hasFeatureAccess(userRole: UserRole, feature: string, user?: any): boolean {
+  // Admin always has access to everything
+  if (userRole === 'admin') return true;
+  
+  // For staff users, check their individual feature access array first
+  if (userRole === 'staff' && user?.featureAccess) {
+    return user.featureAccess.includes(feature);
+  }
+  
+  // For other roles, use role-based permissions
   const rolePerms = ROLE_PERMISSIONS[userRole];
   return rolePerms.features.includes('all') || rolePerms.features.includes(feature);
 }

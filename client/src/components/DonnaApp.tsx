@@ -120,10 +120,9 @@ export function DonnaApp() {
     },
   ] as const;
 
-  // Filter tabs based on user's role permissions
+  // Filter tabs based on user's feature permissions (no role restriction for staff with individual access)
   const tabs = allTabs.filter(tab => 
-    permissions.hasFeatureAccess(tab.feature) && 
-    tab.roles.includes(permissions.userRole)
+    permissions.hasFeatureAccess(tab.feature)
   );
 
   // Production-ready: Remove debug logging for cleaner console
