@@ -168,7 +168,19 @@ export class MongoDBStorage {
 
   // Inventory Items
   async getInventoryItems(userId?: string): Promise<IInventoryItem[]> {
-    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+    let filter = {};
+    if (userId) {
+      if (Types.ObjectId.isValid(userId)) {
+        filter = { userId: new Types.ObjectId(userId) };
+      } else if (/^\d+$/.test(userId)) {
+        // Handle legacy numeric user IDs - find by matching userId field  
+        const allItems = await InventoryItem.find().sort({ createdAt: -1 });
+        return allItems.filter(item => {
+          const itemUserId = item.userId.toString();
+          return itemUserId === userId || itemUserId.startsWith(userId) || parseInt(itemUserId) === parseInt(userId);
+        });
+      }
+    }
     return InventoryItem.find(filter).sort({ createdAt: -1 });
   }
 
@@ -205,7 +217,21 @@ export class MongoDBStorage {
 
   // Transactions
   async getTransactions(userId?: string): Promise<ITransaction[]> {
-    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+    let filter = {};
+    if (userId) {
+      if (Types.ObjectId.isValid(userId)) {
+        filter = { userId: new Types.ObjectId(userId) };
+      } else if (/^\d+$/.test(userId)) {
+        // Handle legacy numeric user IDs - find by matching userId field
+        const allTransactions = await Transaction.find()
+          .populate('itemId', 'name category unit')
+          .sort({ createdAt: -1 });
+        return allTransactions.filter(transaction => {
+          const transactionUserId = transaction.userId.toString();
+          return transactionUserId === userId || transactionUserId.startsWith(userId) || parseInt(transactionUserId) === parseInt(userId);
+        });
+      }
+    }
     return Transaction.find(filter)
       .populate('itemId', 'name category unit')
       .sort({ createdAt: -1 });
@@ -305,8 +331,21 @@ export class MongoDBStorage {
   }
 
   // Cash Entries
-  async getCashEntries(): Promise<ICashEntry[]> {
-    return CashEntry.find().sort({ date: -1, createdAt: -1 });
+  async getCashEntries(userId?: string): Promise<ICashEntry[]> {
+    let filter = {};
+    if (userId) {
+      if (Types.ObjectId.isValid(userId)) {
+        filter = { userId: new Types.ObjectId(userId) };
+      } else if (/^\d+$/.test(userId)) {
+        // Handle legacy numeric user IDs - find by matching userId field
+        const allEntries = await CashEntry.find().sort({ date: -1, createdAt: -1 });
+        return allEntries.filter(entry => {
+          const entryUserId = entry.userId.toString();
+          return entryUserId === userId || entryUserId.startsWith(userId) || parseInt(entryUserId) === parseInt(userId);
+        });
+      }
+    }
+    return CashEntry.find(filter).sort({ date: -1, createdAt: -1 });
   }
 
   async createCashEntry(entryData: any): Promise<ICashEntry> {
@@ -369,8 +408,21 @@ export class MongoDBStorage {
   }
 
   // Credit Entries
-  async getCreditEntries(): Promise<ICreditEntry[]> {
-    return CreditEntry.find().sort({ date: -1, createdAt: -1 });
+  async getCreditEntries(userId?: string): Promise<ICreditEntry[]> {
+    let filter = {};
+    if (userId) {
+      if (Types.ObjectId.isValid(userId)) {
+        filter = { userId: new Types.ObjectId(userId) };
+      } else if (/^\d+$/.test(userId)) {
+        // Handle legacy numeric user IDs - find by matching userId field
+        const allEntries = await CreditEntry.find().sort({ date: -1, createdAt: -1 });
+        return allEntries.filter(entry => {
+          const entryUserId = entry.userId.toString();
+          return entryUserId === userId || entryUserId.startsWith(userId) || parseInt(entryUserId) === parseInt(userId);
+        });
+      }
+    }
+    return CreditEntry.find(filter).sort({ date: -1, createdAt: -1 });
   }
 
   async createCreditEntry(entryData: any): Promise<ICreditEntry> {

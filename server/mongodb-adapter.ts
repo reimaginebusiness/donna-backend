@@ -260,8 +260,8 @@ class MongoDBAdapter {
   }
 
   // Cash Entries
-  async getCashEntries(): Promise<CashEntry[]> {
-    const entries = await this.mongoStorage.getCashEntries();
+  async getCashEntries(userId?: number): Promise<CashEntry[]> {
+    const entries = await this.mongoStorage.getCashEntries(userId ? this.parseId(userId) : undefined);
     return entries.map(entry => ({
       id: parseInt(entry._id.toString()),
       userId: parseInt(entry.userId.toString()),
@@ -418,8 +418,8 @@ class MongoDBAdapter {
   }
 
   // Credit Entries
-  async getCreditEntries(): Promise<CreditEntry[]> {
-    const entries = await this.mongoStorage.getCreditEntries();
+  async getCreditEntries(userId?: number): Promise<CreditEntry[]> {
+    const entries = await this.mongoStorage.getCreditEntries(userId ? this.parseId(userId) : undefined);
     return entries.map(entry => ({
       id: parseInt(entry._id.toString()),
       userId: parseInt(entry.userId.toString()),
