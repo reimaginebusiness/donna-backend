@@ -156,6 +156,24 @@ export class MongoDBStorage {
     return true;
   }
 
+  async resetUserPassword(userId: string, newPassword: string): Promise<boolean> {
+    try {
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      const result = await User.findByIdAndUpdate(
+        userId, 
+        { 
+          password: hashedPassword,
+          updatedAt: new Date()
+        },
+        { new: true }
+      );
+      return !!result;
+    } catch (error) {
+      console.error('Error resetting password:', error);
+      return false;
+    }
+  }
+
   // Business Profiles
   async getBusinessProfiles(userId?: string): Promise<IBusinessProfile[]> {
     let filter = {};
