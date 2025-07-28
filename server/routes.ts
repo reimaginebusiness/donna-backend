@@ -1261,6 +1261,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,
         features: features || []
       });
+      
+      // Send welcome email to the new client
+      if (client && email) {
+        const { sendEmail, generateWelcomeEmail } = await import('./email-service');
+        const appUrl = process.env.NODE_ENV === 'production' 
+          ? 'https://your-donna-app.replit.app' 
+          : 'http://localhost:5000';
+        
+        const clientName = client.primaryContactName || client.businessName;
+        const emailContent = generateWelcomeEmail(clientName, appUrl);
+        
+        const emailSent = await sendEmail({
+          to: email,
+          from: 'kharpurialfred@gmail.com',
+          subject: emailContent.subject,
+          text: emailContent.text,
+          html: emailContent.html
+        });
+        
+        if (emailSent) {
+          console.log(`Welcome email sent to ${email} for client ${clientName}`);
+        } else {
+          console.error(`Failed to send welcome email to ${email}`);
+        }
+      }
+      
       res.json(client);
     } catch (error) {
       console.error('Convert lead error:', error);
