@@ -360,62 +360,188 @@ export default function AdminPanel() {
         <TabsContent value="clients" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5" />
-                Onboarded Clients
-              </CardTitle>
-              <CardDescription>
-                Manage converted clients and their onboarding status
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5" />
+                    Client Vault
+                  </CardTitle>
+                  <CardDescription>
+                    Manage clients through their onboarding and training journey
+                  </CardDescription>
+                </div>
+                <Button className="flex items-center gap-2">
+                  <Plus className="h-4 w-4" />
+                  Add Client
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
+              {/* Client Statistics Dashboard */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <Users className="h-4 w-4 text-blue-600" />
+                      </div>
+                      <div className="ml-4">
+                        <p className="text-sm font-medium text-gray-600">Total Clients</p>
+                        <p className="text-2xl font-bold">{clients?.length || 0}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-green-100 rounded-lg">
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                      </div>
+                      <div className="ml-4">
+                        <p className="text-sm font-medium text-gray-600">Active</p>
+                        <p className="text-2xl font-bold">
+                          {clients?.filter(c => c.status === 'Active').length || 0}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-yellow-100 rounded-lg">
+                        <Clock className="h-4 w-4 text-yellow-600" />
+                      </div>
+                      <div className="ml-4">
+                        <p className="text-sm font-medium text-gray-600">In Training</p>
+                        <p className="text-2xl font-bold">
+                          {clients?.filter(c => c.status === 'In Training').length || 0}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-orange-100 rounded-lg">
+                        <AlertCircle className="h-4 w-4 text-orange-600" />
+                      </div>
+                      <div className="ml-4">
+                        <p className="text-sm font-medium text-gray-600">At Risk</p>
+                        <p className="text-2xl font-bold">
+                          {clients?.filter(c => c.status === 'At Risk').length || 0}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Client Table */}
               <div className="border rounded-lg">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Business Name</TableHead>
-                      <TableHead>Business Type</TableHead>
-                      <TableHead>Subscription</TableHead>
+                      <TableHead>Primary Contact</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Completion Date</TableHead>
+                      <TableHead>Training</TableHead>
+                      <TableHead>Knowledge Level</TableHead>
+                      <TableHead>Converted</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {clients.map((client: any) => (
-                      <TableRow key={client.id}>
-                        <TableCell className="font-medium">{client.businessName}</TableCell>
-                        <TableCell>{client.businessType}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{client.subscriptionPlan}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={getStatusBadgeColor(client.customerStatus)}>
-                            {client.customerStatus}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {client.onboardingCompletionDate ? 
-                            new Date(client.onboardingCompletionDate).toLocaleDateString() : 
-                            "Pending"
-                          }
-                        </TableCell>
-                        <TableCell>
-                          <Button variant="outline" size="sm">
-                            View Details
-                          </Button>
+                    {clients && clients.length > 0 ? (
+                      clients.map((client) => (
+                        <TableRow key={client.id}>
+                          <TableCell className="font-medium">
+                            {client.businessName}
+                          </TableCell>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium">{client.primaryContactName}</div>
+                              <div className="text-sm text-gray-500">{client.primaryContactEmail}</div>
+                              {client.primaryContactPhone && (
+                                <div className="text-sm text-gray-500">{client.primaryContactPhone}</div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                              client.status === 'Active' ? 'bg-green-100 text-green-800' :
+                              client.status === 'In Training' ? 'bg-yellow-100 text-yellow-800' :
+                              client.status === 'Training Complete' ? 'bg-blue-100 text-blue-800' :
+                              client.status === 'Training Scheduled' ? 'bg-gray-100 text-gray-800' :
+                              client.status === 'At Risk' ? 'bg-red-100 text-red-800' :
+                              'bg-gray-100 text-gray-800'
+                            }`}>
+                              {client.status}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            {client.trainingStartDate ? (
+                              <div className="text-sm">
+                                <div>Started: {new Date(client.trainingStartDate).toLocaleDateString()}</div>
+                                {client.trainingEndDate && (
+                                  <div>Ends: {new Date(client.trainingEndDate).toLocaleDateString()}</div>
+                                )}
+                                {client.trainer && (
+                                  <div className="text-gray-500">Trainer: {client.trainer}</div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-gray-400">Not scheduled</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
+                              client.financialKnowledgeLevel === 'Advanced' ? 'bg-green-100 text-green-700' :
+                              client.financialKnowledgeLevel === 'Intermediate' ? 'bg-yellow-100 text-yellow-700' :
+                              'bg-gray-100 text-gray-700'
+                            }`}>
+                              {client.financialKnowledgeLevel}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm text-gray-500">
+                              {client.convertedDate ? new Date(client.convertedDate).toLocaleDateString() : 'N/A'}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button variant="outline" size="sm">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button variant="outline" size="sm">
+                                <Calendar className="h-4 w-4" />
+                              </Button>
+                              <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={7} className="h-24 text-center">
+                          <div className="flex flex-col items-center justify-center">
+                            <Building2 className="h-8 w-8 text-gray-400 mb-2" />
+                            <p className="text-gray-500">No clients found</p>
+                            <p className="text-sm text-gray-400">Convert leads to clients to get started</p>
+                          </div>
                         </TableCell>
                       </TableRow>
-                    ))}
+                    )}
                   </TableBody>
                 </Table>
               </div>
-              
-              {clients.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  No clients found. Convert leads to see them here.
-                </div>
-              )}
             </CardContent>
           </Card>
         </TabsContent>

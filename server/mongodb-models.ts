@@ -396,3 +396,144 @@ export const CashEntry = mongoose.model<ICashEntry>('CashEntry', CashEntrySchema
 export const CreditEntry = mongoose.model<ICreditEntry>('CreditEntry', CreditEntrySchema);
 export const BusinessDriver = mongoose.model<IBusinessDriver>('BusinessDriver', BusinessDriverSchema);
 export const Lead = mongoose.model<ILead>('Lead', LeadSchema);
+
+// Client Model (Onboarded Clients)
+export interface IClient extends Document {
+  _id: Types.ObjectId;
+  businessName: string;
+  primaryContactName: string;
+  primaryContactEmail: string;
+  primaryContactPhone?: string;
+  
+  // Additional contacts array
+  additionalContacts: {
+    name: string;
+    email: string;
+    phone?: string;
+    role?: string;
+  }[];
+  
+  // Operational Context
+  financialKnowledgeLevel: 'Beginner' | 'Intermediate' | 'Advanced';
+  operationalProblems: string[]; // Array of selected problems
+  donnaGoals: string[]; // Array of selected goals
+  
+  // Training & Status
+  status: 'Training Scheduled' | 'In Training' | 'Training Complete' | 'Active' | 'At Risk' | 'Inactive';
+  trainingStartDate?: Date;
+  trainingEndDate?: Date;
+  trainingDuration?: number; // in days
+  trainer?: string;
+  
+  // Business Details
+  industry?: string;
+  businessSize: 'Micro' | 'Small' | 'Medium' | 'Large';
+  location?: string;
+  website?: string;
+  
+  // Notes and tracking
+  notes?: string;
+  lastContactDate?: Date;
+  nextFollowUpDate?: Date;
+  
+  // Conversion tracking
+  convertedFromLeadId?: Types.ObjectId;
+  convertedDate: Date;
+  
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const ClientSchema = new Schema<IClient>({
+  businessName: { type: String, required: true, unique: true },
+  primaryContactName: { type: String, required: true },
+  primaryContactEmail: { type: String, required: true },
+  primaryContactPhone: String,
+  
+  additionalContacts: [{
+    name: { type: String, required: true },
+    email: { type: String, required: true },
+    phone: String,
+    role: String
+  }],
+  
+  financialKnowledgeLevel: {
+    type: String,
+    enum: ['Beginner', 'Intermediate', 'Advanced'],
+    required: true
+  },
+  
+  operationalProblems: [{
+    type: String,
+    enum: [
+      'Cash Flow Management',
+      'Inventory Tracking',
+      'Customer Payments',
+      'Supplier Management',
+      'Profit Analysis',
+      'Expense Control',
+      'Tax Compliance',
+      'Financial Reporting',
+      'Budget Planning',
+      'Debt Management',
+      'Investment Decisions',
+      'Growth Planning'
+    ]
+  }],
+  
+  donnaGoals: [{
+    type: String,
+    enum: [
+      'Improve Cash Flow',
+      'Reduce Inventory Costs',
+      'Automate Bookkeeping',
+      'Better Financial Reports',
+      'Track Profitability',
+      'Manage Credit Sales',
+      'Control Expenses',
+      'Tax Optimization',
+      'Growth Analytics',
+      'Risk Management',
+      'Investment Tracking',
+      'Compliance Support'
+    ]
+  }],
+  
+  status: {
+    type: String,
+    enum: ['Training Scheduled', 'In Training', 'Training Complete', 'Active', 'At Risk', 'Inactive'],
+    default: 'Training Scheduled'
+  },
+  
+  trainingStartDate: Date,
+  trainingEndDate: Date,
+  trainingDuration: Number,
+  trainer: String,
+  
+  industry: String,
+  businessSize: {
+    type: String,
+    enum: ['Micro', 'Small', 'Medium', 'Large'],
+    default: 'Small'
+  },
+  location: String,
+  website: String,
+  
+  notes: String,
+  lastContactDate: Date,
+  nextFollowUpDate: Date,
+  
+  convertedFromLeadId: { type: Schema.Types.ObjectId, ref: 'Lead' },
+  convertedDate: { type: Date, default: Date.now },
+  
+}, {
+  timestamps: true
+});
+
+// Create indexes for performance
+ClientSchema.index({ businessName: 1 });
+ClientSchema.index({ status: 1 });
+ClientSchema.index({ trainingStartDate: 1 });
+ClientSchema.index({ convertedFromLeadId: 1 });
+
+export const Client = mongoose.model<IClient>('Client', ClientSchema);

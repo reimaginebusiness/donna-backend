@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 import {
   User, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
-  IUser, IBusinessProfile, IInventoryItem, ITransaction, ICashEntry, ICreditEntry, IBusinessDriver, ILead
+  IUser, IBusinessProfile, IInventoryItem, ITransaction, ICashEntry, ICreditEntry, IBusinessDriver, ILead, IClient
 } from './mongodb-models';
 import { connectMongoDB } from './mongodb-connection';
 import bcrypt from 'bcrypt';
@@ -577,6 +577,113 @@ export class MongoDBStorage {
   async deleteLead(id: string): Promise<boolean> {
     const result = await Lead.findByIdAndDelete(id);
     return !!result;
+  }
+
+  // CRM - Clients  
+  async getClients(): Promise<any[]> {
+    try {
+      const { Client } = await import('./mongodb-models');
+      return Client.find().sort({ createdAt: -1 });
+    } catch (error) {
+      console.error('Failed to get clients:', error);
+      return [];
+    }
+  }
+
+  async createClient(clientData: any): Promise<any> {
+    try {
+      const { Client } = await import('./mongodb-models');
+      const client = new Client(clientData);
+      return client.save();
+    } catch (error) {
+      console.error('Failed to create client:', error);
+      throw error;
+    }
+  }
+
+  async updateClient(clientId: string, clientData: any): Promise<any> {
+    try {
+      const { Client } = await import('./mongodb-models');
+      if (clientData.trainingStartDate) clientData.trainingStartDate = new Date(clientData.trainingStartDate);
+      if (clientData.trainingEndDate) clientData.trainingEndDate = new Date(clientData.trainingEndDate);
+      if (clientData.lastContactDate) clientData.lastContactDate = new Date(clientData.lastContactDate);
+      if (clientData.nextFollowUpDate) clientData.nextFollowUpDate = new Date(clientData.nextFollowUpDate);
+      
+      return Client.findByIdAndUpdate(clientId, clientData, { new: true, runValidators: true });
+    } catch (error) {
+      console.error('Failed to update client:', error);
+      throw error;
+    }
+  }
+
+  async deleteClient(clientId: string): Promise<boolean> {
+    try {
+      const { Client } = await import('./mongodb-models');
+      const result = await Client.findByIdAndDelete(clientId);
+      return !!result;
+    } catch (error) {
+      console.error('Failed to delete client:', error);
+      return false;
+    }
+  }
+
+  async convertLeadToClient(leadId: string): Promise<any> {
+    try {
+      const { Lead, Client } = await import('./mongodb-models');
+      
+      // Get the lead first
+      const lead = await Lead.findById(leadId);
+      if (!lead) {
+        throw new Error('Lead not found');
+      }
+
+      // Create client from lead data
+      const clientData = {
+        businessName: lead.businessName,
+        primaryContactName: lead.contactPerson,
+        primaryContactEmail: lead.contactEmail || '',
+        primaryContactPhone: lead.contactPhone,
+        additionalContacts: [],
+        financialKnowledgeLevel: 'Beginner', // Default value
+        operationalProblems: [],
+        donnaGoals: [],
+        status: 'Training Scheduled',
+        businessSize: 'Small', // Default value
+        notes: lead.notes || '',
+        convertedFromLeadId: lead._id,
+        convertedDate: new Date()
+      };
+
+      const client = new Client(clientData);
+      const savedClient = await client.save();
+
+      // Delete the original lead
+      await Lead.findByIdAndDelete(leadId);
+
+      return savedClient;
+    } catch (error) {
+      console.error('Failed to convert lead to client:', error);
+      throw error;
+    }
+  }
+
+  async updateClientTraining(clientId: string, trainingData: any): Promise<any> {
+    try {
+      const { Client } = await import('./mongodb-models');
+      
+      const updateData = {
+        status: trainingData.status,
+        trainingStartDate: trainingData.trainingStartDate ? new Date(trainingData.trainingStartDate) : undefined,
+        trainingEndDate: trainingData.trainingEndDate ? new Date(trainingData.trainingEndDate) : undefined,
+        trainingDuration: trainingData.trainingDuration,
+        trainer: trainingData.trainer
+      };
+
+      return Client.findByIdAndUpdate(clientId, updateData, { new: true, runValidators: true });
+    } catch (error) {
+      console.error('Failed to update client training:', error);
+      throw error;
+    }
   }
 }
 

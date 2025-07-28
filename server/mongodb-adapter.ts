@@ -785,6 +785,202 @@ class MongoDBAdapter {
       return undefined;
     }
   }
+
+  // Client management methods
+  async getClients() {
+    try {
+      const clients = await this.mongoStorage.getClients();
+      return clients.map(client => ({
+        id: client._id.toString(),
+        businessName: client.businessName,
+        primaryContactName: client.primaryContactName,
+        primaryContactEmail: client.primaryContactEmail,
+        primaryContactPhone: client.primaryContactPhone,
+        additionalContacts: client.additionalContacts,
+        financialKnowledgeLevel: client.financialKnowledgeLevel,
+        operationalProblems: client.operationalProblems,
+        donnaGoals: client.donnaGoals,
+        status: client.status,
+        trainingStartDate: client.trainingStartDate,
+        trainingEndDate: client.trainingEndDate,
+        trainingDuration: client.trainingDuration,
+        trainer: client.trainer,
+        industry: client.industry,
+        businessSize: client.businessSize,
+        location: client.location,
+        website: client.website,
+        notes: client.notes,
+        lastContactDate: client.lastContactDate,
+        nextFollowUpDate: client.nextFollowUpDate,
+        convertedFromLeadId: client.convertedFromLeadId?.toString(),
+        convertedDate: client.convertedDate,
+        createdAt: client.createdAt,
+        updatedAt: client.updatedAt
+      }));
+    } catch (error) {
+      console.error('Failed to get clients:', error);
+      return [];
+    }
+  }
+
+  async createClient(clientData: any) {
+    try {
+      const client = await this.mongoStorage.createClient(clientData);
+      return {
+        id: client._id.toString(),
+        businessName: client.businessName,
+        primaryContactName: client.primaryContactName,
+        primaryContactEmail: client.primaryContactEmail,
+        primaryContactPhone: client.primaryContactPhone,
+        additionalContacts: client.additionalContacts,
+        financialKnowledgeLevel: client.financialKnowledgeLevel,
+        operationalProblems: client.operationalProblems,
+        donnaGoals: client.donnaGoals,
+        status: client.status,
+        trainingStartDate: client.trainingStartDate,
+        trainingEndDate: client.trainingEndDate,
+        trainingDuration: client.trainingDuration,
+        trainer: client.trainer,
+        industry: client.industry,
+        businessSize: client.businessSize,
+        location: client.location,
+        website: client.website,
+        notes: client.notes,
+        lastContactDate: client.lastContactDate,
+        nextFollowUpDate: client.nextFollowUpDate,
+        convertedFromLeadId: client.convertedFromLeadId?.toString(),
+        convertedDate: client.convertedDate,
+        createdAt: client.createdAt,
+        updatedAt: client.updatedAt
+      };
+    } catch (error) {
+      console.error('Failed to create client:', error);
+      throw error;
+    }
+  }
+
+  async updateClient(clientId: string, clientData: any) {
+    try {
+      const client = await this.mongoStorage.updateClient(clientId, clientData);
+      if (!client) return null;
+      
+      return {
+        id: client._id.toString(),
+        businessName: client.businessName,
+        primaryContactName: client.primaryContactName,
+        primaryContactEmail: client.primaryContactEmail,
+        primaryContactPhone: client.primaryContactPhone,
+        additionalContacts: client.additionalContacts,
+        financialKnowledgeLevel: client.financialKnowledgeLevel,
+        operationalProblems: client.operationalProblems,
+        donnaGoals: client.donnaGoals,
+        status: client.status,
+        trainingStartDate: client.trainingStartDate,
+        trainingEndDate: client.trainingEndDate,
+        trainingDuration: client.trainingDuration,
+        trainer: client.trainer,
+        industry: client.industry,
+        businessSize: client.businessSize,
+        location: client.location,
+        website: client.website,
+        notes: client.notes,
+        lastContactDate: client.lastContactDate,
+        nextFollowUpDate: client.nextFollowUpDate,
+        convertedFromLeadId: client.convertedFromLeadId?.toString(),
+        convertedDate: client.convertedDate,
+        createdAt: client.createdAt,
+        updatedAt: client.updatedAt
+      };
+    } catch (error) {
+      console.error('Failed to update client:', error);
+      throw error;
+    }
+  }
+
+  async deleteClient(clientId: string) {
+    try {
+      return await this.mongoStorage.deleteClient(clientId);
+    } catch (error) {
+      console.error('Failed to delete client:', error);
+      return false;
+    }
+  }
+
+  async convertLeadToClient(leadId: string) {
+    try {
+      const client = await this.mongoStorage.convertLeadToClient(leadId);
+      if (!client) return null;
+      
+      return {
+        id: client._id.toString(),
+        businessName: client.businessName,
+        primaryContactName: client.primaryContactName,
+        primaryContactEmail: client.primaryContactEmail,
+        primaryContactPhone: client.primaryContactPhone,
+        additionalContacts: client.additionalContacts,
+        financialKnowledgeLevel: client.financialKnowledgeLevel,
+        operationalProblems: client.operationalProblems,
+        donnaGoals: client.donnaGoals,
+        status: client.status,
+        trainingStartDate: client.trainingStartDate,
+        trainingEndDate: client.trainingEndDate,
+        trainingDuration: client.trainingDuration,
+        trainer: client.trainer,
+        industry: client.industry,
+        businessSize: client.businessSize,
+        location: client.location,
+        website: client.website,
+        notes: client.notes,
+        lastContactDate: client.lastContactDate,
+        nextFollowUpDate: client.nextFollowUpDate,
+        convertedFromLeadId: client.convertedFromLeadId?.toString(),
+        convertedDate: client.convertedDate,
+        createdAt: client.createdAt,
+        updatedAt: client.updatedAt
+      };
+    } catch (error) {
+      console.error('Failed to convert lead to client:', error);
+      throw error;
+    }
+  }
+
+  async updateClientTraining(clientId: string, trainingData: any) {
+    try {
+      const client = await this.mongoStorage.updateClientTraining(clientId, trainingData);
+      if (!client) return null;
+      
+      return {
+        id: client._id.toString(),
+        businessName: client.businessName,
+        primaryContactName: client.primaryContactName,
+        primaryContactEmail: client.primaryContactEmail,
+        primaryContactPhone: client.primaryContactPhone,
+        additionalContacts: client.additionalContacts,
+        financialKnowledgeLevel: client.financialKnowledgeLevel,
+        operationalProblems: client.operationalProblems,
+        donnaGoals: client.donnaGoals,
+        status: client.status,
+        trainingStartDate: client.trainingStartDate,
+        trainingEndDate: client.trainingEndDate,
+        trainingDuration: client.trainingDuration,
+        trainer: client.trainer,
+        industry: client.industry,
+        businessSize: client.businessSize,
+        location: client.location,
+        website: client.website,
+        notes: client.notes,
+        lastContactDate: client.lastContactDate,
+        nextFollowUpDate: client.nextFollowUpDate,
+        convertedFromLeadId: client.convertedFromLeadId?.toString(),
+        convertedDate: client.convertedDate,
+        createdAt: client.createdAt,
+        updatedAt: client.updatedAt
+      };
+    } catch (error) {
+      console.error('Failed to update client training:', error);
+      throw error;
+    }
+  }
 }
 
 export const storage = new MongoDBAdapter();
