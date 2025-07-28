@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Users, Building2, UserCheck, UserX, Plus, Settings, Clock, CheckCircle, AlertCircle, Shield, Search, Filter, ChevronUp, ChevronDown, Phone, Mail, MapPin, Target, Calendar, Edit } from "lucide-react";
+import { Users, Building2, UserCheck, UserX, Plus, Settings, Clock, CheckCircle, AlertCircle, Shield, Search, Filter, ChevronUp, ChevronDown, Phone, Mail, MapPin, Target, Calendar, Edit, Trash2 } from "lucide-react";
 import type { User, Lead, Client, OnboardingProfile } from "@shared/schema";
 
 // Helper functions for status badges
