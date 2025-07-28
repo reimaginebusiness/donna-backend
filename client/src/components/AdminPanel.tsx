@@ -66,10 +66,7 @@ export default function AdminPanel() {
     notes: ""
   });
 
-  // Debug function to check dropdown values
-  console.log("Current form state:", newLeadData);
-  console.log("Status filter:", statusFilter);
-  console.log("Source filter:", sourceFilter);
+
 
   // Only show admin panel for admin users
   if (user?.role !== "admin") {
@@ -269,39 +266,31 @@ export default function AdminPanel() {
                     />
                   </div>
                 </div>
-                <Select value={statusFilter} onValueChange={(value) => {
-                  console.log("Status filter changed:", value);
-                  setStatusFilter(value);
-                }}>
-                  <SelectTrigger className="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Filter by status" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="z-50">
-                    <SelectItem value="All">All Status</SelectItem>
-                    <SelectItem value="New">New</SelectItem>
-                    <SelectItem value="Contacted">Contacted</SelectItem>
-                    <SelectItem value="Qualified">Qualified</SelectItem>
-                    <SelectItem value="Proposal Sent">Proposal Sent</SelectItem>
-                    <SelectItem value="Lost">Lost</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={sourceFilter} onValueChange={(value) => {
-                  console.log("Source filter changed:", value);
-                  setSourceFilter(value);
-                }}>
-                  <SelectTrigger className="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Filter by source" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="z-50">
-                    <SelectItem value="All">All Sources</SelectItem>
-                    <SelectItem value="Website">Website</SelectItem>
-                    <SelectItem value="Referral">Referral</SelectItem>
-                    <SelectItem value="Cold Outreach">Cold Outreach</SelectItem>
-                    <SelectItem value="Social Media">Social Media</SelectItem>
-                    <SelectItem value="Event">Event</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
+                <select 
+                  value={statusFilter} 
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="w-full sm:w-[180px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="All">All Status</option>
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Qualified">Qualified</option>
+                  <option value="Proposal Sent">Proposal Sent</option>
+                  <option value="Lost">Lost</option>
+                </select>
+                <select 
+                  value={sourceFilter} 
+                  onChange={(e) => setSourceFilter(e.target.value)}
+                  className="w-full sm:w-[180px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="All">All Sources</option>
+                  <option value="Website">Website</option>
+                  <option value="Referral">Referral</option>
+                  <option value="Cold Outreach">Cold Outreach</option>
+                  <option value="Social Media">Social Media</option>
+                  <option value="Event">Event</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
 
               {/* Leads Table */}
@@ -567,25 +556,21 @@ export default function AdminPanel() {
               </div>
               <div>
                 <Label htmlFor="source">Source *</Label>
-                <Select 
+                <select 
+                  id="source"
                   value={newLeadData.source} 
-                  onValueChange={(value) => {
-                    console.log("Source selected:", value);
-                    setNewLeadData(prev => ({ ...prev, source: value }));
-                  }}
+                  onChange={(e) => setNewLeadData(prev => ({ ...prev, source: e.target.value }))}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select source" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="z-50" side="bottom">
-                    <SelectItem value="Website">Website</SelectItem>
-                    <SelectItem value="Referral">Referral</SelectItem>
-                    <SelectItem value="Cold Outreach">Cold Outreach</SelectItem>
-                    <SelectItem value="Social Media">Social Media</SelectItem>
-                    <SelectItem value="Event">Event</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <option value="" disabled>Select source</option>
+                  <option value="Website">Website</option>
+                  <option value="Referral">Referral</option>
+                  <option value="Cold Outreach">Cold Outreach</option>
+                  <option value="Social Media">Social Media</option>
+                  <option value="Event">Event</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
               <div>
                 <Label htmlFor="notes">Notes (Optional)</Label>
