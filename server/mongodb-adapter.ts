@@ -1,7 +1,9 @@
 import { MongoDBStorage } from './mongodb-storage';
 import { connectMongoDB } from './mongodb-connection';
+import { User } from './mongodb-models';
+import bcrypt from 'bcrypt';
 import type { 
-  User, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
+  User as UserType, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
   InsertUser, InsertBusinessProfile, InsertInventoryItem, InsertTransaction, InsertCashEntry, InsertCreditEntry, InsertBusinessDriver, InsertLead
 } from '@shared/schema';
 import session from "express-session";
@@ -1008,7 +1010,6 @@ export class MongoDBAdapter {
   // Staff Management Methods
   async getStaffUsers(ownerId: string): Promise<any[]> {
     try {
-      await this.connect();
       const staffUsers = await User.find({ 
         createdByOwner: ownerId,
         role: 'staff',
@@ -1034,7 +1035,6 @@ export class MongoDBAdapter {
 
   async createStaffUser(staffData: any): Promise<any> {
     try {
-      await this.connect();
       
       // Check if username or email already exists
       const existingUser = await User.findOne({
@@ -1049,7 +1049,6 @@ export class MongoDBAdapter {
       }
 
       // Hash password
-      const bcrypt = require('bcrypt');
       const hashedPassword = await bcrypt.hash(staffData.password, 10);
 
       const newStaff = new User({
@@ -1089,7 +1088,6 @@ export class MongoDBAdapter {
 
   async updateStaffPermissions(staffId: string, featureAccess: string[], ownerId: string): Promise<any> {
     try {
-      await this.connect();
       
       // Verify the staff user belongs to this owner
       const staffUser = await User.findOne({
@@ -1130,7 +1128,6 @@ export class MongoDBAdapter {
 
   async deleteStaffUser(staffId: string, ownerId: string): Promise<void> {
     try {
-      await this.connect();
       
       // Verify the staff user belongs to this owner
       const staffUser = await User.findOne({
