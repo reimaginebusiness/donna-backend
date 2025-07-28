@@ -518,7 +518,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/credit-entries/:id", async (req, res) => {
+  app.put("/api/credit-entries/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const entry = insertCreditEntrySchema.partial().parse(req.body);
@@ -535,7 +535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/credit-entries/:id/settle", async (req, res) => {
+  app.post("/api/credit-entries/:id/settle", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const { settlementDate, settlementAmount, paymentMethod } = req.body;
@@ -556,7 +556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/credit-entries/:id", async (req, res) => {
+  app.delete("/api/credit-entries/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const success = await storage.deleteCreditEntry(id);
