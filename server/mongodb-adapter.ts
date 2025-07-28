@@ -301,6 +301,8 @@ export class MongoDBAdapter {
       taxableAmount: entry.taxableAmount ? parseFloat(entry.taxableAmount.toString()) : null,
       gstRate: entry.gstRate ? parseFloat(entry.gstRate.toString()) : null,
       gstAmount: entry.gstAmount ? parseFloat(entry.gstAmount.toString()) : null,
+      transferFrom: entry.transferFrom || null,
+      transferTo: entry.transferTo || null,
       createdAt: entry.createdAt
     }));
   }
@@ -323,6 +325,8 @@ export class MongoDBAdapter {
       taxableAmount: entry.taxableAmount ? parseFloat(entry.taxableAmount.toString()) : null,
       gstRate: entry.gstRate ? parseFloat(entry.gstRate.toString()) : null,
       gstAmount: entry.gstAmount ? parseFloat(entry.gstAmount.toString()) : null,
+      transferFrom: entry.transferFrom || null,
+      transferTo: entry.transferTo || null,
       createdAt: entry.createdAt
     };
   }
@@ -347,6 +351,8 @@ export class MongoDBAdapter {
       taxableAmount: entry.taxableAmount,
       gstRate: entry.gstRate,
       gstAmount: entry.gstAmount,
+      transferFrom: entry.transferFrom || null,
+      transferTo: entry.transferTo || null,
       createdAt: entry.createdAt
     };
   }

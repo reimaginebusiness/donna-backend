@@ -230,7 +230,7 @@ export interface ICashEntry extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
   businessProfileId?: Types.ObjectId;
-  type: 'inflow' | 'outflow';
+  type: 'inflow' | 'outflow' | 'transfer';
   amount: number;
   category: string;
   description?: string;
@@ -242,13 +242,15 @@ export interface ICashEntry extends Document {
   taxableAmount?: number;
   gstRate?: number;
   gstAmount?: number;
+  transferFrom?: string;
+  transferTo?: string;
   createdAt: Date;
 }
 
 const CashEntrySchema = new Schema<ICashEntry>({
   userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
-  type: { type: String, enum: ['inflow', 'outflow'], required: true },
+  type: { type: String, enum: ['inflow', 'outflow', 'transfer'], required: true },
   amount: { type: Number, required: true },
   category: { type: String, required: true },
   description: String,
@@ -259,7 +261,9 @@ const CashEntrySchema = new Schema<ICashEntry>({
   isGstEntry: { type: Boolean, default: false },
   taxableAmount: Number,
   gstRate: Number,
-  gstAmount: Number
+  gstAmount: Number,
+  transferFrom: String,
+  transferTo: String
 }, {
   timestamps: true
 });

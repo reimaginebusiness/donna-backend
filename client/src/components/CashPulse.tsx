@@ -6,6 +6,7 @@ import { formatCurrency } from "@/lib/utils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SettlementDialog } from "./SettlementDialog";
+import { TransferDialog } from "./TransferDialog";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 import type { CashEntry, CreditEntry } from "@shared/schema";
 import { format } from "date-fns";
@@ -24,6 +25,8 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     open: false,
     creditEntry: null,
   });
+
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
 
   // Initialize with current month
   const [dateRange, setDateRange] = useState<DateRange>(() => {
@@ -356,6 +359,15 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                 </span>
               </div>
             </div>
+            <div className="mt-4 pt-4 border-t">
+              <Button 
+                onClick={() => setTransferDialogOpen(true)}
+                variant="outline" 
+                className="w-full"
+              >
+                Transfer
+              </Button>
+            </div>
           </div>
 
           {/* Bank Transactions */}
@@ -378,6 +390,15 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                   {netCashFlowBank >= 0 ? '+' : ''}{formatCurrency(netCashFlowBank)}
                 </span>
               </div>
+            </div>
+            <div className="mt-4 pt-4 border-t">
+              <Button 
+                onClick={() => setTransferDialogOpen(true)}
+                variant="outline" 
+                className="w-full"
+              >
+                Transfer
+              </Button>
             </div>
           </div>
         </div>
@@ -406,6 +427,12 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         creditEntry={settlementDialog.creditEntry}
         onSettlement={handleSettlement}
         isLoading={settleCreditMutation.isPending}
+      />
+
+      {/* Transfer Dialog */}
+      <TransferDialog
+        open={transferDialogOpen}
+        onClose={() => setTransferDialogOpen(false)}
       />
     </div>
   );

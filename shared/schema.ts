@@ -35,11 +35,15 @@ export const cashEntries = pgTable("cash_entries", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
-  type: text("type").notNull(), // 'inflow' or 'outflow'
+  type: text("type").notNull(), // 'inflow', 'outflow', or 'transfer'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   category: text("category").notNull(),
   description: text("description"),
   paymentMethod: text("payment_method").notNull(),
+  
+  // Transfer-specific fields
+  transferFrom: text("transfer_from"), // 'Cash' or 'Bank' for transfer entries
+  transferTo: text("transfer_to"), // 'Cash' or 'Bank' for transfer entries
   customerSupplier: text("customer_supplier"), // For party name (optional)
   tag: text("tag"), // For categorization/tagging
   date: timestamp("date").notNull(),
@@ -435,6 +439,8 @@ export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
   taxableAmount: z.string().optional(),
   gstRate: z.string().optional(),
   gstAmount: z.string().optional(),
+  transferFrom: z.string().optional(),
+  transferTo: z.string().optional(),
 });
 
 export const insertCreditEntrySchema = z.object({

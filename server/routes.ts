@@ -606,6 +606,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Transfer endpoint for Cash ↔ Bank transfers
+  app.post("/api/cash-entries/transfer", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const { amount, transferFrom, transferTo, date, description, notes } = req.body;
+
+      // Validation
+      if (!transferFrom || !transferTo || transferFrom === transferTo) {
+        return res.status(400).json({ message: "Invalid transfer source/destination" });
+      }
+
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ message: "Invalid transfer amount" });
+      }
+
+      // Create transfer entry record
+      const transferEntry = await storage.createCashEntry({
+        userId: userId,
+        type: 'transfer',
+        amount: parseFloat(amount),
+        category: 'Transfer',
+        description: description || notes || `Transfer from ${transferFrom} to ${transferTo}`,
+        paymentMethod: transferFrom === 'Cash' ? 'Cash' : 'Bank Transfer',
+        date: new Date(date),
+        transferFrom,
+        transferTo
+      });
+
+      res.status(201).json({
+        message: "Transfer completed successfully",
+        transfer: transferEntry
+      });
+    } catch (error) {
+      console.error("Transfer error:", error);
+      res.status(500).json({ message: "Failed to process transfer" });
+    }
+  });
+
   // Business Analytics Endpoints
   app.get("/api/business-metrics", requireAuth, async (req, res) => {
     try {
