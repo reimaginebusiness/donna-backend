@@ -1297,6 +1297,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/clients/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteClient(req.params.id);
+      if (success) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ error: "Client not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting client:", error);
+      res.status(500).json({ error: "Failed to delete client" });
+    }
+  });
+
   // CRM Routes - Onboarding Management
   app.get("/api/onboarding", async (req, res) => {
     try {

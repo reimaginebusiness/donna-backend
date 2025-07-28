@@ -206,6 +206,28 @@ export default function AdminPanel() {
     },
   });
 
+  // Delete Client mutation
+  const deleteClientMutation = useMutation({
+    mutationFn: async (clientId: string) => {
+      const res = await apiRequest("DELETE", `/api/clients/${clientId}`);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+      toast({
+        title: "Client deleted successfully",
+        description: "Client has been removed from the system.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to delete client",
+        description: error.message || "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Client status update function
   const updateClientStatus = async (clientId: string, newStatus: string) => {
     try {
@@ -684,7 +706,17 @@ export default function AdminPanel() {
                               >
                                 <Edit className="h-4 w-4" />
                               </Button>
-                              <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="text-red-600 hover:text-red-700"
+                                onClick={() => {
+                                  if (confirm(`Are you sure you want to delete ${client.businessName}? This action cannot be undone.`)) {
+                                    deleteClientMutation.mutate(client.id);
+                                  }
+                                }}
+                                disabled={deleteClientMutation.isPending}
+                              >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>

@@ -619,8 +619,24 @@ export class MongoDBStorage {
   async deleteClient(clientId: string): Promise<boolean> {
     try {
       const { Client } = await import('./mongodb-models');
+      console.log('Attempting to delete client with ID:', clientId);
+      
       const result = await Client.findByIdAndDelete(clientId);
-      return !!result;
+      console.log('Delete result:', result);
+      
+      if (!result) {
+        console.log('Client not found, trying with ObjectId conversion');
+        // Try converting to ObjectId if direct delete failed
+        const { Types } = await import('mongoose');
+        if (Types.ObjectId.isValid(clientId)) {
+          const objectIdResult = await Client.findByIdAndDelete(new Types.ObjectId(clientId));
+          console.log('ObjectId delete result:', objectIdResult);
+          return !!objectIdResult;
+        }
+        return false;
+      }
+      
+      return true;
     } catch (error) {
       console.error('Failed to delete client:', error);
       return false;
