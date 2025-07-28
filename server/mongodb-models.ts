@@ -31,6 +31,10 @@ export interface IUser extends Document {
   businessType?: string;
   website?: string;
   
+  // Staff management fields
+  createdByOwner?: string; // For staff users - ID of the owner who created them
+  companyId?: string; // Company/owner they belong to
+  
   lastLogin?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -79,6 +83,10 @@ const UserSchema = new Schema<IUser>({
   companyLogo: String,
   businessType: String,
   website: String,
+  
+  // Staff management fields
+  createdByOwner: String, // For staff users - ID of the owner who created them
+  companyId: String, // Company/owner they belong to
   
   lastLogin: Date
 }, {

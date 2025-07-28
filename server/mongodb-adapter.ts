@@ -1004,6 +1004,155 @@ export class MongoDBAdapter {
       throw error;
     }
   }
+
+  // Staff Management Methods
+  async getStaffUsers(ownerId: string): Promise<any[]> {
+    try {
+      await this.connect();
+      const staffUsers = await User.find({ 
+        createdByOwner: ownerId,
+        role: 'staff',
+        isActive: true 
+      }).select('-password');
+      
+      return staffUsers.map(user => ({
+        id: user._id.toString(),
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        businessRole: user.businessRole,
+        featureAccess: user.featureAccess || [],
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+        lastLogin: user.lastLogin
+      }));
+    } catch (error) {
+      console.error('Failed to get staff users:', error);
+      throw error;
+    }
+  }
+
+  async createStaffUser(staffData: any): Promise<any> {
+    try {
+      await this.connect();
+      
+      // Check if username or email already exists
+      const existingUser = await User.findOne({
+        $or: [
+          { username: staffData.username },
+          { email: staffData.email }
+        ]
+      });
+      
+      if (existingUser) {
+        throw new Error('Username or email already exists');
+      }
+
+      // Hash password
+      const bcrypt = require('bcrypt');
+      const hashedPassword = await bcrypt.hash(staffData.password, 10);
+
+      const newStaff = new User({
+        username: staffData.username,
+        email: staffData.email,
+        password: hashedPassword,
+        role: 'staff',
+        businessRole: 'staff',
+        featureAccess: staffData.featureAccess || [],
+        isActive: true,
+        createdByOwner: staffData.createdByOwner,
+        companyId: staffData.companyId,
+        companyName: staffData.companyName,
+        country: 'India',
+        emailVerified: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+
+      const savedStaff = await newStaff.save();
+      
+      return {
+        id: savedStaff._id.toString(),
+        username: savedStaff.username,
+        email: savedStaff.email,
+        role: savedStaff.role,
+        businessRole: savedStaff.businessRole,
+        featureAccess: savedStaff.featureAccess,
+        isActive: savedStaff.isActive,
+        createdAt: savedStaff.createdAt
+      };
+    } catch (error) {
+      console.error('Failed to create staff user:', error);
+      throw error;
+    }
+  }
+
+  async updateStaffPermissions(staffId: string, featureAccess: string[], ownerId: string): Promise<any> {
+    try {
+      await this.connect();
+      
+      // Verify the staff user belongs to this owner
+      const staffUser = await User.findOne({
+        _id: staffId,
+        createdByOwner: ownerId,
+        role: 'staff'
+      });
+      
+      if (!staffUser) {
+        throw new Error('Staff user not found or access denied');
+      }
+
+      const updatedStaff = await User.findByIdAndUpdate(
+        staffId,
+        { 
+          featureAccess,
+          updatedAt: new Date()
+        },
+        { new: true }
+      ).select('-password');
+
+      return {
+        id: updatedStaff._id.toString(),
+        username: updatedStaff.username,
+        email: updatedStaff.email,
+        role: updatedStaff.role,
+        businessRole: updatedStaff.businessRole,
+        featureAccess: updatedStaff.featureAccess,
+        isActive: updatedStaff.isActive,
+        createdAt: updatedStaff.createdAt,
+        updatedAt: updatedStaff.updatedAt
+      };
+    } catch (error) {
+      console.error('Failed to update staff permissions:', error);
+      throw error;
+    }
+  }
+
+  async deleteStaffUser(staffId: string, ownerId: string): Promise<void> {
+    try {
+      await this.connect();
+      
+      // Verify the staff user belongs to this owner
+      const staffUser = await User.findOne({
+        _id: staffId,
+        createdByOwner: ownerId,
+        role: 'staff'
+      });
+      
+      if (!staffUser) {
+        throw new Error('Staff user not found or access denied');
+      }
+
+      // Soft delete by setting isActive to false
+      await User.findByIdAndUpdate(staffId, { 
+        isActive: false,
+        updatedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Failed to delete staff user:', error);
+      throw error;
+    }
+  }
 }
 
 export const storage = new MongoDBAdapter();

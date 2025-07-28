@@ -23,8 +23,9 @@ import { Bot, Edit, Package, TrendingUp, BarChart3, Gauge, Sparkles, Target, Use
 import { AccountSettings } from "./AccountSettings";
 import UserManagement from "./UserManagement";
 import RaiseTicket from "./RaiseTicket";
+import { StaffManagement } from "./StaffManagement";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings" | "staff-management";
 
 export function DonnaApp() {
   const { user, logoutMutation, isLoading } = useAuth();
@@ -95,6 +96,13 @@ export function DonnaApp() {
       label: "AI Dashboards", 
       icon: Target,
       roles: ['admin', 'owner'] // Owner only
+    },
+    { 
+      id: "staff-management", 
+      feature: "staff-management" as const, 
+      label: "Staff Management", 
+      icon: UserPlus,
+      roles: ['owner'] // Business owners only
     },
     { 
       id: "admin-panel", 
@@ -381,6 +389,12 @@ export function DonnaApp() {
           {activeTab === "ai-testing" && (
             <PermissionGuard permission="canManageSystem">
               <AIAgentTesting />
+            </PermissionGuard>
+          )}
+
+          {activeTab === "staff-management" && (
+            <PermissionGuard permission="canManageCompany">
+              <StaffManagement />
             </PermissionGuard>
           )}
           

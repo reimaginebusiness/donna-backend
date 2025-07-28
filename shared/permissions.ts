@@ -9,6 +9,7 @@ export const ROLE_PERMISSIONS = {
   admin: {
     // Full system access
     canManageUsers: true,
+    canManageCompany: false, // Admins don't manage individual company staff
     canViewAllData: true,
     canExportData: true,
     canManageSystem: true,
@@ -21,6 +22,7 @@ export const ROLE_PERMISSIONS = {
   owner: {
     // Full business management access
     canManageUsers: true, // Can add/remove staff
+    canManageCompany: true, // Can manage company staff and settings
     canViewAllData: true, // See all business data
     canExportData: true, // Export business data
     canManageSystem: false, // No system admin access
@@ -34,6 +36,7 @@ export const ROLE_PERMISSIONS = {
       'business-drivers',
       'agent-dashboard',
       'client-vault', // If they have clients
+      'staff-management', // Can manage staff accounts
       'ai-insights',
       'trends',
       'settings'
@@ -44,6 +47,7 @@ export const ROLE_PERMISSIONS = {
   staff: {
     // Limited operational access
     canManageUsers: false, // Cannot manage other users
+    canManageCompany: false, // Cannot manage company settings
     canViewAllData: false, // Limited data access
     canExportData: false, // Cannot export data
     canManageSystem: false, // No system access
@@ -59,6 +63,7 @@ export const ROLE_PERMISSIONS = {
   // Viewer (read-only access)
   viewer: {
     canManageUsers: false,
+    canManageCompany: false, // Cannot manage company settings
     canViewAllData: false, // Very limited read access
     canExportData: false,
     canManageSystem: false,

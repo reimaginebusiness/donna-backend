@@ -1384,5 +1384,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Staff Management Routes
+  app.get('/api/staff-users', requireAuth, async (req, res) => {
+    try {
+      // Only owners can view staff users
+      if (req.user.role !== 'owner') {
+        return res.status(403).json({ error: 'Only business owners can manage staff accounts' });
+      }
+
+      const staffUsers = await storage.getStaffUsers(req.user.id);
+      res.json(staffUsers);
+    } catch (error) {
+      console.error('Error fetching staff users:', error);
+      res.status(500).json({ error: 'Failed to fetch staff users' });
+    }
+  });
+
+  app.post('/api/staff-users', requireAuth, async (req, res) => {
+    try {
+      // Only owners can create staff users
+      if (req.user.role !== 'owner') {
+        return res.status(403).json({ error: 'Only business owners can create staff accounts' });
+      }
+
+      const staffData = req.body;
+      
+      // Validate required fields
+      if (!staffData.username || !staffData.email || !staffData.password) {
+        return res.status(400).json({ error: 'Username, email, and password are required' });
+      }
+
+      // Create staff user with owner's company context
+      const newStaff = await storage.createStaffUser({
+        ...staffData,
+        role: 'staff',
+        businessRole: 'staff',
+        isActive: true,
+        createdByOwner: req.user.id,
+        companyId: req.user.companyId || req.user.id,
+        companyName: req.user.companyName
+      });
+
+      res.status(201).json(newStaff);
+    } catch (error) {
+      console.error('Error creating staff user:', error);
+      if (error.message.includes('duplicate') || error.message.includes('already exists')) {
+        res.status(409).json({ error: 'Username or email already exists' });
+      } else {
+        res.status(500).json({ error: 'Failed to create staff user' });
+      }
+    }
+  });
+
+  app.patch('/api/staff-users/:id/permissions', requireAuth, async (req, res) => {
+    try {
+      // Only owners can update staff permissions
+      if (req.user.role !== 'owner') {
+        return res.status(403).json({ error: 'Only business owners can manage staff permissions' });
+      }
+
+      const staffId = req.params.id;
+      const { featureAccess } = req.body;
+
+      const updatedStaff = await storage.updateStaffPermissions(staffId, featureAccess, req.user.id);
+      res.json(updatedStaff);
+    } catch (error) {
+      console.error('Error updating staff permissions:', error);
+      res.status(500).json({ error: 'Failed to update staff permissions' });
+    }
+  });
+
+  app.delete('/api/staff-users/:id', requireAuth, async (req, res) => {
+    try {
+      // Only owners can delete staff users
+      if (req.user.role !== 'owner') {
+        return res.status(403).json({ error: 'Only business owners can remove staff accounts' });
+      }
+
+      const staffId = req.params.id;
+      await storage.deleteStaffUser(staffId, req.user.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting staff user:', error);
+      res.status(500).json({ error: 'Failed to delete staff user' });
+    }
+  });
+
   return httpServer;
 }
