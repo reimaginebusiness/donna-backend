@@ -80,9 +80,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   });
 
   // Financial Entry Form - using proper schema
-  const financialForm = useForm({
+  const financialForm = useForm<InsertCashEntry>({
+    resolver: zodResolver(insertCashEntrySchema),
     defaultValues: {
-      type: "inflow" as const,
+      type: "inflow",
       amount: "0",
       category: "",
       description: "",
@@ -123,7 +124,11 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Mutations for financial entries
   const createCashEntryMutation = useMutation({
     mutationFn: async (data: InsertCashEntry) => {
-      const response = await apiRequest("POST", "/api/cash-entries", data);
+      console.log("Creating cash entry with data:", data);
+      const response = await apiRequest("/api/cash-entries", {
+        method: "POST",
+        body: data,
+      });
       return response.json();
     },
     onSuccess: () => {
@@ -153,7 +158,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
         quantity: typeof data.quantity === 'string' ? parseFloat(data.quantity) : data.quantity,
         rate: data.rate ? (typeof data.rate === 'string' ? parseFloat(data.rate) : data.rate) : undefined
       };
-      const response = await apiRequest("POST", "/api/transactions", formattedData);
+      const response = await apiRequest("/api/transactions", {
+        method: "POST",
+        body: formattedData,
+      });
       return response.json();
     },
     onSuccess: () => {
@@ -182,7 +190,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
         ...data,
         amount: typeof data.amount === 'number' ? data.amount.toString() : data.amount
       };
-      const response = await apiRequest("POST", "/api/credit-entries", formattedData);
+      const response = await apiRequest("/api/credit-entries", {
+        method: "POST",
+        body: formattedData,
+      });
       return response.json();
     },
     onSuccess: () => {
@@ -206,7 +217,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Update mutations for editing entries
   const updateCashEntryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertCashEntry }) => {
-      const response = await apiRequest("PUT", `/api/cash-entries/${id}`, data);
+      const response = await apiRequest(`/api/cash-entries/${id}`, {
+        method: "PUT",
+        body: data,
+      });
       return response;
     },
     onSuccess: () => {
@@ -229,7 +243,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const updateTransactionMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertTransaction }) => {
-      const response = await apiRequest("PUT", `/api/transactions/${id}`, data);
+      const response = await apiRequest(`/api/transactions/${id}`, {
+        method: "PUT",
+        body: data,
+      });
       return response;
     },
     onSuccess: () => {
@@ -252,7 +269,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const updateCreditEntryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertCreditEntry }) => {
-      const response = await apiRequest("PUT", `/api/credit-entries/${id}`, data);
+      const response = await apiRequest(`/api/credit-entries/${id}`, {
+        method: "PUT",
+        body: data,
+      });
       return response;
     },
     onSuccess: () => {

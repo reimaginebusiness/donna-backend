@@ -46,11 +46,15 @@ export function RealTimeSync() {
         }));
         setReconnectAttempts(0);
         
-        // Send authentication
-        wsRef.current?.send(JSON.stringify({
-          type: 'auth',
-          userId: user.id
-        }));
+        // Send authentication after a small delay to ensure connection is ready
+        setTimeout(() => {
+          if (wsRef.current?.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'auth',
+              userId: user.id
+            }));
+          }
+        }, 100);
       };
 
       wsRef.current.onmessage = (event) => {
