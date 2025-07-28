@@ -120,18 +120,14 @@ export function setupAuth(app: Express) {
   );
 
   passport.serializeUser((user, done) => {
-    console.log('Serializing user with ID:', user.id, typeof user.id);
     done(null, user.id);
   });
   passport.deserializeUser(async (id: string | number, done) => {
     try {
-      console.log('Deserializing user with ID:', id, typeof id);
       const user = await storage.getUser(id);
       if (user) {
-        console.log('User found for deserialization:', user.username);
         done(null, user);
       } else {
-        console.log('No user found for ID:', id);
         done(null, false);
       }
     } catch (error) {
