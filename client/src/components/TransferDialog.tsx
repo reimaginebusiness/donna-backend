@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -157,29 +157,36 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
           {/* From */}
           <div className="space-y-2">
             <Label htmlFor="from">From</Label>
-            <Select value={formData.from} onValueChange={handleFromChange}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select source" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Cash">Cash</SelectItem>
-                <SelectItem value="Bank">Bank</SelectItem>
-              </SelectContent>
-            </Select>
+            <select
+              id="from"
+              value={formData.from}
+              onChange={(e) => handleFromChange(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              required
+            >
+              <option value="">Select source</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank">Bank</option>
+            </select>
           </div>
 
           {/* To */}
           <div className="space-y-2">
             <Label htmlFor="to">To</Label>
-            <Select value={formData.to} onValueChange={(value) => setFormData(prev => ({...prev, to: value}))} disabled={!formData.from}>
-              <SelectTrigger>
-                <SelectValue placeholder={formData.from ? `Auto-selected: ${formData.to}` : "Select From first"} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Cash">Cash</SelectItem>
-                <SelectItem value="Bank">Bank</SelectItem>
-              </SelectContent>
-            </Select>
+            <select
+              id="to"
+              value={formData.to}
+              onChange={(e) => setFormData(prev => ({...prev, to: e.target.value}))}
+              disabled={!formData.from}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              required
+            >
+              <option value="">
+                {formData.from ? `Auto-selected: ${formData.to}` : "Select From first"}
+              </option>
+              <option value="Cash">Cash</option>
+              <option value="Bank">Bank</option>
+            </select>
           </div>
 
           {/* Amount */}
