@@ -55,6 +55,16 @@ export default function AdminPanel() {
   const [sourceFilter, setSourceFilter] = useState("All");
   const [sortField, setSortField] = useState<string>("");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  
+  // Form state for Add Lead dialog
+  const [newLeadData, setNewLeadData] = useState({
+    businessName: "",
+    contactPerson: "",
+    contactPhone: "",
+    contactEmail: "",
+    source: "",
+    notes: ""
+  });
 
   // Only show admin panel for admin users
   if (user?.role !== "admin") {
@@ -104,6 +114,15 @@ export default function AdminPanel() {
         description: "New lead has been added to the acquisition log.",
       });
       setShowAddLead(false);
+      // Reset form
+      setNewLeadData({
+        businessName: "",
+        contactPerson: "",
+        contactPhone: "",
+        contactEmail: "",
+        source: "",
+        notes: ""
+      });
     },
     onError: (error: any) => {
       toast({
@@ -140,7 +159,7 @@ export default function AdminPanel() {
 
   // Filter and sort leads
   const filteredLeads = leads
-    .filter(lead => {
+    .filter((lead: any) => {
       const matchesSearch = searchTerm === "" || 
         lead.businessName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         lead.contactPerson.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -152,7 +171,7 @@ export default function AdminPanel() {
       
       return matchesSearch && matchesStatus && matchesSource;
     })
-    .sort((a, b) => {
+    .sort((a: any, b: any) => {
       if (!sortField) return 0;
       
       let aValue = a[sortField as keyof Lead];
@@ -290,7 +309,7 @@ export default function AdminPanel() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredLeads.map((lead) => (
+                    {filteredLeads.map((lead: any) => (
                       <TableRow key={lead.id}>
                         <TableCell className="font-medium">{lead.businessName}</TableCell>
                         <TableCell>{lead.contactPerson}</TableCell>
@@ -363,7 +382,7 @@ export default function AdminPanel() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {clients.map((client) => (
+                    {clients.map((client: any) => (
                       <TableRow key={client.id}>
                         <TableCell className="font-medium">{client.businessName}</TableCell>
                         <TableCell>{client.businessType}</TableCell>
@@ -426,7 +445,7 @@ export default function AdminPanel() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {users.map((user) => (
+                    {users.map((user: any) => (
                       <TableRow key={user.id}>
                         <TableCell className="font-medium">{user.username}</TableCell>
                         <TableCell>{user.email}</TableCell>
@@ -456,7 +475,20 @@ export default function AdminPanel() {
       </Tabs>
 
       {/* Add Lead Dialog */}
-      <Dialog open={showAddLead} onOpenChange={setShowAddLead}>
+      <Dialog open={showAddLead} onOpenChange={(open) => {
+        setShowAddLead(open);
+        if (!open) {
+          // Reset form when dialog is closed
+          setNewLeadData({
+            businessName: "",
+            contactPerson: "",
+            contactPhone: "",
+            contactEmail: "",
+            source: "",
+            notes: ""
+          });
+        }
+      }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Add New Lead</DialogTitle>
@@ -466,38 +498,68 @@ export default function AdminPanel() {
           </DialogHeader>
           <form onSubmit={(e) => {
             e.preventDefault();
-            const formData = new FormData(e.currentTarget);
+            if (!newLeadData.source) {
+              toast({
+                title: "Source Required",
+                description: "Please select a source for the lead.",
+                variant: "destructive",
+              });
+              return;
+            }
             const leadData = {
-              businessName: formData.get('businessName'),
-              contactPerson: formData.get('contactPerson'),
-              contactPhone: formData.get('contactPhone'),
-              contactEmail: formData.get('contactEmail') || undefined,
-              source: formData.get('source'),
+              businessName: newLeadData.businessName,
+              contactPerson: newLeadData.contactPerson,
+              contactPhone: newLeadData.contactPhone,
+              contactEmail: newLeadData.contactEmail || undefined,
+              source: newLeadData.source,
               status: 'New',
-              notes: formData.get('notes') || undefined
+              notes: newLeadData.notes || undefined
             };
             addLeadMutation.mutate(leadData);
           }}>
             <div className="space-y-4">
               <div>
                 <Label htmlFor="businessName">Business Name *</Label>
-                <Input id="businessName" name="businessName" required />
+                <Input 
+                  id="businessName" 
+                  value={newLeadData.businessName}
+                  onChange={(e) => setNewLeadData(prev => ({ ...prev, businessName: e.target.value }))}
+                  required 
+                />
               </div>
               <div>
                 <Label htmlFor="contactPerson">Contact Person *</Label>
-                <Input id="contactPerson" name="contactPerson" required />
+                <Input 
+                  id="contactPerson" 
+                  value={newLeadData.contactPerson}
+                  onChange={(e) => setNewLeadData(prev => ({ ...prev, contactPerson: e.target.value }))}
+                  required 
+                />
               </div>
               <div>
                 <Label htmlFor="contactPhone">Phone Number *</Label>
-                <Input id="contactPhone" name="contactPhone" required />
+                <Input 
+                  id="contactPhone" 
+                  value={newLeadData.contactPhone}
+                  onChange={(e) => setNewLeadData(prev => ({ ...prev, contactPhone: e.target.value }))}
+                  required 
+                />
               </div>
               <div>
                 <Label htmlFor="contactEmail">Email (Optional)</Label>
-                <Input id="contactEmail" name="contactEmail" type="email" />
+                <Input 
+                  id="contactEmail" 
+                  type="email"
+                  value={newLeadData.contactEmail}
+                  onChange={(e) => setNewLeadData(prev => ({ ...prev, contactEmail: e.target.value }))}
+                />
               </div>
               <div>
                 <Label htmlFor="source">Source *</Label>
-                <Select name="source" required>
+                <Select 
+                  value={newLeadData.source} 
+                  onValueChange={(value) => setNewLeadData(prev => ({ ...prev, source: value }))}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select source" />
                   </SelectTrigger>
@@ -513,11 +575,26 @@ export default function AdminPanel() {
               </div>
               <div>
                 <Label htmlFor="notes">Notes (Optional)</Label>
-                <Input id="notes" name="notes" />
+                <Input 
+                  id="notes" 
+                  value={newLeadData.notes}
+                  onChange={(e) => setNewLeadData(prev => ({ ...prev, notes: e.target.value }))}
+                />
               </div>
             </div>
             <DialogFooter className="mt-6">
-              <Button type="button" variant="outline" onClick={() => setShowAddLead(false)}>
+              <Button type="button" variant="outline" onClick={() => {
+                setShowAddLead(false);
+                // Reset form
+                setNewLeadData({
+                  businessName: "",
+                  contactPerson: "",
+                  contactPhone: "",
+                  contactEmail: "",
+                  source: "",
+                  notes: ""
+                });
+              }}>
                 Cancel
               </Button>
               <Button type="submit" disabled={addLeadMutation.isPending}>
