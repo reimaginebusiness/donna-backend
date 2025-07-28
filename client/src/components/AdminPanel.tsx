@@ -106,7 +106,7 @@ export default function AdminPanel() {
   const { data: leads = [], isLoading: leadsLoading } = useQuery({
     queryKey: ["/api/leads"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/leads");
+      const res = await apiRequest("/api/leads", { method: "GET" });
       return await res.json();
     },
   });
@@ -114,7 +114,7 @@ export default function AdminPanel() {
   const { data: clients = [], isLoading: clientsLoading } = useQuery({
     queryKey: ["/api/clients"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/clients");
+      const res = await apiRequest("/api/clients", { method: "GET" });
       return await res.json();
     },
   });
@@ -122,7 +122,7 @@ export default function AdminPanel() {
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ["/api/admin/users"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/admin/users");
+      const res = await apiRequest("/api/admin/users", { method: "GET" });
       const data = await res.json();
       return Array.isArray(data) ? data : [];
     },
