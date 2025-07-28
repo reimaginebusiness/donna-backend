@@ -6,7 +6,12 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
-### July 28, 2025 - Registration System Fixed & Complete CRM Workflow Operational ✅
+### July 28, 2025 - Feature Access Control System Fixed & Complete CRM Workflow Operational ✅
+- **Critical Feature Access Bug Fixed**: Resolved issue where clients received all features instead of only assigned features
+  - Database feature name normalization implemented (handles underscore/dash conversion between frontend and backend)
+  - Registration system now correctly inherits features from client conversion assignments
+  - Enhanced `hasFeatureAccess()` function to support both naming conventions (daily_entries ↔ daily-entries)
+  - Ceefle client now correctly shows only 3 assigned features: Daily Entries, Stock Tracker, Cash Pulse
 - **Registration System Fully Operational**: Fixed all API request format issues and server connectivity problems
   - Server restart resolved localhost connection refused errors
   - API request format updated from old format to correct `{method, body}` parameter structure
@@ -16,12 +21,13 @@ The Donna is a comprehensive business management application built with modern f
   - Email verification confirms accounts4@chillibreeze.com eligible for Ceefle business
   - Registration form validation and user creation system operational
   - Automatic login after successful registration implemented
-  - Feature access control based on lead conversion assignments
+  - Feature access control based on lead conversion assignments working correctly
 - **Complete Lead-to-Client-to-User Workflow Ready**: End-to-end CRM process validated and operational
   - Lead creation via Admin Panel working (fixed JSON parsing errors)
   - Lead-to-client conversion with feature assignment functional
   - Client registration system ready for account creation
   - Multi-tenant architecture supporting business owners and staff accounts
+  - **Test Account Confirmed**: ceefle_user/ceefle123 shows only selected features (Daily Entries, Stock Tracker, Cash Pulse)
 
 ### July 28, 2025 - Transfer Functionality & Real-Time Sync Implementation Complete ✅
 - **Complete Transfer System**: Successfully implemented full transfer functionality between Cash and Bank accounts in Cash Pulse

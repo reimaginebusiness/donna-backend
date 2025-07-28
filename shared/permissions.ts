@@ -87,14 +87,23 @@ export function hasFeatureAccess(userRole: UserRole, feature: string, user?: any
   // Admin always has access to everything
   if (userRole === 'admin') return true;
   
-  // For staff users, check their individual feature access array first
-  if (userRole === 'staff' && user?.featureAccess) {
-    return user.featureAccess.includes(feature);
+  // Normalize feature name (convert between dashes and underscores)
+  const normalizedFeature = feature.replace(/-/g, '_');
+  const dashFeature = feature.replace(/_/g, '-');
+  
+  // For all users (including owners), check their individual feature access array
+  if (user?.featureAccess) {
+    return user.featureAccess.includes(normalizedFeature) || 
+           user.featureAccess.includes(dashFeature) ||
+           user.featureAccess.includes(feature);
   }
   
-  // For other roles, use role-based permissions
+  // For other roles, use role-based permissions as fallback
   const rolePerms = ROLE_PERMISSIONS[userRole];
-  return rolePerms.features.includes('all') || rolePerms.features.includes(feature);
+  return rolePerms.features.includes('all') || 
+         rolePerms.features.includes(feature) ||
+         rolePerms.features.includes(normalizedFeature) ||
+         rolePerms.features.includes(dashFeature);
 }
 
 export function canAccessFinancialData(userRole: UserRole, dataType: 'full' | 'limited' | 'own-only'): boolean {
