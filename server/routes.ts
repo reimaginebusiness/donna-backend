@@ -578,7 +578,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
       
-      // Fetch all business data
+      // Parse date range from query parameters
+      const { start, end } = req.query;
+      const dateRange = start && end ? {
+        start: new Date(start as string),
+        end: new Date(end as string)
+      } : {
+        start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        end: new Date()
+      };
+      
+      // Fetch all business data filtered by date range
       const [cashEntries, creditEntries, inventoryItems, transactions] = await Promise.all([
         storage.getCashEntries(userId),
         storage.getCreditEntries(userId),
@@ -586,18 +596,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storage.getTransactions(userId)
       ]);
 
-      const businessData: BusinessData = {
-        cashEntries,
-        creditEntries,
-        inventoryItems,
-        transactions,
-        dateRange: {
-          start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-          end: new Date()
-        }
+      // Filter data by date range
+      const filterByDateRange = (entries: any[]) => {
+        return entries.filter(entry => {
+          const entryDate = new Date(entry.date || entry.createdAt);
+          return entryDate >= dateRange.start && entryDate <= dateRange.end;
+        });
       };
 
-      // Generate AI insights
+      const filteredData = {
+        cashEntries: filterByDateRange(cashEntries),
+        creditEntries: filterByDateRange(creditEntries),
+        inventoryItems, // Inventory doesn't need date filtering
+        transactions: filterByDateRange(transactions),
+        dateRange
+      };
+
+      const businessData: BusinessData = filteredData;
+
+      // Generate AI insights based on filtered data
       const insights = await aiBusinessAnalyzer.generateAllInsights(businessData);
       
       res.json(insights);

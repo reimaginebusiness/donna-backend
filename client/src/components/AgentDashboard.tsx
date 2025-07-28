@@ -197,9 +197,20 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
     onDateRangeChange?.(dateRange);
   }, [dateRange, onDateRangeChange]);
 
-  // Fetch AI-generated insights from real business data
+  // Fetch AI-generated insights from real business data based on date range
   const { data: aiInsights = [], isLoading: aiLoading, refetch } = useQuery({
-    queryKey: ["/api/ai-agent-insights"],
+    queryKey: ["/api/ai-agent-insights", dateRange.start, dateRange.end],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        start: dateRange.start.toISOString(),
+        end: dateRange.end.toISOString()
+      });
+      const response = await fetch(`/api/ai-agent-insights?${params}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch AI insights");
+      }
+      return response.json();
+    },
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
@@ -254,21 +265,10 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
   // Calculate metrics
   const allInsights = Object.values(mergedInsights).flat();
   const activeInsights = allInsights.length;
-  const completedActions = allInsights.filter(insight => insight.completed).length;
+  const completedActions = 0; // Removed action functionality
   const highPriorityCount = allInsights.filter(insight => insight.priority === "High").length;
 
-  // Mark insight as completed
-  const markInsightCompleted = (insightId: number) => {
-    setInsights(prev => {
-      const updated = { ...prev };
-      Object.keys(updated).forEach(agentId => {
-        updated[agentId] = updated[agentId].map(insight => 
-          insight.id === insightId ? { ...insight, completed: true } : insight
-        );
-      });
-      return updated;
-    });
-  };
+  // Remove insight completion functionality since we removed buttons
 
   const handleRefresh = async () => {
     console.log("Refreshing AI insights...");
@@ -420,34 +420,17 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
                   </Badge>
                 </div>
                 
-                <div className="text-slate-700 mb-4 leading-relaxed">
+                <div className="text-slate-700 leading-relaxed">
                   {insight.message}
                   {insight.aiGenerated && (
-                    <div className="mt-2">
+                    <div className="mt-3 pt-3 border-t border-slate-100">
                       <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
-                        AI Generated
+                        AI Generated from your {dateRange.start.toLocaleDateString()} - {dateRange.end.toLocaleDateString()} data
                       </Badge>
                     </div>
                   )}
                 </div>
-                
-                {insight.actionable && (
-                  <div className="flex space-x-2">
-                    <Button 
-                      size="sm" 
-                      onClick={() => markInsightCompleted(insight.id)}
-                      disabled={insight.completed}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      <CheckCircle className="h-4 w-4 mr-2" />
-                      {insight.completed ? "✓ Done" : "✓ Mark Done"}
-                    </Button>
-                    <Button size="sm" variant="outline" className="text-slate-600 hover:text-slate-800">
-                      <Clock className="h-4 w-4 mr-2" />
-                      Remind Me Later
-                    </Button>
-                  </div>
-                )}
+
               </CardContent>
             </Card>
           );
