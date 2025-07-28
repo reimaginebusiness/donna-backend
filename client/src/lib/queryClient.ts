@@ -13,18 +13,20 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest(
-  method: string,
   url: string,
-  body?: any,
-  headers?: Record<string, string>
+  options: {
+    method: string;
+    body?: any;
+    headers?: Record<string, string>;
+  }
 ): Promise<Response> {
   const res = await fetch(url, {
-    method,
+    method: options.method,
     headers: {
       "Content-Type": "application/json",
-      ...headers,
+      ...options.headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: options.body ? JSON.stringify(options.body) : undefined,
     credentials: "include",
   });
 

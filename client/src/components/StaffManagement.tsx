@@ -64,16 +64,17 @@ export function StaffManagement() {
   // Create staff user mutation
   const createStaffMutation = useMutation({
     mutationFn: async (staffData: typeof newStaff) => {
-      return apiRequest("/api/staff-users", {
+      const response = await apiRequest("/api/staff-users", {
         method: "POST",
-        body: JSON.stringify({
+        body: {
           ...staffData,
           role: "staff",
           businessRole: "staff",
           companyId: user?.companyId || user?.id,
           createdByOwner: user?.id
-        })
+        }
       });
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff-users"] });
@@ -96,10 +97,11 @@ export function StaffManagement() {
   // Update staff permissions mutation
   const updatePermissionsMutation = useMutation({
     mutationFn: async ({ staffId, featureAccess }: { staffId: string; featureAccess: string[] }) => {
-      return apiRequest(`/api/staff-users/${staffId}/permissions`, {
+      const response = await apiRequest(`/api/staff-users/${staffId}/permissions`, {
         method: "PATCH",
-        body: JSON.stringify({ featureAccess })
+        body: { featureAccess }
       });
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff-users"] });
@@ -121,9 +123,10 @@ export function StaffManagement() {
   // Delete staff user mutation
   const deleteStaffMutation = useMutation({
     mutationFn: async (staffId: string) => {
-      return apiRequest(`/api/staff-users/${staffId}`, {
+      const response = await apiRequest(`/api/staff-users/${staffId}`, {
         method: "DELETE"
       });
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff-users"] });
