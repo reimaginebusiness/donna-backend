@@ -23,6 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { format } from "date-fns";
+import { DatePicker } from "@/components/ui/date-picker";
 import { formatCurrency } from "@/lib/utils";
 import { CalendarIcon, Download, Trash2, Filter, FileText, Edit3 } from "lucide-react";
 
@@ -661,7 +662,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   </select>
                 </div>
                 
-                {/* Date - Simple HTML Date Input */}
+                {/* Date - User-Friendly Date Picker */}
                 <FormField
                   control={financialForm.control}
                   name="date"
@@ -669,15 +670,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     <FormItem>
                       <FormLabel>Date</FormLabel>
                       <FormControl>
-                        <input
-                          type="date"
-                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                          value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
-                          onChange={(e) => {
-                            if (e.target.value) {
-                              field.onChange(new Date(e.target.value));
-                            }
-                          }}
+                        <DatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Select date"
                         />
                       </FormControl>
                       <FormMessage />
@@ -908,15 +904,10 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     <FormItem>
                       <FormLabel>Date</FormLabel>
                       <FormControl>
-                        <input
-                          type="date"
-                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                          value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
-                          onChange={(e) => {
-                            if (e.target.value) {
-                              field.onChange(new Date(e.target.value));
-                            }
-                          }}
+                        <DatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Select date"
                         />
                       </FormControl>
                       <FormMessage />
