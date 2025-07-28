@@ -38,6 +38,7 @@ export const ROLE_PERMISSIONS = {
       'client-vault', // If they have clients
       'staff-management', // Can manage staff accounts
       'ai-insights',
+      'executive-dashboard',
       'trends',
       'settings'
     ]

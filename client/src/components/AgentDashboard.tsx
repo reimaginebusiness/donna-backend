@@ -197,46 +197,34 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
     onDateRangeChange?.(dateRange);
   }, [dateRange, onDateRangeChange]);
 
-  // Fetch AI insights from the server with date range
-  const { data: aiInsights, isLoading: aiLoading, refetch } = useQuery<AIInsight[]>({
-    queryKey: ["/api/ai/business-insights", dateRange.start.toISOString(), dateRange.end.toISOString()],
-    queryFn: async () => {
-      const response = await fetch(`/api/ai/business-insights?startDate=${dateRange.start.toISOString()}&endDate=${dateRange.end.toISOString()}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch business insights');
-      }
-      return response.json();
-    },
-    refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
+  // Fetch AI-generated insights from real business data
+  const { data: aiInsights = [], isLoading: aiLoading, refetch } = useQuery({
+    queryKey: ["/api/ai-agent-insights"],
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
   // Convert AI insights to the format expected by the dashboard
-  const convertAIInsights = (insights: AIInsight[]) => {
-    const agentMapping = {
-      "Cash Flow Guardian": "cash-flow-guardian",
-      "Profit Maximizer": "profit-maximizer", 
-      "Sales Coach": "sales-coach",
-      "Efficiency Orchestrator": "efficiency-orchestrator",
-      "Growth Catalyst": "growth-catalyst"
-    };
-
+  const convertAIInsights = (insights: any[]) => {
     const convertedInsights = {};
     
-    insights.forEach((insight, index) => {
-      const agentId = agentMapping[insight.agent] || "cash-flow-guardian";
+    insights.forEach((insight) => {
+      const agentId = insight.agentId;
       if (!convertedInsights[agentId]) {
         convertedInsights[agentId] = [];
       }
       
       convertedInsights[agentId].push({
-        id: 1000 + index, // Use high IDs to avoid conflicts
-        agentId,
+        id: insight.id,
+        agentId: insight.agentId,
         message: insight.message,
-        priority: insight.priority === "Info" ? "Info" : insight.priority.replace(" Priority", ""),
-        actionable: insight.recommendations.length > 0,
+        priority: insight.priority,
+        actionable: insight.actionable,
         completed: false,
-        timestamp: new Date().toISOString(),
-        aiGenerated: true
+        timestamp: insight.timestamp,
+        aiGenerated: true,
+        confidence: insight.confidence,
+        dataPoints: insight.dataPoints,
+        recommendations: insight.recommendations
       });
     });
 

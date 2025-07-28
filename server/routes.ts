@@ -3,7 +3,8 @@ import { createServer, type Server } from "http";
 import { setupAuth, requireAuth, requireBusinessUser, requireAdmin } from "./auth";
 import { storage } from "./mongodb-adapter";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
-import { generateAIInsights, generateAIPredictions, generateAIScenarios } from "./ai-insights";
+import { aiBusinessAnalyzer, type BusinessData } from "./ai-insights";
+import { businessAnalytics } from "./business-analytics";
 import { generateAllGenerativeInsights, generatePatternInsights, generatePredictiveScenarios, generateStrategicHypotheses, generateCrossFunctionalSynthesis, generateOpportunityInsights, type GenerativeInsight } from "./generative-insights";
 import { generateIntelligentKPIs, generateDynamicDashboard, type GeneratedKPI, type GeneratedDashboard } from "./generative-dashboards";
 import { exportCashFlowReport, exportInventoryReport, exportCreditReport, exportBusinessReport } from "./exports";
@@ -572,6 +573,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI-powered insights endpoints
+  app.get("/api/ai-agent-insights", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      
+      // Fetch all business data
+      const [cashEntries, creditEntries, inventoryItems, transactions] = await Promise.all([
+        storage.getCashEntries(userId),
+        storage.getCreditEntries(userId),
+        storage.getInventoryItems(userId),
+        storage.getTransactions(userId)
+      ]);
+
+      const businessData: BusinessData = {
+        cashEntries,
+        creditEntries,
+        inventoryItems,
+        transactions,
+        dateRange: {
+          start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+          end: new Date()
+        }
+      };
+
+      // Generate AI insights
+      const insights = await aiBusinessAnalyzer.generateAllInsights(businessData);
+      
+      res.json(insights);
+    } catch (error) {
+      console.error("AI agent insights error:", error);
+      res.status(500).json({ message: "Failed to generate AI insights" });
+    }
+  });
+
+  // Business Analytics Endpoints
+  app.get("/api/business-metrics", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const dateRange = startDate && endDate ? { start: startDate, end: endDate } : undefined;
+      const metrics = await businessAnalytics.calculateComprehensiveMetrics(userId, dateRange);
+      
+      res.json(metrics);
+    } catch (error) {
+      console.error("Business metrics error:", error);
+      res.status(500).json({ message: "Failed to calculate business metrics" });
+    }
+  });
+
+  app.get("/api/executive-summary", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const summary = await businessAnalytics.generateExecutiveSummary(userId);
+      
+      res.json(summary);
+    } catch (error) {
+      console.error("Executive summary error:", error);
+      res.status(500).json({ message: "Failed to generate executive summary" });
+    }
+  });
+
   app.get("/api/ai/business-insights", async (req, res) => {
     try {
       // Parse date range from query parameters

@@ -137,7 +137,7 @@ function PermissionDenied({
             <p className="text-sm text-gray-600 mb-2">Your Current Access Level:</p>
             <div className="flex items-center justify-center gap-2">
               <span className="capitalize font-medium">
-                {user?.businessRole || user?.role}
+                {user?.role}
               </span>
               {user?.companyName && (
                 <span className="text-gray-500">• {user.companyName}</span>

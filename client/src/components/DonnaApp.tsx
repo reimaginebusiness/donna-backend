@@ -12,6 +12,7 @@ import { ProfitLens } from "./ProfitLens";
 import { BusinessDrivers } from "./BusinessDrivers";
 import { GenerativeAIHub } from "./GenerativeAIHub";
 import { AIDashboardBuilder } from "./AIDashboardBuilder";
+import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { ChatBotToggle } from "./ChatBot";
 import AdminPanel from "./AdminPanel";
 import AIAgentTesting from "./AIAgentTesting";
@@ -25,7 +26,7 @@ import UserManagement from "./UserManagement";
 import RaiseTicket from "./RaiseTicket";
 import { StaffManagement } from "./StaffManagement";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings" | "staff-management";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "ai-dashboards" | "executive-dashboard" | "generative-insights" | "admin-panel" | "ai-testing" | "account-settings" | "staff-management";
 
 export function DonnaApp() {
   const { user, logoutMutation, isLoading } = useAuth();
@@ -81,6 +82,13 @@ export function DonnaApp() {
       feature: "business-drivers" as const, 
       label: "Business Drivers", 
       icon: Gauge,
+      roles: ['admin', 'owner'] // Owner only
+    },
+    { 
+      id: "executive-dashboard", 
+      feature: "executive-dashboard" as const, 
+      label: "Executive", 
+      icon: Target,
       roles: ['admin', 'owner'] // Owner only
     },
     { 
@@ -366,6 +374,13 @@ export function DonnaApp() {
           {activeTab === "business-drivers" && (
             <PermissionGuard feature="business-drivers">
               <BusinessDrivers onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "executive-dashboard" && (
+            <PermissionGuard feature="executive-dashboard">
+              <div className="p-6">
+                <ExecutiveDashboard />
+              </div>
             </PermissionGuard>
           )}
           {activeTab === "generative-insights" && (
