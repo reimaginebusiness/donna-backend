@@ -387,18 +387,23 @@ class MongoDBAdapter {
           const newRemainingAmount = relatedCreditEntry.amount - newSettlement;
           
           // Update the credit entry to reflect the reversed settlement
-          await this.mongoStorage.updateCreditEntry(relatedCreditEntry._id.toString(), {
+          const updateData = {
             settlementAmount: newSettlement,
             remainingAmount: newRemainingAmount,
-            isSettled: newSettlement >= relatedCreditEntry.amount ? true : false,
+            isSettled: newSettlement >= relatedCreditEntry.amount,
             // If fully unsettled, clear settlement date and payment method
             ...(newSettlement === 0 && {
               settlementDate: null,
               paymentMethod: null
             })
-          });
+          };
           
-          console.log(`Credit entry ${relatedCreditEntry._id} reverted: settlement=${newSettlement}, remaining=${newRemainingAmount}`);
+          console.log(`Updating credit entry with:`, updateData);
+          await this.mongoStorage.updateCreditEntry(relatedCreditEntry._id.toString(), updateData);
+          
+          console.log(`Credit entry ${relatedCreditEntry._id} reverted: settlement=${newSettlement}, remaining=${newRemainingAmount}, isSettled=${updateData.isSettled}`);
+        } else {
+          console.log(`No matching credit entry found for customerSupplier: ${cashEntry.customerSupplier}, category: ${cashEntry.category}`);
         }
       }
       
