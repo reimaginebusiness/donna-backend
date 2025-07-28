@@ -49,14 +49,21 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   // Mutation for settling credit entries
   const settleCreditMutation = useMutation({
     mutationFn: async (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
-      return await apiRequest(`/api/credit-entries/${data.creditId}/settle`, {
-        method: "POST",
-        body: JSON.stringify({
+      const response = await apiRequest(
+        "POST",
+        `/api/credit-entries/${data.creditId}/settle`,
+        {
           settlementDate: data.settlementDate.toISOString(),
           settlementAmount: data.settlementAmount,
           paymentMethod: data.paymentMethod
-        })
-      });
+        }
+      );
+      
+      if (!response.ok) {
+        throw new Error(`Settlement failed: ${response.statusText}`);
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
