@@ -107,7 +107,7 @@ export interface IBusinessProfile extends Document {
 }
 
 const BusinessProfileSchema = new Schema<IBusinessProfile>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessName: { type: String, required: true },
   businessType: String,
   contactPerson: String,
@@ -162,7 +162,7 @@ export interface IInventoryItem extends Document {
 }
 
 const InventoryItemSchema = new Schema<IInventoryItem>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
   name: { type: String, required: true },
   category: { type: String, required: true },
@@ -194,7 +194,7 @@ export interface ITransaction extends Document {
 }
 
 const TransactionSchema = new Schema<ITransaction>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
   itemId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   type: { type: String, enum: ['in', 'out'], required: true },
@@ -232,7 +232,7 @@ export interface ICashEntry extends Document {
 }
 
 const CashEntrySchema = new Schema<ICashEntry>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
   type: { type: String, enum: ['inflow', 'outflow'], required: true },
   amount: { type: Number, required: true },
@@ -277,7 +277,7 @@ export interface ICreditEntry extends Document {
 }
 
 const CreditEntrySchema = new Schema<ICreditEntry>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
   creditType: { type: String, enum: ['sale', 'purchase'], required: true },
   amount: { type: Number, required: true },
@@ -325,7 +325,7 @@ export interface IBusinessDriver extends Document {
 }
 
 const BusinessDriverSchema = new Schema<IBusinessDriver>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
   date: { type: Date, required: true },
   newCustomers: { type: Number, default: 0 },

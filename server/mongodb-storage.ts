@@ -150,14 +150,36 @@ export class MongoDBStorage {
 
   // Business Profiles
   async getBusinessProfiles(userId?: string): Promise<IBusinessProfile[]> {
-    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+    let filter = {};
+    if (userId) {
+      if (Types.ObjectId.isValid(userId)) {
+        filter = { userId: new Types.ObjectId(userId) };
+      } else if (/^\d+$/.test(userId)) {
+        // Handle legacy numeric user IDs - find by matching userId field
+        const allProfiles = await BusinessProfile.find().sort({ createdAt: -1 });
+        return allProfiles.filter(profile => {
+          const profileUserId = profile.userId.toString();
+          return profileUserId === userId || profileUserId.startsWith(userId) || parseInt(profileUserId) === parseInt(userId);
+        });
+      }
+    }
     return BusinessProfile.find(filter).populate('userId', 'username email').sort({ createdAt: -1 });
   }
 
   async createBusinessProfile(profileData: any): Promise<IBusinessProfile> {
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof profileData.userId === 'number') {
+      userIdValue = profileData.userId.toString();
+    } else if (Types.ObjectId.isValid(profileData.userId)) {
+      userIdValue = new Types.ObjectId(profileData.userId);
+    } else {
+      userIdValue = profileData.userId;
+    }
+
     const profile = new BusinessProfile({
       ...profileData,
-      userId: new Types.ObjectId(profileData.userId)
+      userId: userIdValue
     });
     return profile.save();
   }
@@ -503,9 +525,19 @@ export class MongoDBStorage {
   }
 
   async createBusinessDriver(driverData: any): Promise<IBusinessDriver> {
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof driverData.userId === 'number') {
+      userIdValue = driverData.userId.toString();
+    } else if (Types.ObjectId.isValid(driverData.userId)) {
+      userIdValue = new Types.ObjectId(driverData.userId);
+    } else {
+      userIdValue = driverData.userId;
+    }
+
     const driver = new BusinessDriver({
       ...driverData,
-      userId: new Types.ObjectId(driverData.userId),
+      userId: userIdValue,
       businessProfileId: driverData.businessProfileId ? new Types.ObjectId(driverData.businessProfileId) : undefined,
       date: new Date(driverData.date),
       averageOrderValue: parseFloat(driverData.averageOrderValue || '0'),
