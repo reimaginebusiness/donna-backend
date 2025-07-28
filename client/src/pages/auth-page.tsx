@@ -447,12 +447,9 @@ export default function AuthPage() {
         
         <div className="max-w-xl w-full relative z-10">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 rounded-full px-3 py-1 mb-4">
-              <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-xs font-medium text-blue-200">10,000+ businesses worldwide</span>
-            </div>
+
             <h2 className="text-2xl xl:text-3xl font-bold mb-3 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-              Make Smarter Business Moves with Donna
+              Make Smarter Business Moves with The Donna
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               Real-time insights, easy tracking, and a friendly AI to guide your day.
