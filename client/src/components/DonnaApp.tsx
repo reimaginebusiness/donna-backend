@@ -359,12 +359,12 @@ export function DonnaApp() {
             </PermissionGuard>
           )}
           {activeTab === "profit-lens" && (
-            <PermissionGuard feature="profit-lens" requireOwner>
+            <PermissionGuard feature="profit-lens">
               <ProfitLens onDateRangeChange={handleDateRangeChange} />
             </PermissionGuard>
           )}
           {activeTab === "business-drivers" && (
-            <PermissionGuard feature="business-drivers" requireOwner>
+            <PermissionGuard feature="business-drivers">
               <BusinessDrivers onDateRangeChange={handleDateRangeChange} />
             </PermissionGuard>
           )}

@@ -26,8 +26,7 @@ export function PermissionGuard({
   allowStaff = false,
   showUpgrade = true
 }: PermissionGuardProps) {
-  const { hasPermission, isOwner, isStaff, isAdmin, user } = usePermissions();
-  const featureAccess = feature ? useFeatureAccess(feature) : null;
+  const { hasPermission, isOwner, isStaff, isAdmin, user, hasFeatureAccess } = usePermissions();
   const businessPerms = useBusinessPermissions();
 
   // Check admin access (you as SaaS provider always have access)
@@ -35,7 +34,22 @@ export function PermissionGuard({
     return <>{children}</>;
   }
 
-  // Check owner requirement
+  // For features, check individual feature access first
+  if (feature) {
+    if (!hasFeatureAccess(feature)) {
+      return fallback || (
+        <PermissionDenied 
+          title="Feature Not Available"
+          message={`The ${feature.replace('-', ' ')} feature is not available for your account.`}
+          showUpgrade={false}
+        />
+      );
+    }
+    // If user has feature access, render the component
+    return <>{children}</>;
+  }
+
+  // Check owner requirement (for non-feature-based guards)
   if (requireOwner && !isOwner) {
     return fallback || (
       <PermissionDenied 
@@ -53,18 +67,7 @@ export function PermissionGuard({
     return <>{children}</>;
   }
 
-  // Check feature access
-  if (feature && featureAccess) {
-    if (featureAccess.hasNoAccess) {
-      return fallback || (
-        <PermissionDenied 
-          title="Feature Not Available"
-          message={`The ${feature.replace('-', ' ')} feature is not available for your role.`}
-          showUpgrade={showUpgrade}
-        />
-      );
-    }
-  }
+
 
   // Check general permission
   if (permission && !hasPermission(permission as any)) {
@@ -165,11 +168,7 @@ function PermissionDenied({
             >
               Go Back
             </Button>
-            {isStaff && (
-              <Button>
-                Contact Owner
-              </Button>
-            )}
+
           </div>
         </CardContent>
       </Card>
