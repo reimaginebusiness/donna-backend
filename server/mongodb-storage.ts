@@ -334,8 +334,38 @@ export class MongoDBStorage {
   }
 
   async deleteCashEntry(id: string): Promise<boolean> {
-    const result = await CashEntry.findByIdAndDelete(id);
-    return !!result;
+    try {
+      let result;
+      
+      // Handle both ObjectId and legacy numeric IDs
+      if (Types.ObjectId.isValid(id)) {
+        result = await CashEntry.findByIdAndDelete(id);
+      } else if (/^\d+$/.test(id)) {
+        // For numeric IDs, find by searching all entries and matching the converted ID
+        console.log(`Looking for cash entry with numeric ID: ${id}`);
+        const allEntries = await CashEntry.find();
+        const entry = allEntries.find(e => 
+          parseInt(e._id.toString()) === parseInt(id) || 
+          e._id.toString().includes(id) ||
+          e._id.toString().startsWith(id)
+        );
+        
+        if (entry) {
+          console.log(`Found cash entry ${entry._id} for deletion`);
+          result = await CashEntry.findByIdAndDelete(entry._id);
+        } else {
+          console.log(`No cash entry found with numeric ID: ${id}`);
+          return false;
+        }
+      } else {
+        result = await CashEntry.findByIdAndDelete(id);
+      }
+      
+      return !!result;
+    } catch (error) {
+      console.error('Error deleting cash entry:', error);
+      return false;
+    }
   }
 
   // Credit Entries
