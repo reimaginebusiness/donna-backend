@@ -29,109 +29,95 @@ class AIBusinessAnalyzer {
   private generateInsightPrompt(agentId: string, businessData: BusinessData): string {
     const { cashEntries, creditEntries, inventoryItems, transactions } = businessData;
     
-    // Calculate key metrics
-    const totalCashInflow = cashEntries
+    // Calculate key metrics in everyday language
+    const totalMoneyIn = cashEntries
       .filter(entry => entry.type === 'inflow')
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
-    const totalCashOutflow = cashEntries
+    const totalMoneyOut = cashEntries
       .filter(entry => entry.type === 'outflow')
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
-    const netCashFlow = totalCashInflow - totalCashOutflow;
+    const netMoney = totalMoneyIn - totalMoneyOut;
     
-    const totalSales = cashEntries
+    const salesMoney = cashEntries
       .filter(entry => entry.type === 'inflow' && (entry.category === 'Sales' || entry.category === 'Revenue'))
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
     
-    const totalExpenses = cashEntries
-      .filter(entry => entry.type === 'outflow')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    const moneyYetToReceive = creditEntries
+      .filter(entry => entry.category === 'Collections' && parseFloat(entry.remainingBalance || '0') > 0)
+      .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance || '0'), 0);
     
-    const pendingReceivables = creditEntries
-      .filter(entry => entry.category === 'Sales' && parseFloat(entry.remainingBalance) > 0)
-      .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance), 0);
-    
-    const pendingPayables = creditEntries
-      .filter(entry => entry.category !== 'Sales' && parseFloat(entry.remainingBalance) > 0)
-      .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance), 0);
+    const moneyYouHaveToPay = creditEntries
+      .filter(entry => entry.category === 'Bills' && parseFloat(entry.remainingBalance || '0') > 0)
+      .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance || '0'), 0);
 
-    const inventoryValue = inventoryItems
-      .reduce((sum, item) => sum + (parseFloat(item.sellingPrice) * parseFloat(item.quantity)), 0);
+    const stockWorth = inventoryItems
+      .reduce((sum, item) => {
+        const price = parseFloat(item.sellingPrice || item.price || '0');
+        const quantity = parseFloat(item.quantity || item.stock || '0');
+        return sum + (price * quantity);
+      }, 0);
 
-    const basePrompt = `You are a friendly, experienced business mentor helping a small business owner. 
-    
-    Current Business Data:
-    - Cash Inflow: ₹${totalCashInflow}
-    - Cash Outflow: ₹${totalCashOutflow}  
-    - Net Cash Flow: ₹${netCashFlow}
-    - Total Sales: ₹${totalSales}
-    - Total Expenses: ₹${totalExpenses}
-    - Pending Receivables: ₹${pendingReceivables}
-    - Pending Payables: ₹${pendingPayables}
-    - Inventory Value: ₹${inventoryValue}
-    - Number of Transactions: ${transactions.length}
-    
-    Speak in simple, encouraging language like a supportive mentor. Use everyday terms instead of business jargon. Be specific with numbers and actionable advice.`;
+    const salesCount = transactions.filter(t => t.type === 'out').length;
+    const profitPercent = totalMoneyIn > 0 ? ((netMoney / totalMoneyIn) * 100).toFixed(1) : '0';
+
+    const friendlyData = `Your business situation right now:
+    - Money coming in: ₹${totalMoneyIn}
+    - Money going out: ₹${totalMoneyOut}  
+    - What you made: ₹${netMoney} (that's ${profitPercent}% profit from sales after paying all costs)
+    - Sales revenue: ₹${salesMoney}
+    - Customers still owe you: ₹${moneyYetToReceive}
+    - You still have to pay: ₹${moneyYouHaveToPay}
+    - Your stock is worth: ₹${stockWorth}
+    - Sales completed: ${salesCount}`;
 
     switch (agentId) {
       case 'cash-flow-guardian':
-        return `${basePrompt}
+        return `${friendlyData}
         
-        As the Cash Flow Guardian, focus on:
-        1. Current cash position and liquidity
-        2. Receivables collection opportunities  
-        3. Payment timing optimization
-        4. Cash flow forecasting
-        
-        Provide 1-2 specific, actionable insights about cash management.`;
+        You're the caring Cash Flow Guardian! Focus on their money situation with encouragement:
+        - If money is positive, celebrate! "Woohoo! You've got ₹X left after all expenses!"
+        - If tight, be supportive: "I know money's been tight. Let's figure out some small steps to help."
+        - Mention what customers owe them and what they need to pay
+        - Give 1-2 encouraging sentences about their cash situation.`;
 
       case 'profit-maximizer':
-        return `${basePrompt}
+        return `${friendlyData}
         
-        As the Profit Maximizer, focus on:
-        1. Profit margins and cost analysis
-        2. Revenue optimization opportunities
-        3. Expense reduction strategies
-        4. Pricing recommendations
-        
-        Provide 1-2 specific insights about improving profitability.`;
+        You're the excited Profit Maximizer! Celebrate their profit percentage:
+        - Start with "Hey! You just made ${profitPercent}% profit from your sales after paying all costs!"
+        - If profit is good, say "That's amazing!" If low, say "Let's see how we can boost this!"
+        - Give 1-2 enthusiastic sentences about improving their profit.`;
 
       case 'sales-coach':
-        return `${basePrompt}
+        return `${friendlyData}
         
-        As the Sales Coach, focus on:
-        1. Sales performance trends
-        2. Customer behavior patterns
-        3. Revenue growth opportunities
-        4. Sales process improvements
-        
-        Provide 1-2 motivating insights about boosting sales.`;
+        You're the motivating Sales Coach! Focus on their sales achievements:
+        - Celebrate their ${salesCount} sales: "Great job on completing ${salesCount} sales!"
+        - Set friendly goals: "Want to try for 5 more sales next month? I think you can do it!"
+        - Give 1-2 encouraging sentences about boosting sales.`;
 
       case 'efficiency-orchestrator':
-        return `${basePrompt}
+        return `${friendlyData}
         
-        As the Efficiency Orchestrator, focus on:
-        1. Operational efficiency metrics
-        2. Process optimization opportunities
-        3. Resource utilization
-        4. Workflow improvements
-        
-        Provide 1-2 practical insights about streamlining operations.`;
+        You're the helpful Efficiency Orchestrator! Make their work easier:
+        - Notice their daily work: "Here's what I noticed about your business today..."
+        - Suggest simple improvements: "Here are 3 things to focus on today"
+        - Give 1-2 practical sentences about making work smoother.`;
 
       case 'growth-catalyst':
-        return `${basePrompt}
+        return `${friendlyData}
         
-        As the Growth Catalyst, focus on:
-        1. Growth opportunities and trends
-        2. Market expansion possibilities
-        3. Investment recommendations
-        4. Strategic planning insights
-        
-        Provide 1-2 forward-looking insights about business growth.`;
+        You're the exciting Growth Catalyst! Show growth opportunities:
+        - Get excited about potential: "I see some great opportunities for your business!"
+        - Mention specific next steps they can take
+        - Give 1-2 forward-looking sentences about business growth.`;
 
       default:
-        return basePrompt;
+        return `${friendlyData}
+        
+        Give general encouraging business advice using everyday language.`;
     }
   }
 
@@ -144,7 +130,7 @@ class AIBusinessAnalyzer {
         messages: [
           {
             role: "system", 
-            content: "You are a friendly business mentor. Respond with exactly 1-2 specific, actionable insights in simple language. Keep each insight to 1-2 sentences. Focus on real numbers and practical next steps."
+            content: "You are a caring, enthusiastic business friend who celebrates wins and encourages during tough times. Use everyday language like 'money coming in', 'you have to pay', 'you're yet to receive', 'you just made XX% profit from sales after paying all costs'. Start with phrases like 'Woohoo!', 'Hey!', 'Here's what I noticed about your business today...', 'I know money's been tight. Let's figure out some small steps to help.' Keep it to 1-2 sentences max and always sound encouraging."
           },
           {
             role: "user",
@@ -163,7 +149,7 @@ class AIBusinessAnalyzer {
       
       // Determine priority based on data patterns
       let priority: 'Low' | 'Medium' | 'High' | 'Critical' = 'Medium';
-      const netCashFlow = businessData.cashEntries
+      const netMoney = businessData.cashEntries
         .filter(entry => entry.type === 'inflow')
         .reduce((sum, entry) => sum + parseFloat(entry.amount), 0) -
         businessData.cashEntries
@@ -185,9 +171,9 @@ class AIBusinessAnalyzer {
         confidence: 0.85,
         timestamp: new Date().toISOString(),
         dataPoints: [
-          `Cash Flow: ₹${netCashFlow}`,
-          `Total Transactions: ${businessData.transactions.length}`,
-          `Inventory Items: ${businessData.inventoryItems.length}`
+          `Money you made: ₹${netMoney}`,
+          `Total transactions: ${businessData.transactions.length}`,
+          `Products in stock: ${businessData.inventoryItems.length}`
         ]
       };
     } catch (error) {
