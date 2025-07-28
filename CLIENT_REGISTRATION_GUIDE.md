@@ -4,9 +4,12 @@
 
 When you convert a lead to a client in the Admin Panel, provide them with this link:
 
-**http://localhost:5000/register**
+**https://${REPL_SLUG}.${REPL_OWNER}.repl.co/register**
 
-*(Replace localhost:5000 with your production domain when deployed)*
+For your current Replit app, the registration link is:
+**https://your-replit-app-url.repl.co/register**
+
+*(You can find your exact Replit app URL by clicking the "Open in new tab" button in your Replit webview)*
 
 ## 📋 Registration Process
 
