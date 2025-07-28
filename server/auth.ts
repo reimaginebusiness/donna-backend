@@ -225,12 +225,17 @@ export function setupAuth(app: Express) {
   // Registration endpoint for converted clients
   app.post("/api/register", async (req, res, next) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      const { email, username, password } = req.body;
+      
+      // Basic validation
+      if (!email || !username || !password) {
+        return res.status(400).json({ message: "Email, username, and password are required" });
+      }
       
       // Check if email is eligible (converted client)
       const clients = await storage.getClients();
       const eligibleClient = clients.find(client => 
-        client.primaryContactEmail === userData.email
+        client.primaryContactEmail === email
       );
       
       if (!eligibleClient) {
@@ -239,21 +244,22 @@ export function setupAuth(app: Express) {
         });
       }
       
-      const existingUser = await storage.getUserByUsername(userData.username);
+      const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
         return res.status(400).json({ message: "Username already exists" });
       }
 
-      const existingEmail = await storage.getUserByEmail(userData.email);
+      const existingEmail = await storage.getUserByEmail(email);
       if (existingEmail) {
         return res.status(400).json({ message: "Email already registered. Please login instead." });
       }
 
       // Create user account for the converted client
       const user = await storage.createUser({
-        ...userData,
-        password: await hashPassword(userData.password),
-        role: 'business_user',
+        email,
+        username,
+        password: password, // Let createUser handle the hashing
+        role: 'owner',
         companyName: eligibleClient.businessName
       });
 
@@ -263,7 +269,7 @@ export function setupAuth(app: Express) {
       });
     } catch (error) {
       console.error('Registration error:', error);
-      res.status(400).json({ message: "Invalid user data" });
+      res.status(400).json({ message: "Registration failed. Please try again." });
     }
   });
 
