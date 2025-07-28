@@ -31,20 +31,20 @@ export function InventoryValuation() {
   // Calculate valuation metrics
   const calculateValuation = (): ValuationSummary => {
     const totalValue = items.reduce((sum, item) => {
-      const currentStock = parseFloat(item.currentStock);
-      const unitPrice = parseFloat(item.unitPrice);
+      const currentStock = parseFloat(item.currentStock.toString());
+      const unitPrice = parseFloat(item.unitPrice.toString());
       return sum + (currentStock * unitPrice);
     }, 0);
 
     const lowStockItems = items.filter(item => {
-      const currentStock = parseFloat(item.currentStock);
-      const minStock = parseFloat(item.minStock);
+      const currentStock = parseFloat(item.currentStock.toString());
+      const minStock = parseFloat(item.minStock.toString());
       return currentStock <= minStock && minStock > 0;
     }).length;
 
     const overstockItems = items.filter(item => {
-      const currentStock = parseFloat(item.currentStock);
-      const maxStock = parseFloat(item.maxStock);
+      const currentStock = parseFloat(item.currentStock.toString());
+      const maxStock = parseFloat(item.maxStock.toString());
       return currentStock >= maxStock && maxStock > 0;
     }).length;
 
@@ -52,8 +52,8 @@ export function InventoryValuation() {
     const categoryMap = new Map<string, { value: number; items: number }>();
     
     items.forEach(item => {
-      const currentStock = parseFloat(item.currentStock);
-      const unitPrice = parseFloat(item.unitPrice);
+      const currentStock = parseFloat(item.currentStock.toString());
+      const unitPrice = parseFloat(item.unitPrice.toString());
       const itemValue = currentStock * unitPrice;
       
       const existing = categoryMap.get(item.category) || { value: 0, items: 0 };

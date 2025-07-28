@@ -93,11 +93,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
 
   // Calculate cash flow metrics by payment method
   const calculateFlowByMethod = (entries: CashEntry[], type: "inflow" | "outflow") => {
-    const filtered = entries.filter(entry => entry.type === type);
+    const filtered = entries.filter(entry => {
+      const amount = parseFloat(entry.amount.toString());
+      return type === "inflow" ? amount > 0 : amount < 0;
+    });
     
     const cash = filtered
       .filter(entry => entry.paymentMethod === "Cash")
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     const bank = filtered
       .filter(entry => 
@@ -107,11 +110,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         entry.paymentMethod === "UPI/Bank" || // Handle legacy entries
         entry.paymentMethod === "Credit Card"
       )
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     const other = filtered
       .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI", "UPI/Bank", "Credit Card"].includes(entry.paymentMethod))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     return { cash, bank, other, total: cash + bank + other };
   };
