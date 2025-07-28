@@ -21,7 +21,7 @@ import { AccountSettings } from "./AccountSettings";
 import UserManagement from "./UserManagement";
 import RaiseTicket from "./RaiseTicket";
 
-type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "generative-insights" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings";
+type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "profit-lens" | "business-drivers" | "ai-dashboards" | "admin-panel" | "ai-testing" | "account-settings";
 
 export function DonnaApp() {
   const { user, logoutMutation, isLoading } = useAuth();
@@ -47,7 +47,7 @@ export function DonnaApp() {
     { id: "profit-lens", feature: "profit_lens" as const, label: "Profit Lens", icon: BarChart3 },
     { id: "business-drivers", feature: "business_drivers" as const, label: "Business Drivers", icon: Gauge },
     { id: "agent", feature: "agent_dashboard" as const, label: "Finance Agent", icon: Bot },
-    { id: "generative-insights", feature: "generative_ai" as const, label: "Generative AI", icon: Sparkles },
+
     { id: "ai-dashboards", feature: "ai_dashboards" as const, label: "AI Dashboards", icon: Target },
     { id: "admin-panel", feature: "admin_panel" as const, label: "Admin Panel", icon: Shield },
     { id: "ai-testing", feature: "ai_testing" as const, label: "AI Testing", icon: TestTube },

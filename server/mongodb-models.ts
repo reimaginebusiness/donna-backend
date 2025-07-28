@@ -419,7 +419,10 @@ export interface IClient extends Document {
   donnaGoals: string[]; // Array of selected goals
   
   // Training & Status
-  status: 'Training Scheduled' | 'In Training' | 'Training Complete' | 'Active' | 'At Risk' | 'Inactive';
+  status: 'Not started' | 'Under training' | 'Completed' | 'Active' | 'At Risk' | 'Inactive';
+  
+  // Feature access
+  features: string[];
   trainingStartDate?: Date;
   trainingEndDate?: Date;
   trainingDuration?: number; // in days
@@ -501,9 +504,23 @@ const ClientSchema = new Schema<IClient>({
   
   status: {
     type: String,
-    enum: ['Training Scheduled', 'In Training', 'Training Complete', 'Active', 'At Risk', 'Inactive'],
-    default: 'Training Scheduled'
+    enum: ['Not started', 'Under training', 'Completed', 'Active', 'At Risk', 'Inactive'],
+    default: 'Not started'
   },
+  
+  // Feature access control
+  features: [{
+    type: String,
+    enum: [
+      'Daily entries',
+      'Stock tracker', 
+      'Cash Pulse',
+      'Profit Lens',
+      'Business Drivers',
+      'Finance Agents',
+      'AI dashboards'
+    ]
+  }],
   
   trainingStartDate: Date,
   trainingEndDate: Date,

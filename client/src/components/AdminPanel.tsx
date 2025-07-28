@@ -51,12 +51,14 @@ export default function AdminPanel() {
   const [showAddLead, setShowAddLead] = useState(false);
   const [showConvertDialog, setShowConvertDialog] = useState<Lead | null>(null);
   const [showEditClient, setShowEditClient] = useState<Client | null>(null);
+  const [showFeaturesClient, setShowFeaturesClient] = useState<any | null>(null);
   const [clientEditData, setClientEditData] = useState({
     financialKnowledgeLevel: "",
     keyOperationalProblems: [] as string[],
     primaryDonnaGoals: [] as string[],
     personalBusinessNotes: ""
   });
+  const [clientFeatures, setClientFeatures] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sourceFilter, setSourceFilter] = useState("All");
@@ -231,6 +233,12 @@ export default function AdminPanel() {
     });
   };
 
+  // Open features modal
+  const openFeaturesModal = (client: any) => {
+    setShowFeaturesClient(client);
+    setClientFeatures(client.features || []);
+  };
+
   // Handle checkbox changes for operational problems and goals
   const handleCheckboxChange = (field: 'keyOperationalProblems' | 'primaryDonnaGoals', value: string, checked: boolean) => {
     setClientEditData(prev => ({
@@ -250,6 +258,27 @@ export default function AdminPanel() {
       clientId: showEditClient.id,
       data: clientEditData
     });
+  };
+
+  // Submit features form
+  const handleFeaturesSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!showFeaturesClient) return;
+    
+    await updateClientMutation.mutateAsync({
+      clientId: showFeaturesClient.id,
+      data: { features: clientFeatures }
+    });
+    setShowFeaturesClient(null);
+  };
+
+  // Handle feature checkbox change
+  const handleFeatureChange = (feature: string, checked: boolean) => {
+    setClientFeatures(prev => 
+      checked 
+        ? [...prev, feature]
+        : prev.filter(f => f !== feature)
+    );
   };
 
   // Filter and sort leads
@@ -543,6 +572,7 @@ export default function AdminPanel() {
                       <TableHead>Business Name</TableHead>
                       <TableHead>Primary Contact</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>Features</TableHead>
                       <TableHead>Converted Date</TableHead>
                       <TableHead>No of Days</TableHead>
                       <TableHead>Actions</TableHead>
@@ -574,6 +604,16 @@ export default function AdminPanel() {
                               <option value="Under training">Under training</option>
                               <option value="Completed">Completed</option>
                             </select>
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openFeaturesModal(client)}
+                              className="text-xs"
+                            >
+                              {client.features?.length || 0} features
+                            </Button>
                           </TableCell>
                           <TableCell>
                             <div className="text-sm text-gray-900">
@@ -930,6 +970,51 @@ export default function AdminPanel() {
               </Button>
               <Button type="submit" disabled={updateClientMutation.isPending}>
                 {updateClientMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Features Modal */}
+      <Dialog open={!!showFeaturesClient} onOpenChange={(open) => !open && setShowFeaturesClient(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Manage Features for {showFeaturesClient?.businessName}</DialogTitle>
+            <DialogDescription>
+              Select the features this client will have access to in The Donna app
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleFeaturesSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 gap-3">
+              {[
+                'Daily entries',
+                'Stock tracker', 
+                'Cash Pulse',
+                'Profit Lens',
+                'Business Drivers',
+                'Finance Agents',
+                'AI dashboards'
+              ].map((feature) => (
+                <label key={feature} className="flex items-center space-x-3 cursor-pointer p-3 rounded-lg border hover:bg-gray-50">
+                  <input
+                    type="checkbox"
+                    checked={clientFeatures.includes(feature)}
+                    onChange={(e) => handleFeatureChange(feature, e.target.checked)}
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span className="font-medium">{feature}</span>
+                </label>
+              ))}
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowFeaturesClient(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateClientMutation.isPending}>
+                {updateClientMutation.isPending ? "Saving..." : "Save Features"}
               </Button>
             </DialogFooter>
           </form>
