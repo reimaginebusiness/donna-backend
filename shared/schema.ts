@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const inventoryItems = pgTable("inventory_items", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer("user_id").references(() => users.id),
+  userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   name: text("name").notNull(),
   category: text("category").notNull(),
@@ -19,7 +19,7 @@ export const inventoryItems = pgTable("inventory_items", {
 
 export const transactions = pgTable("transactions", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer("user_id").references(() => users.id),
+  userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   itemId: integer("item_id").references(() => inventoryItems.id),
   type: text("type").notNull(), // 'in' or 'out'
@@ -33,7 +33,7 @@ export const transactions = pgTable("transactions", {
 
 export const cashEntries = pgTable("cash_entries", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer("user_id").references(() => users.id),
+  userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   type: text("type").notNull(), // 'inflow' or 'outflow'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
@@ -55,7 +55,7 @@ export const cashEntries = pgTable("cash_entries", {
 
 export const creditEntries = pgTable("credit_entries", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer("user_id").references(() => users.id),
+  userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   creditType: text("credit_type").notNull(), // 'sale' (receivable) or 'purchase' (payable)
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
@@ -79,7 +79,7 @@ export const creditEntries = pgTable("credit_entries", {
 
 // Users table for authentication and role management
 export const users = pgTable("users", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  id: text("id").primaryKey(),
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(), // hashed
@@ -120,7 +120,7 @@ export const users = pgTable("users", {
 // Business profiles for each user
 export const businessProfiles = pgTable("business_profiles", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer("user_id").references(() => users.id).notNull(),
+  userId: text("user_id").references(() => users.id).notNull(),
   businessName: text("business_name").notNull(),
   businessType: text("business_type"), // 'retail', 'service', 'manufacturing', etc.
   contactPerson: text("contact_person"),
@@ -148,7 +148,7 @@ export const businessProfiles = pgTable("business_profiles", {
 
 export const businessDrivers = pgTable("business_drivers", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer("user_id").references(() => users.id),
+  userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
   date: timestamp("date").notNull(),
   
