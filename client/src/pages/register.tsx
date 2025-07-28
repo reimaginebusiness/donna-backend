@@ -48,7 +48,10 @@ export default function RegisterPage() {
   // Check email eligibility
   const checkEligibilityMutation = useMutation({
     mutationFn: async (email: string) => {
-      const res = await apiRequest("POST", "/api/check-registration-eligibility", { email });
+      const res = await apiRequest("/api/check-registration-eligibility", {
+        method: "POST",
+        body: { email }
+      });
       return await res.json();
     },
     onSuccess: (data) => {
@@ -78,10 +81,13 @@ export default function RegisterPage() {
   // Register user
   const registerMutation = useMutation({
     mutationFn: async (userData: RegisterForm) => {
-      const res = await apiRequest("POST", "/api/register", {
-        email: userData.email,
-        username: userData.username,
-        password: userData.password
+      const res = await apiRequest("/api/register", {
+        method: "POST",
+        body: {
+          email: userData.email,
+          username: userData.username,
+          password: userData.password
+        }
       });
       return await res.json();
     },
