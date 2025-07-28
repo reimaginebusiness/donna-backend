@@ -396,8 +396,6 @@ export const insertBusinessProfileSchema = createInsertSchema(businessProfiles).
   id: true,
   createdAt: true,
   updatedAt: true,
-  lastInteraction: true,
-  nextFollowUpDate: true,
 }).extend({
   businessName: z.string().min(1, "Business name is required"),
   onboardingStatus: z.enum(["not_started", "in_progress", "completed", "blocked"]).default("not_started"),
@@ -420,8 +418,8 @@ export const insertTransactionSchema = createInsertSchema(transactions).omit({
     z.date(),
     z.string().transform(val => new Date(val))
   ]).optional(),
-  rate: z.string().nullable().optional(),
-  quantity: z.string().min(1, "Quantity is required"),
+  rate: z.number().optional(),
+  quantity: z.number().min(0.01, "Quantity must be greater than 0"),
   type: z.enum(["in", "out"]),
   itemId: z.number(),
   notes: z.string().optional(),
@@ -435,10 +433,6 @@ export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
     z.date(),
     z.string().transform(val => new Date(val))
   ]).optional(),
-  isGstEntry: z.boolean().default(false),
-  taxableAmount: z.string().optional(),
-  gstRate: z.string().optional(),
-  gstAmount: z.string().optional(),
   transferFrom: z.string().optional(),
   transferTo: z.string().optional(),
 });

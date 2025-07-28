@@ -83,34 +83,31 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const financialForm = useForm<InsertCashEntry>({
     resolver: zodResolver(insertCashEntrySchema),
     defaultValues: {
-      type: "inflow",
+      type: "inflow" as const,
       amount: "0",
       category: "",
       description: "",
       paymentMethod: "",
       customerSupplier: "",
-      tag: "",
       date: new Date(),
-      isGstEntry: false,
-      taxableAmount: "0",
-      gstRate: "0",
-      gstAmount: "0",
     },
   });
 
   // Stock Entry Form - using proper schema
-  const stockForm = useForm({
+  const stockForm = useForm<InsertTransaction>({
+    resolver: zodResolver(insertTransactionSchema),
     defaultValues: {
       itemId: 0,
       type: "in" as const,
-      quantity: "0",
-      rate: "0",
+      quantity: 0,
+      rate: 0,
       date: new Date(),
     },
   });
 
   // Credit Entry Form - using proper schema  
-  const creditForm = useForm({
+  const creditForm = useForm<InsertCreditEntry>({
+    resolver: zodResolver(insertCreditEntrySchema),
     defaultValues: {
       creditType: "sale" as const,
       amount: "0",
@@ -153,14 +150,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const createTransactionMutation = useMutation({
     mutationFn: async (data: InsertTransaction) => {
       // Ensure numeric fields are properly formatted
-      const formattedData = {
-        ...data,
-        quantity: typeof data.quantity === 'string' ? parseFloat(data.quantity) : data.quantity,
-        rate: data.rate ? (typeof data.rate === 'string' ? parseFloat(data.rate) : data.rate) : undefined
-      };
       const response = await apiRequest("/api/transactions", {
         method: "POST",
-        body: formattedData,
+        body: data,
       });
       return response.json();
     },
@@ -185,14 +177,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Mutations for credit entries
   const createCreditEntryMutation = useMutation({
     mutationFn: async (data: InsertCreditEntry) => {
-      // Ensure amount is a string as expected by the schema
-      const formattedData = {
-        ...data,
-        amount: typeof data.amount === 'number' ? data.amount.toString() : data.amount
-      };
       const response = await apiRequest("/api/credit-entries", {
         method: "POST",
-        body: formattedData,
+        body: data,
       });
       return response.json();
     },
@@ -296,7 +283,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   // Delete mutations
   const deleteCashEntryMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/cash-entries/${id}`);
+      await apiRequest(`/api/cash-entries/${id}`, { method: "DELETE" });
     },
     onSuccess: () => {
       // Invalidate both cash and credit entries since settlement reversals affect both
@@ -318,7 +305,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const deleteTransactionMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/transactions/${id}`);
+      await apiRequest(`/api/transactions/${id}`, { method: "DELETE" });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
@@ -338,7 +325,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
 
   const deleteCreditEntryMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/credit-entries/${id}`);
+      await apiRequest(`/api/credit-entries/${id}`, { method: "DELETE" });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });

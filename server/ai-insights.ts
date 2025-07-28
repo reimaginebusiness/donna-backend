@@ -156,9 +156,9 @@ class AIBusinessAnalyzer {
         .filter(entry => entry.type === 'outflow')
         .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
       
-      if (netCashFlow < 0) priority = 'High';
-      if (netCashFlow < -5000) priority = 'Critical';
-      if (netCashFlow > 10000) priority = 'Low';
+      if (netMoney < 0) priority = 'High';
+      if (netMoney < -5000) priority = 'Critical';
+      if (netMoney > 10000) priority = 'Low';
 
       return {
         id: `${agentId}-${Date.now()}`,
@@ -187,7 +187,7 @@ class AIBusinessAnalyzer {
   private generateFallbackInsight(agentId: string, businessData: BusinessData): AIInsight {
     const { cashEntries, inventoryItems } = businessData;
     
-    const netCashFlow = cashEntries
+    const netMoney = cashEntries
       .filter(entry => entry.type === 'inflow')
       .reduce((sum, entry) => sum + parseFloat(entry.amount), 0) -
       cashEntries
@@ -199,11 +199,11 @@ class AIBusinessAnalyzer {
 
     switch (agentId) {
       case 'cash-flow-guardian':
-        if (netCashFlow > 0) {
-          message = `Great work! You have a positive cash flow of ₹${netCashFlow}. Keep monitoring your receivables to maintain this healthy position.`;
+        if (netMoney > 0) {
+          message = `Woohoo! You've got ₹${netMoney} more money coming in than going out. That's awesome!`;
           priority = 'Low';
         } else {
-          message = `Your cash flow needs attention with a deficit of ₹${Math.abs(netCashFlow)}. Focus on collecting receivables and managing expenses.`;
+          message = `I know money's been tight with ₹${Math.abs(netMoney)} more going out than coming in. Let's figure out some small steps to help.`;
           priority = 'High';
         }
         break;
@@ -237,7 +237,7 @@ class AIBusinessAnalyzer {
       confidence: 0.75,
       timestamp: new Date().toISOString(),
       dataPoints: [
-        `Net Cash Flow: ₹${netCashFlow}`,
+        `Money you made: ₹${netMoney}`,
         `Total Entries: ${cashEntries.length}`,
         `Inventory Items: ${inventoryItems.length}`
       ]
