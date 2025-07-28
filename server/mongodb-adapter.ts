@@ -329,7 +329,61 @@ class MongoDBAdapter {
   }
 
   async deleteCashEntry(id: number): Promise<boolean> {
-    return await this.mongoStorage.deleteCashEntry(this.parseId(id));
+    try {
+      // First, get the cash entry to check if it's a settlement
+      const cashEntries = await this.mongoStorage.getCashEntries();
+      const cashEntry = cashEntries.find(e => e._id.toString() === this.parseId(id));
+      
+      if (!cashEntry) return false;
+      
+      // Check if this is a settlement entry (has "Settlement for" in description)
+      const isSettlement = cashEntry.description && 
+        (cashEntry.description.includes('Settlement for') || 
+         cashEntry.description.includes('Collection from') || 
+         cashEntry.description.includes('Payment to'));
+      
+      if (isSettlement && cashEntry.customerSupplier) {
+        console.log(`Deleting settlement entry for ${cashEntry.customerSupplier}, reverting credit entry...`);
+        
+        // Find the corresponding credit entry by customer/supplier and category
+        const creditEntries = await this.mongoStorage.getCreditEntries();
+        const relatedCreditEntry = creditEntries.find(ce => 
+          ce.customerSupplier === cashEntry.customerSupplier &&
+          ce.category === cashEntry.category &&
+          ce.isSettled === true
+        );
+        
+        if (relatedCreditEntry) {
+          console.log(`Found related credit entry ${relatedCreditEntry._id}, reverting settlement...`);
+          
+          // Calculate the reverted settlement amount
+          const currentSettlement = relatedCreditEntry.settlementAmount || 0;
+          const settlementToRemove = cashEntry.amount;
+          const newSettlement = Math.max(0, currentSettlement - settlementToRemove);
+          const newRemainingAmount = relatedCreditEntry.amount - newSettlement;
+          
+          // Update the credit entry to reflect the reversed settlement
+          await this.mongoStorage.updateCreditEntry(relatedCreditEntry._id.toString(), {
+            settlementAmount: newSettlement,
+            remainingAmount: newRemainingAmount,
+            isSettled: newSettlement >= relatedCreditEntry.amount ? true : false,
+            // If fully unsettled, clear settlement date and payment method
+            ...(newSettlement === 0 && {
+              settlementDate: null,
+              paymentMethod: null
+            })
+          });
+          
+          console.log(`Credit entry ${relatedCreditEntry._id} reverted: settlement=${newSettlement}, remaining=${newRemainingAmount}`);
+        }
+      }
+      
+      // Delete the cash entry
+      return await this.mongoStorage.deleteCashEntry(this.parseId(id));
+    } catch (error) {
+      console.error('Error deleting cash entry:', error);
+      return false;
+    }
   }
 
   // Credit Entries
