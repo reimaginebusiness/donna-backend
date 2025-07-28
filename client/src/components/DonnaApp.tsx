@@ -1,6 +1,9 @@
 import { useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useFeatureAccess } from "@/hooks/use-feature-access";
+import { usePermissions, useFeatureAccess, useBusinessPermissions } from "@/hooks/use-permissions";
+import { useSessionTimeout } from "@/hooks/use-session-timeout";
+import { PermissionGuard, ReadOnlyNotice, LimitedAccessNotice } from "./PermissionGuard";
+import { RealTimeSync } from "./RealTimeSync";
 import { AgentDashboard } from "./AgentDashboard";
 import { DailyEntries } from "./DailyEntries";
 import { StockTracker } from "./StockTracker";
@@ -25,7 +28,10 @@ type TabType = "agent" | "daily-entries" | "stock-tracker" | "cash-pulse" | "pro
 
 export function DonnaApp() {
   const { user, logoutMutation, isLoading } = useAuth();
-  const { hasFeatureAccess, getAccessibleFeatures } = useFeatureAccess();
+  const permissions = usePermissions();
+  const businessPerms = useBusinessPermissions();
+  const { extendSession } = useSessionTimeout();
+  const featureAccess = useFeatureAccess("daily-entries"); // Will be dynamic
   const [activeTab, setActiveTab] = useState<TabType>("daily-entries");
   const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
     start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
@@ -41,20 +47,76 @@ export function DonnaApp() {
   };
 
   const allTabs = [
-    { id: "daily-entries", feature: "daily_entries" as const, label: "Daily Entries", icon: Edit },
-    { id: "stock-tracker", feature: "stock_tracker" as const, label: "Stock Tracker", icon: Package },
-    { id: "cash-pulse", feature: "cash_pulse" as const, label: "Cash Pulse", icon: TrendingUp },
-    { id: "profit-lens", feature: "profit_lens" as const, label: "Profit Lens", icon: BarChart3 },
-    { id: "business-drivers", feature: "business_drivers" as const, label: "Business Drivers", icon: Gauge },
-    { id: "agent", feature: "agent_dashboard" as const, label: "Finance Agent", icon: Bot },
-
-    { id: "ai-dashboards", feature: "ai_dashboards" as const, label: "AI Dashboards", icon: Target },
-    { id: "admin-panel", feature: "admin_panel" as const, label: "Admin Panel", icon: Shield },
-    { id: "ai-testing", feature: "ai_testing" as const, label: "AI Testing", icon: TestTube },
+    { 
+      id: "daily-entries", 
+      feature: "daily-entries" as const, 
+      label: "Daily Entries", 
+      icon: Edit,
+      roles: ['admin', 'owner', 'staff'] // All can access
+    },
+    { 
+      id: "stock-tracker", 
+      feature: "stock-tracker" as const, 
+      label: "Stock Tracker", 
+      icon: Package,
+      roles: ['admin', 'owner', 'staff'] // All can access
+    },
+    { 
+      id: "cash-pulse", 
+      feature: "cash-pulse" as const, 
+      label: "Cash Pulse", 
+      icon: TrendingUp,
+      roles: ['admin', 'owner', 'staff'] // All can view
+    },
+    { 
+      id: "profit-lens", 
+      feature: "profit-lens" as const, 
+      label: "Profit Lens", 
+      icon: BarChart3,
+      roles: ['admin', 'owner'] // Owner only
+    },
+    { 
+      id: "business-drivers", 
+      feature: "business-drivers" as const, 
+      label: "Business Drivers", 
+      icon: Gauge,
+      roles: ['admin', 'owner'] // Owner only
+    },
+    { 
+      id: "agent", 
+      feature: "agent-dashboard" as const, 
+      label: "Finance Agent", 
+      icon: Bot,
+      roles: ['admin', 'owner', 'staff'] // All can access AI help
+    },
+    { 
+      id: "ai-dashboards", 
+      feature: "ai-insights" as const, 
+      label: "AI Dashboards", 
+      icon: Target,
+      roles: ['admin', 'owner'] // Owner only
+    },
+    { 
+      id: "admin-panel", 
+      feature: "admin-panel" as const, 
+      label: "Admin Panel", 
+      icon: Shield,
+      roles: ['admin'] // Admin only (you as SaaS provider)
+    },
+    { 
+      id: "ai-testing", 
+      feature: "ai-insights" as const, 
+      label: "AI Testing", 
+      icon: TestTube,
+      roles: ['admin'] // Admin only
+    },
   ] as const;
 
-  // Filter tabs based on user's feature access
-  const tabs = allTabs.filter(tab => hasFeatureAccess(tab.feature));
+  // Filter tabs based on user's role permissions
+  const tabs = allTabs.filter(tab => 
+    permissions.hasFeatureAccess(tab.feature) && 
+    tab.roles.includes(permissions.userRole)
+  );
 
   // Production-ready: Remove debug logging for cleaner console
   // Debug logs removed for deployment
@@ -126,7 +188,7 @@ export function DonnaApp() {
                       </div>
                       
                       {/* Admin-only features */}
-                      {user.role === "admin" && (
+                      {permissions.isAdmin && (
                         <>
                           <button
                             onClick={() => {
@@ -211,7 +273,7 @@ export function DonnaApp() {
         {/* Navigation - Mobile Responsive with Horizontal Scroll */}
         <nav className="bg-white rounded-xl p-1 border mb-6 md:mb-8 shadow-sm">
           {/* Show total tabs count for admin users */}
-          {user?.role === "admin" && (
+          {permissions.isAdmin && (
             <div className="text-xs text-slate-500 px-2 pb-1">
               Showing {tabs.length} features • Scroll right to see all tabs →
             </div>
@@ -236,23 +298,90 @@ export function DonnaApp() {
           </div>
         </nav>
 
+        {/* Role-based Header */}
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Badge 
+              variant={permissions.isOwner ? "default" : permissions.isStaff ? "secondary" : "outline"}
+              className="flex items-center gap-1"
+            >
+              {permissions.isOwner && <Crown className="h-3 w-3" />}
+              {permissions.isStaff && <User className="h-3 w-3" />}
+              {permissions.isAdmin && <Shield className="h-3 w-3" />}
+              {permissions.isOwner ? "Business Owner" : permissions.isStaff ? "Staff Member" : permissions.isAdmin ? "System Admin" : "User"}
+            </Badge>
+            {businessPerms.companyName && (
+              <span className="text-sm text-gray-600">• {businessPerms.companyName}</span>
+            )}
+          </div>
+          <RealTimeSync />
+        </div>
+
         {/* Content */}
         <div className={activeTab === "generative-insights" || activeTab === "ai-dashboards" ? "" : "bg-white rounded-xl shadow-sm border"}>
-          {activeTab === "agent" && hasFeatureAccess("agent_dashboard") && <AgentDashboard onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "daily-entries" && hasFeatureAccess("daily_entries") && <DailyEntries onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "stock-tracker" && hasFeatureAccess("stock_tracker") && <StockTracker onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "cash-pulse" && hasFeatureAccess("cash_pulse") && <CashPulse onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "profit-lens" && hasFeatureAccess("profit_lens") && <ProfitLens onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "business-drivers" && hasFeatureAccess("business_drivers") && <BusinessDrivers onDateRangeChange={handleDateRangeChange} />}
-          {activeTab === "generative-insights" && hasFeatureAccess("generative_ai") && <GenerativeAIHub />}
-          {activeTab === "ai-dashboards" && hasFeatureAccess("ai_dashboards") && <AIDashboardBuilder />}
-
-          {activeTab === "admin-panel" && hasFeatureAccess("admin_panel") && (
-            <AdminPanel />
+          {activeTab === "agent" && (
+            <PermissionGuard feature="agent-dashboard" allowStaff>
+              <AgentDashboard onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "daily-entries" && (
+            <PermissionGuard feature="daily-entries" allowStaff>
+              {permissions.getFeatureAccess("daily-entries") === "limited" && (
+                <LimitedAccessNotice 
+                  feature="daily-entries" 
+                  limitations="You can add entries but have limited viewing permissions." 
+                />
+              )}
+              <DailyEntries onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "stock-tracker" && (
+            <PermissionGuard feature="stock-tracker" allowStaff>
+              {permissions.getFeatureAccess("stock-tracker") === "read-only" && (
+                <ReadOnlyNotice feature="stock-tracker" />
+              )}
+              <StockTracker onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "cash-pulse" && (
+            <PermissionGuard feature="cash-pulse" allowStaff>
+              {permissions.getFeatureAccess("cash-pulse") === "read-only" && (
+                <ReadOnlyNotice feature="cash-pulse" />
+              )}
+              <CashPulse onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "profit-lens" && (
+            <PermissionGuard feature="profit-lens" requireOwner>
+              <ProfitLens onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "business-drivers" && (
+            <PermissionGuard feature="business-drivers" requireOwner>
+              <BusinessDrivers onDateRangeChange={handleDateRangeChange} />
+            </PermissionGuard>
+          )}
+          {activeTab === "generative-insights" && (
+            <PermissionGuard feature="ai-insights" requireOwner>
+              <GenerativeAIHub />
+            </PermissionGuard>
+          )}
+          {activeTab === "ai-dashboards" && (
+            <PermissionGuard feature="ai-insights" requireOwner>
+              <AIDashboardBuilder />
+            </PermissionGuard>
           )}
 
-          {activeTab === "ai-testing" && hasFeatureAccess("ai_testing") && (
-            <AIAgentTesting />
+          {activeTab === "admin-panel" && (
+            <PermissionGuard permission="canManageSystem">
+              <AdminPanel />
+            </PermissionGuard>
+          )}
+
+          {activeTab === "ai-testing" && (
+            <PermissionGuard permission="canManageSystem">
+              <AIAgentTesting />
+            </PermissionGuard>
           )}
           
           {activeTab === "account-settings" && (
