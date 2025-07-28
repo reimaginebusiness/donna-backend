@@ -332,9 +332,24 @@ class MongoDBAdapter {
     try {
       // First, get the cash entry to check if it's a settlement
       const cashEntries = await this.mongoStorage.getCashEntries();
-      const cashEntry = cashEntries.find(e => e._id.toString() === this.parseId(id));
+      const targetId = id.toString();
       
-      if (!cashEntry) return false;
+      // Enhanced ID matching for cash entries
+      const cashEntry = cashEntries.find(e => {
+        const entryId = e._id.toString();
+        return entryId === targetId || 
+               entryId.includes(targetId) || 
+               entryId.startsWith(targetId) ||
+               parseInt(entryId) === parseInt(targetId);
+      });
+      
+      if (!cashEntry) {
+        console.log(`No cash entry found for ID: ${targetId}`);
+        console.log('Available cash entries:', cashEntries.map(e => ({ id: e._id.toString(), desc: e.description })));
+        return false;
+      }
+      
+      console.log(`Found cash entry for deletion: ${cashEntry._id} - ${cashEntry.description}`);
       
       // Check if this is a settlement entry (has "Settlement for" in description)
       const isSettlement = cashEntry.description && 
