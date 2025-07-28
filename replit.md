@@ -6,6 +6,12 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 28, 2025 - Staff Management UX Improvement & Feature Access Control System Fixed ✅
+- **Staff Management Moved to Settings**: Improved user experience by moving Staff Management from main navigation to Settings dropdown
+  - Owner users now access Staff Management via Settings → Staff Management
+  - Cleaner main navigation with core business features only
+  - More intuitive placement for administrative functions
+  - Better navigation organization following user feedback
 ### July 28, 2025 - Feature Access Control System Fixed & Complete CRM Workflow Operational ✅
 - **Critical Feature Access Bug Fixed**: Resolved issue where clients received all features instead of only assigned features
   - Database feature name normalization implemented (handles underscore/dash conversion between frontend and backend)

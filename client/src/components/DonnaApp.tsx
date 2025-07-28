@@ -106,13 +106,6 @@ export function DonnaApp() {
       roles: ['admin', 'owner'] // Owner only
     },
     { 
-      id: "staff-management", 
-      feature: "staff-management" as const, 
-      label: "Staff Management", 
-      icon: UserPlus,
-      roles: ['owner'] // Business owners only
-    },
-    { 
       id: "admin-panel", 
       feature: "admin-panel" as const, 
       label: "Admin Panel", 
@@ -202,6 +195,24 @@ export function DonnaApp() {
                         Account Settings
                       </div>
                       
+                      {/* Owner-only features */}
+                      {permissions.isOwner && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setActiveTab("staff-management");
+                              setSettingsOpen(false);
+                            }}
+                            className="w-full flex items-center px-2 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded"
+                          >
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            Staff Management
+                          </button>
+                          
+                          <div className="border-t border-slate-200 my-2"></div>
+                        </>
+                      )}
+
                       {/* Admin-only features */}
                       {permissions.isAdmin && (
                         <>
