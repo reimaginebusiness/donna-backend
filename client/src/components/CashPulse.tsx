@@ -116,17 +116,42 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     return { cash, bank, other, total: cash + bank + other };
   };
 
+  // Calculate transfer adjustments for balance calculations
+  const calculateTransferAdjustments = (entries: CashEntry[]) => {
+    const transfers = entries.filter(entry => entry.type === "transfer");
+    
+    let cashAdjustment = 0;
+    let bankAdjustment = 0;
+    
+    transfers.forEach(transfer => {
+      const amount = parseFloat(transfer.amount);
+      
+      if (transfer.transferFrom === "Cash" && transfer.transferTo === "Bank") {
+        // Cash to Bank: subtract from cash, add to bank
+        cashAdjustment -= amount;
+        bankAdjustment += amount;
+      } else if (transfer.transferFrom === "Bank" && transfer.transferTo === "Cash") {
+        // Bank to Cash: subtract from bank, add to cash
+        bankAdjustment -= amount;
+        cashAdjustment += amount;
+      }
+    });
+    
+    return { cashAdjustment, bankAdjustment };
+  };
+
   const inflow = calculateFlowByMethod(filteredEntries, "inflow");
   const outflow = calculateFlowByMethod(filteredEntries, "outflow");
+  const transferAdjustments = calculateTransferAdjustments(filteredEntries);
   
   // Legacy calculations for backward compatibility
   const cashInflow = inflow.total;
   const cashOutflow = outflow.total;
   const netCashFlow = cashInflow - cashOutflow;
   
-  // New calculations by payment method
-  const netCashFlowCash = inflow.cash - outflow.cash;
-  const netCashFlowBank = inflow.bank - outflow.bank;
+  // New calculations by payment method with transfer adjustments
+  const netCashFlowCash = inflow.cash - outflow.cash + transferAdjustments.cashAdjustment;
+  const netCashFlowBank = inflow.bank - outflow.bank + transferAdjustments.bankAdjustment;
 
   // Calculate receivables and payables from credit entries
   // Receivables: Sales category entries (money owed to us)
