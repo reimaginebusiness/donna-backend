@@ -220,15 +220,15 @@ export default function AdminPanel() {
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="leads" className="flex items-center gap-2">
             <Target className="h-4 w-4" />
-            Leads
+            Leads ({leads?.length || 0})
           </TabsTrigger>
           <TabsTrigger value="clients" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
-            Onboarded Clients
+            Onboarded Clients ({clients?.length || 0})
           </TabsTrigger>
           <TabsTrigger value="users" className="flex items-center gap-2">
             <Users className="h-4 w-4" />
-            Active Users
+            Active Clients ({users?.length || 0})
           </TabsTrigger>
         </TabsList>
 
