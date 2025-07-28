@@ -29,19 +29,7 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
 
   const transferMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      // Create two cash entries for the transfer
-      const transferEntry = {
-        type: 'transfer',
-        amount: parseFloat(data.amount),
-        category: 'Transfer',
-        description: data.notes || `Transfer from ${data.from} to ${data.to}`,
-        paymentMethod: data.from === 'Cash' ? 'Cash' : 'Bank Transfer',
-        date: new Date(data.date).toISOString(),
-        transferFrom: data.from,
-        transferTo: data.to
-      };
-
-      const response = await apiRequest("/api/cash-entries/transfer", {
+      return await apiRequest("/api/cash-entries/transfer", {
         method: "POST",
         body: JSON.stringify({
           amount: parseFloat(data.amount),
@@ -51,12 +39,6 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
           notes: data.notes
         })
       });
-      
-      if (!response.ok) {
-        throw new Error(`Transfer failed: ${response.statusText}`);
-      }
-      
-      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
