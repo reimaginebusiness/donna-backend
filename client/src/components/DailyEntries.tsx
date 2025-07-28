@@ -553,6 +553,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   useEffect(() => {
     if (entryType === "credit") {
       financialForm.setValue("paymentMethod", "None");
+    } else {
+      // Reset payment method when switching away from credit
+      financialForm.setValue("paymentMethod", "");
     }
   }, [entryType, financialForm]);
 
@@ -809,13 +812,26 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-700">Payment Method</label>
                   <select 
-                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    onChange={(e) => financialForm.setValue("paymentMethod", e.target.value)}
-                    defaultValue=""
+                    className={`w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                      entryType === "credit" ? "bg-gray-100 cursor-not-allowed" : ""
+                    }`}
+                    onChange={(e) => {
+                      if (entryType !== "credit") {
+                        financialForm.setValue("paymentMethod", e.target.value);
+                      }
+                    }}
+                    value={entryType === "credit" ? "None" : financialForm.getValues("paymentMethod") || ""}
+                    disabled={entryType === "credit"}
                   >
-                    <option value="" disabled>Select payment method</option>
-                    <option value="Cash">Cash</option>
-                    <option value="UPI/Bank">UPI/Bank</option>
+                    {entryType === "credit" ? (
+                      <option value="None">None (Credit Entry)</option>
+                    ) : (
+                      <>
+                        <option value="" disabled>Select payment method</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI/Bank">UPI/Bank</option>
+                      </>
+                    )}
                   </select>
                 </div>
                 
