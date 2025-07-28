@@ -254,13 +254,18 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Email already registered. Please login instead." });
       }
 
-      // Create user account for the converted client
+      // Get features assigned to this client during conversion
+      const clientFeatures = eligibleClient.features || [];
+      console.log('Client features during registration:', clientFeatures);
+      
+      // Create user account for the converted client with assigned features
       const user = await storage.createUser({
         email,
         username,
         password: password, // Let createUser handle the hashing
         role: 'owner',
-        companyName: eligibleClient.businessName
+        companyName: eligibleClient.businessName,
+        featureAccess: clientFeatures
       });
 
       req.login(user, (err) => {

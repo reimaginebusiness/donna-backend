@@ -62,33 +62,38 @@ export class MongoDBStorage {
     role?: string;
     companyName?: string;
     companyLogo?: string;
+    featureAccess?: string[];
   }): Promise<IUser> {
     const hashedPassword = await bcrypt.hash(userData.password, 10);
     
-    // Set default feature access based on role
-    let featureAccess: string[] = [];
-    switch (userData.role) {
-      case 'admin':
-        featureAccess = [
-          'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
-          'business_drivers', 'agent_dashboard', 'ai_dashboards', 'generative_ai',
-          'admin_panel', 'ai_testing'
-        ];
-        break;
-      case 'business_user':
-        featureAccess = [
-          'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
-          'business_drivers', 'agent_dashboard'
-        ];
-        break;
-      case 'viewer':
-        featureAccess = ['cash_pulse', 'profit_lens', 'business_drivers'];
-        break;
-      default:
-        featureAccess = [
-          'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
-          'business_drivers', 'agent_dashboard'
-        ];
+    // Use provided feature access or set default based on role
+    let featureAccess: string[] = userData.featureAccess || [];
+    
+    // If no features provided, set defaults based on role
+    if (featureAccess.length === 0) {
+      switch (userData.role) {
+        case 'admin':
+          featureAccess = [
+            'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
+            'business_drivers', 'agent_dashboard', 'ai_dashboards', 'generative_ai',
+            'admin_panel', 'ai_testing'
+          ];
+          break;
+        case 'business_user':
+          featureAccess = [
+            'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
+            'business_drivers', 'agent_dashboard'
+          ];
+          break;
+        case 'viewer':
+          featureAccess = ['cash_pulse', 'profit_lens', 'business_drivers'];
+          break;
+        default:
+          featureAccess = [
+            'daily_entries', 'stock_tracker', 'cash_pulse', 'profit_lens',
+            'business_drivers', 'agent_dashboard'
+          ];
+      }
     }
 
     const user = new User({
