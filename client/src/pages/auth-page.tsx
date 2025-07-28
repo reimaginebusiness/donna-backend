@@ -481,6 +481,32 @@ export default function AuthPage() {
                 </div>
               </div>
             </div>
+
+            {/* Profit Lens */}
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-orange-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-orange-400 to-orange-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <TrendingUp className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-white mb-0.5">Profit Lens</h3>
+                  <p className="text-slate-300 text-xs">Analyze profitability and margins</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Business Drivers */}
+            <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-yellow-400/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-lg group-hover:scale-105 transition-transform duration-300">
+                  <BarChart3 className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-white mb-0.5">Business Drivers</h3>
+                  <p className="text-slate-300 text-xs">Track key performance metrics</p>
+                </div>
+              </div>
+            </div>
             
             <div className="group bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl hover:bg-white/10 hover:border-purple-400/30 transition-all duration-300">
               <div className="flex items-center gap-3">
@@ -488,7 +514,7 @@ export default function AuthPage() {
                   <Brain className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-white mb-0.5">AI Insights</h3>
+                  <h3 className="font-semibold text-white mb-0.5">Finance Agent</h3>
                   <p className="text-slate-300 text-xs">Get personalized business guidance</p>
                 </div>
               </div>
