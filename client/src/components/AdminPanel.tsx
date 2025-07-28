@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import FeatureAccessControl from "@/components/FeatureAccessControl";
 import { Users, Building2, UserCheck, UserX, Plus, Settings, Clock, CheckCircle, AlertCircle, Shield, Search, Filter, ChevronUp, ChevronDown, Phone, Mail, MapPin, Target, Calendar, Edit, Trash2 } from "lucide-react";
 import type { User, Lead, Client, OnboardingProfile } from "@shared/schema";
 
@@ -70,6 +71,9 @@ export default function AdminPanel() {
   const [featuresForm, setFeaturesForm] = useState({
     features: [] as string[]
   });
+  
+  // User Feature Management State
+  const [showUserFeatures, setShowUserFeatures] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sourceFilter, setSourceFilter] = useState("All");
@@ -781,8 +785,12 @@ export default function AdminPanel() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="outline" size="sm">
-                            Manage
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setShowUserFeatures(user)}
+                          >
+                            Manage Features
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -1153,6 +1161,18 @@ export default function AdminPanel() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* User Feature Management Dialog */}
+      <Dialog open={!!showUserFeatures} onOpenChange={(open) => !open && setShowUserFeatures(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          {showUserFeatures && (
+            <FeatureAccessControl 
+              user={showUserFeatures} 
+              onClose={() => setShowUserFeatures(null)} 
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>
