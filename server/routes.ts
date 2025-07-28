@@ -609,7 +609,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Transfer endpoint for Cash ↔ Bank transfers
   app.post("/api/cash-entries/transfer", requireAuth, async (req, res) => {
     try {
-      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const userId = (req as any).user?.role === 'admin' ? (req as any).user.id : (req as any).user.id;
       const { amount, transferFrom, transferTo, date, description, notes } = req.body;
 
       // Validation
@@ -621,18 +621,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid transfer amount" });
       }
 
-      // Create transfer entry record
-      const transferEntry = await storage.createCashEntry({
-        userId: userId,
+      // Create transfer entry directly without schema parsing for now
+      const entryData = {
         type: 'transfer',
-        amount: parseFloat(amount),
+        amount: amount.toString(),
         category: 'Transfer',
         description: description || notes || `Transfer from ${transferFrom} to ${transferTo}`,
         paymentMethod: transferFrom === 'Cash' ? 'Cash' : 'Bank Transfer',
-        date: new Date(date),
+        date: date,
         transferFrom,
-        transferTo
-      });
+        transferTo,
+        userId
+      };
+
+      console.log("Creating transfer entry:", entryData);
+
+      // Create transfer entry directly to debug the issue
+      const transferEntry = await storage.createCashEntry(entryData);
 
       res.status(201).json({
         message: "Transfer completed successfully",
@@ -640,7 +645,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Transfer error:", error);
-      res.status(500).json({ message: "Failed to process transfer" });
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "Failed to process transfer" });
+      }
     }
   });
 

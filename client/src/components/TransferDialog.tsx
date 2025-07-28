@@ -41,7 +41,16 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
         transferTo: data.to
       };
 
-      const response = await apiRequest("POST", "/api/cash-entries/transfer", transferEntry);
+      const response = await apiRequest("/api/cash-entries/transfer", {
+        method: "POST",
+        body: JSON.stringify({
+          amount: parseFloat(data.amount),
+          transferFrom: data.from,
+          transferTo: data.to,
+          date: data.date,
+          notes: data.notes
+        })
+      });
       
       if (!response.ok) {
         throw new Error(`Transfer failed: ${response.statusText}`);
@@ -148,7 +157,7 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
           {/* From */}
           <div className="space-y-2">
             <Label htmlFor="from">From</Label>
-            <Select value={formData.from} onValueChange={handleFromChange} required>
+            <Select value={formData.from} onValueChange={handleFromChange}>
               <SelectTrigger>
                 <SelectValue placeholder="Select source" />
               </SelectTrigger>
@@ -162,9 +171,9 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
           {/* To */}
           <div className="space-y-2">
             <Label htmlFor="to">To</Label>
-            <Select value={formData.to} onValueChange={(value) => setFormData(prev => ({...prev, to: value}))} required disabled>
+            <Select value={formData.to} onValueChange={(value) => setFormData(prev => ({...prev, to: value}))} disabled={!formData.from}>
               <SelectTrigger>
-                <SelectValue placeholder="Auto-selected" />
+                <SelectValue placeholder={formData.from ? `Auto-selected: ${formData.to}` : "Select From first"} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Cash">Cash</SelectItem>
