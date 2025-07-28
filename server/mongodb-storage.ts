@@ -43,6 +43,10 @@ export class MongoDBStorage {
     return User.findOne({ username, isActive: true });
   }
 
+  async getUserByEmail(email: string): Promise<IUser | null> {
+    return User.findOne({ email, isActive: true });
+  }
+
   async getUserByUsernameWithPassword(username: string): Promise<IUser | null> {
     return User.findOne({ username, isActive: true });
   }

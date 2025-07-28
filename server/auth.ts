@@ -4,7 +4,8 @@ import { Express } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
-import { storage } from "./storage";
+import bcrypt from "bcrypt";
+import { storage } from "./mongodb-adapter";
 import { User as SelectUser, insertUserSchema } from "@shared/schema";
 
 declare global {
@@ -22,10 +23,26 @@ async function hashPassword(password: string) {
 }
 
 async function comparePasswords(supplied: string, stored: string) {
-  const [hashed, salt] = stored.split(".");
-  const hashedBuf = Buffer.from(hashed, "hex");
-  const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-  return timingSafeEqual(hashedBuf, suppliedBuf);
+  try {
+    // Check if password is bcrypt hashed (starts with $2b$)
+    if (stored.startsWith('$2b$')) {
+      return await bcrypt.compare(supplied, stored);
+    }
+    
+    // Otherwise use scrypt comparison
+    const [hashed, salt] = stored.split(".");
+    if (!hashed || !salt) {
+      console.log('Invalid scrypt password format');
+      return false;
+    }
+    
+    const hashedBuf = Buffer.from(hashed, "hex");
+    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    return timingSafeEqual(hashedBuf, suppliedBuf);
+  } catch (error) {
+    console.error('Password comparison error:', error);
+    return false;
+  }
 }
 
 export function setupAuth(app: Express) {
@@ -48,7 +65,14 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy(async (username, password, done) => {
-      const user = await storage.getUserByUsername(username);
+      // Try to find user by username first
+      let user = await storage.getUserByUsername(username);
+      
+      // If not found by username, try by email (for admin login)
+      if (!user) {
+        user = await storage.getUserByEmail(username);
+      }
+      
       if (!user || !(await comparePasswords(password, user.password))) {
         return done(null, false);
       } else {
@@ -63,10 +87,67 @@ export function setupAuth(app: Express) {
     done(null, user);
   });
 
-  // Registration endpoint
+  // Check if email is eligible for registration (converted client)
+  app.post("/api/check-registration-eligibility", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      // Check if this email belongs to a converted client
+      console.log('Checking registration eligibility for:', email);
+      const clients = await storage.getClients();
+      console.log('Total clients found:', clients.length);
+      console.log('Available clients:', clients.map(c => ({ 
+        businessName: c.businessName, 
+        primaryContactEmail: c.primaryContactEmail 
+      })));
+      
+      const eligibleClient = clients.find(client => 
+        client.primaryContactEmail === email
+      );
+      
+      if (eligibleClient) {
+        // Check if user already exists for this email
+        const existingUser = await storage.getUserByEmail(email);
+        if (existingUser) {
+          return res.json({ 
+            eligible: false, 
+            message: "Account already exists for this email. Please login instead." 
+          });
+        }
+        
+        return res.json({ 
+          eligible: true, 
+          clientName: eligibleClient.businessName,
+          message: "Email is eligible for registration" 
+        });
+      } else {
+        return res.json({ 
+          eligible: false, 
+          message: "This email is not authorized for registration. Please contact your administrator." 
+        });
+      }
+    } catch (error) {
+      console.error('Registration eligibility check error:', error);
+      res.status(500).json({ message: "Failed to check registration eligibility" });
+    }
+  });
+
+  // Registration endpoint for converted clients
   app.post("/api/register", async (req, res, next) => {
     try {
       const userData = insertUserSchema.parse(req.body);
+      
+      // Check if email is eligible (converted client)
+      const clients = await storage.getClients();
+      const eligibleClient = clients.find(client => 
+        client.primaryContactEmail === userData.email
+      );
+      
+      if (!eligibleClient) {
+        return res.status(400).json({ 
+          message: "This email is not authorized for registration. Please contact your administrator." 
+        });
+      }
       
       const existingUser = await storage.getUserByUsername(userData.username);
       if (existingUser) {
@@ -75,12 +156,15 @@ export function setupAuth(app: Express) {
 
       const existingEmail = await storage.getUserByEmail(userData.email);
       if (existingEmail) {
-        return res.status(400).json({ message: "Email already exists" });
+        return res.status(400).json({ message: "Email already registered. Please login instead." });
       }
 
+      // Create user account for the converted client
       const user = await storage.createUser({
         ...userData,
         password: await hashPassword(userData.password),
+        role: 'business_user',
+        companyName: eligibleClient.businessName
       });
 
       req.login(user, (err) => {
@@ -88,6 +172,7 @@ export function setupAuth(app: Express) {
         res.status(201).json({ ...user, password: undefined });
       });
     } catch (error) {
+      console.error('Registration error:', error);
       res.status(400).json({ message: "Invalid user data" });
     }
   });

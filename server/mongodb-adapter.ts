@@ -139,7 +139,7 @@ class MongoDBAdapter {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const user = await this.mongoStorage.getUserByUsername(email); // MongoDB uses username for lookup
+    const user = await this.mongoStorage.getUserByEmail(email);
     return user ? this.convertUser(user) : undefined;
   }
 
