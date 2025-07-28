@@ -132,7 +132,11 @@ export default function AdminPanel() {
   // Add Lead mutation
   const addLeadMutation = useMutation({
     mutationFn: async (leadData: any) => {
-      const res = await apiRequest("POST", "/api/leads", leadData);
+      console.log("Creating lead with data:", leadData);
+      const res = await apiRequest("/api/leads", {
+        method: "POST",
+        body: leadData,
+      });
       return await res.json();
     },
     onSuccess: () => {
@@ -164,10 +168,13 @@ export default function AdminPanel() {
   // Convert Lead to Client mutation
   const convertLeadMutation = useMutation({
     mutationFn: async (conversionData: { leadId: string; convertedDate: string; email: string; features: string[] }) => {
-      const res = await apiRequest("POST", `/api/leads/${conversionData.leadId}/convert`, {
-        convertedDate: conversionData.convertedDate,
-        email: conversionData.email,
-        features: conversionData.features
+      const res = await apiRequest(`/api/leads/${conversionData.leadId}/convert`, {
+        method: "POST",
+        body: {
+          convertedDate: conversionData.convertedDate,
+          email: conversionData.email,
+          features: conversionData.features
+        }
       });
       return await res.json();
     },
@@ -192,7 +199,10 @@ export default function AdminPanel() {
   // Update Client mutation
   const updateClientMutation = useMutation({
     mutationFn: async ({ clientId, data }: { clientId: string; data: any }) => {
-      const res = await apiRequest("PATCH", `/api/clients/${clientId}`, data);
+      const res = await apiRequest(`/api/clients/${clientId}`, {
+        method: "PATCH",
+        body: data,
+      });
       return await res.json();
     },
     onSuccess: () => {
@@ -215,7 +225,9 @@ export default function AdminPanel() {
   // Delete Client mutation
   const deleteClientMutation = useMutation({
     mutationFn: async (clientId: string) => {
-      const res = await apiRequest("DELETE", `/api/clients/${clientId}`);
+      const res = await apiRequest(`/api/clients/${clientId}`, {
+        method: "DELETE",
+      });
       return await res.json();
     },
     onSuccess: () => {
