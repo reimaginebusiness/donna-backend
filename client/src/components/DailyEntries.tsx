@@ -42,8 +42,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const [filterEndDate, setFilterEndDate] = useState<Date>();
   const [showDateFilter, setShowDateFilter] = useState(false);
   
-  // Calendar popover state
-  const [financialDateOpen, setFinancialDateOpen] = useState(false);
+  // Calendar popover state (simplified)
   const [stockDateOpen, setStockDateOpen] = useState(false);
   
   // Edit state management
@@ -665,12 +664,13 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <Popover open={financialDateOpen} onOpenChange={setFinancialDateOpen}>
+                      <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
                               variant="outline"
                               className="w-full pl-3 text-left font-normal"
+                              type="button"
                             >
                               {field.value ? (
                                 format(field.value, "PPP")
@@ -686,8 +686,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                             mode="single"
                             selected={field.value}
                             onSelect={(date) => {
-                              field.onChange(date);
-                              setFinancialDateOpen(false);
+                              if (date) {
+                                field.onChange(date);
+                              }
                             }}
                             initialFocus
                           />
