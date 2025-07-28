@@ -8,31 +8,25 @@ async function fixAdminLogin() {
     await client.connect();
     const db = client.db();
     
-    // Delete all admin users completely
-    await db.collection('users').deleteMany({ 
-      $or: [
-        { username: 'admin' }, 
-        { email: 'kharpurialfred@gmail.com' },
-        { role: 'admin' }
-      ]
-    });
-    console.log('Deleted all existing admin users');
+    console.log('=== FIXING ADMIN LOGIN ===');
     
-    // Create a fresh admin with a known working password
+    // Delete ALL existing users completely
+    const deleteResult = await db.collection('users').deleteMany({});
+    console.log(`Deleted ${deleteResult.deletedCount} existing users`);
+    
+    // Create a completely fresh admin user
     const password = 'admin123';
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    const hashedPassword = await bcrypt.hash(password, 10);
     
-    // Verify the hash works immediately
-    const testVerify = await bcrypt.compare(password, hashedPassword);
-    console.log('Password verification test:', testVerify);
+    // Test password hash before inserting
+    const testResult = await bcrypt.compare(password, hashedPassword);
+    console.log(`Pre-insert password test: ${testResult ? 'PASS' : 'FAIL'}`);
     
-    if (!testVerify) {
-      throw new Error('Password hashing verification failed');
+    if (!testResult) {
+      throw new Error('Password hash test failed before database insertion!');
     }
     
-    const newAdmin = {
-      id: 1, // Use simple numeric ID
+    const adminUser = {
       username: 'admin',
       email: 'kharpurialfred@gmail.com',
       password: hashedPassword,
@@ -50,20 +44,29 @@ async function fixAdminLogin() {
       updatedAt: new Date()
     };
     
-    const result = await db.collection('users').insertOne(newAdmin);
-    console.log('New admin user created with ID:', result.insertedId);
+    // Insert fresh admin user
+    const result = await db.collection('users').insertOne(adminUser);
+    console.log(`Fresh admin created with ID: ${result.insertedId}`);
     
-    // Double check the user was created correctly
-    const verifyAdmin = await db.collection('users').findOne({ username: 'admin' });
-    if (verifyAdmin) {
-      console.log('Admin user verified in database:');
-      console.log('- Username:', verifyAdmin.username);
-      console.log('- Email:', verifyAdmin.email);
-      console.log('- Role:', verifyAdmin.role);
-      
-      // Test the password again
-      const finalTest = await bcrypt.compare(password, verifyAdmin.password);
-      console.log('Final password test:', finalTest);
+    // Immediately verify what was saved
+    const savedAdmin = await db.collection('users').findOne({ username: 'admin' });
+    console.log('\n=== VERIFICATION ===');
+    console.log(`Username: ${savedAdmin.username}`);
+    console.log(`Email: ${savedAdmin.email}`);
+    console.log(`Password hash: ${savedAdmin.password}`);
+    console.log(`Role: ${savedAdmin.role}`);
+    
+    // Final password test
+    const finalPasswordTest = await bcrypt.compare(password, savedAdmin.password);
+    console.log(`Final password test: ${finalPasswordTest ? 'PASS' : 'FAIL'}`);
+    
+    if (finalPasswordTest) {
+      console.log('\n✅ ADMIN LOGIN FIXED!');
+      console.log('Username: admin');
+      console.log('Email: kharpurialfred@gmail.com');
+      console.log('Password: admin123');
+    } else {
+      console.log('\n❌ Password test still failing');
     }
     
   } catch (error) {

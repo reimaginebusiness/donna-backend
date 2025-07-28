@@ -1,40 +1,38 @@
 import { MongoClient } from 'mongodb';
 import bcrypt from 'bcrypt';
 
-async function testAdmin() {
+async function testAdminLogin() {
   const client = new MongoClient(process.env.MongoDBURI);
   
   try {
     await client.connect();
     const db = client.db();
     
-    // Check admin user password format
-    const admin = await db.collection('users').findOne({ username: 'admin' });
-    console.log('Admin user found:', {
-      username: admin?.username,
-      email: admin?.email,
-      passwordFormat: admin?.password?.substring(0, 10) + '...',
-      passwordLength: admin?.password?.length
+    console.log('=== TESTING ADMIN LOGIN ===');
+    
+    // Check what's actually in the database
+    const allUsers = await db.collection('users').find({}).toArray();
+    console.log(`Found ${allUsers.length} users in database:`);
+    
+    allUsers.forEach((user, index) => {
+      console.log(`${index + 1}. Username: ${user.username}, Email: ${user.email}`);
+      console.log(`   Password: ${user.password}`);
+      console.log(`   Role: ${user.role}, Active: ${user.isActive}`);
     });
     
-    // Check new client user password format
-    const clientUser = await db.collection('users').findOne({ username: 'babit_ceefle' });
-    console.log('Client user found:', {
-      username: clientUser?.username,
-      email: clientUser?.email,
-      passwordFormat: clientUser?.password?.substring(0, 10) + '...',
-      passwordLength: clientUser?.password?.length
-    });
-    
-    // Test bcrypt comparison with admin password
-    if (admin?.password) {
-      const testPassword = 'admin123';
-      console.log('Testing admin password with bcrypt...');
-      try {
-        const isValid = await bcrypt.compare(testPassword, admin.password);
-        console.log('Bcrypt comparison result:', isValid);
-      } catch (error) {
-        console.log('Bcrypt comparison error:', error.message);
+    // Test login with the original admin password
+    const adminUser = await db.collection('users').findOne({ username: 'admin' });
+    if (adminUser) {
+      console.log('\n=== PASSWORD TESTING ===');
+      const testPasswords = ['admin123', 'admin', 'password', 'test123'];
+      
+      for (const pwd of testPasswords) {
+        const result = await bcrypt.compare(pwd, adminUser.password);
+        console.log(`Password "${pwd}": ${result ? 'PASS' : 'FAIL'}`);
+        if (result) {
+          console.log(`✅ Correct password found: ${pwd}`);
+          break;
+        }
       }
     }
     
@@ -45,4 +43,4 @@ async function testAdmin() {
   }
 }
 
-testAdmin();
+testAdminLogin();

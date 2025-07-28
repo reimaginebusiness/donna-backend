@@ -8,40 +8,50 @@ async function updateAdminEmail() {
     await client.connect();
     const db = client.db();
     
-    // Remove existing admin user
-    const deleteResult = await db.collection('users').deleteMany({ 
-      $or: [{ username: 'admin' }, { email: 'kharpurialfred@gmail.com' }]
-    });
-    console.log('Deleted existing admin users:', deleteResult.deletedCount);
+    console.log('=== UPDATING ADMIN TO USE EMAIL AS USERNAME ===');
     
-    // Create fresh admin user
-    const hashedPassword = await bcrypt.hash('admin123', 10);
-    console.log('Generated hash for admin123:', hashedPassword);
+    // Get the current admin user
+    const currentAdmin = await db.collection('users').findOne({ username: 'admin' });
     
-    const newAdmin = {
-      username: 'admin',
-      email: 'kharpurialfred@gmail.com',
-      password: hashedPassword,
-      role: 'admin',
-      isActive: true,
-      emailVerified: true,
-      featureAccess: [
-        "daily_entries", "stock_tracker", "cash_pulse", "profit_lens", 
-        "business_drivers", "agent_dashboard", "admin_panel", "ai_testing", 
-        "trends", "generative_ai"
-      ],
-      companyName: 'The Donna',
-      country: 'India',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    
-    const result = await db.collection('users').insertOne(newAdmin);
-    console.log('Admin user created:', result.insertedId);
-    
-    // Verify the updated admin
-    const updatedAdmin = await db.collection('users').findOne({ username: 'admin' });
-    console.log('Updated admin email:', updatedAdmin?.email);
+    if (currentAdmin) {
+      console.log('Found existing admin:', currentAdmin.username, currentAdmin.email);
+      
+      // Update the admin to use email as username for simpler login
+      const updateResult = await db.collection('users').updateOne(
+        { username: 'admin' },
+        { 
+          $set: { 
+            username: 'kharpurialfred@gmail.com',
+            updatedAt: new Date()
+          }
+        }
+      );
+      
+      console.log('Update result:', updateResult.modifiedCount > 0 ? 'SUCCESS' : 'FAILED');
+      
+      // Verify the update
+      const updatedAdmin = await db.collection('users').findOne({ username: 'kharpurialfred@gmail.com' });
+      if (updatedAdmin) {
+        console.log('\n✅ UPDATED ADMIN USER:');
+        console.log('Username:', updatedAdmin.username);
+        console.log('Email:', updatedAdmin.email);
+        console.log('Password hash:', updatedAdmin.password.substring(0, 20) + '...');
+        console.log('Role:', updatedAdmin.role);
+        console.log('Active:', updatedAdmin.isActive);
+        
+        // Test the password
+        const passwordTest = await bcrypt.compare('admin123', updatedAdmin.password);
+        console.log('Password test result:', passwordTest ? 'PASS' : 'FAIL');
+        
+        if (passwordTest) {
+          console.log('\n🎉 READY FOR LOGIN!');
+          console.log('Username: kharpurialfred@gmail.com');
+          console.log('Password: admin123');
+        }
+      }
+    } else {
+      console.log('No admin user found');
+    }
     
   } catch (error) {
     console.error('Error:', error);

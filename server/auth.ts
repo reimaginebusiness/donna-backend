@@ -115,8 +115,13 @@ export function setupAuth(app: Express) {
 
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: number, done) => {
-    const user = await storage.getUser(id);
-    done(null, user);
+    try {
+      const user = await storage.getUser(id);
+      done(null, user);
+    } catch (error) {
+      console.error('Error deserializing user:', error);
+      done(null, false); // Return false instead of error to prevent session crashes
+    }
   });
 
   // Check if email is eligible for registration (converted client)

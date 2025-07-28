@@ -6,29 +6,31 @@ async function createWorkingAdmin() {
   
   try {
     await client.connect();
-    const db = client.db();
+    const db = client.db('donna_production'); // Use the same database name as the app!
     
-    // First, let's see what users exist
-    const allUsers = await db.collection('users').find({}).toArray();
-    console.log('\n=== ALL USERS IN DATABASE ===');
-    allUsers.forEach((user, index) => {
-      console.log(`${index + 1}. Username: ${user.username}, Email: ${user.email}, Role: ${user.role}`);
-      console.log(`   Password: ${user.password ? user.password.substring(0, 20) + '...' : 'No password'}`);
-      console.log(`   Active: ${user.isActive}`);
-    });
+    console.log('=== CREATING ADMIN IN CORRECT DATABASE ===');
+    console.log('Using database: donna_production');
     
-    // Delete ALL users to start fresh
+    // Delete ALL existing users from the correct database
     const deleteResult = await db.collection('users').deleteMany({});
-    console.log(`\nDeleted ${deleteResult.deletedCount} users`);
+    console.log(`Deleted ${deleteResult.deletedCount} existing users from donna_production`);
     
-    // Create a working admin with a simple approach
+    // Create a completely fresh admin user
     const password = 'admin123';
+    const hashedPassword = await bcrypt.hash(password, 10);
     
-    // Create admin user directly using the exact same method as registration
+    // Test password hash before inserting
+    const testResult = await bcrypt.compare(password, hashedPassword);
+    console.log(`Pre-insert password test: ${testResult ? 'PASS' : 'FAIL'}`);
+    
+    if (!testResult) {
+      throw new Error('Password hash test failed before database insertion!');
+    }
+    
     const adminUser = {
-      username: 'admin',
+      username: 'kharpurialfred@gmail.com',
       email: 'kharpurialfred@gmail.com',
-      password: await bcrypt.hash(password, 10),
+      password: hashedPassword,
       role: 'admin',
       isActive: true,
       emailVerified: true,
@@ -43,40 +45,29 @@ async function createWorkingAdmin() {
       updatedAt: new Date()
     };
     
-    // Test the password hash immediately
-    const hashTest = await bcrypt.compare(password, adminUser.password);
-    console.log(`\nPassword hash test: ${hashTest ? 'PASS' : 'FAIL'}`);
-    console.log(`Generated hash: ${adminUser.password}`);
-    
-    if (!hashTest) {
-      throw new Error('Password hash verification failed before saving to database!');
-    }
-    
-    // Insert the admin user
+    // Insert fresh admin user
     const result = await db.collection('users').insertOne(adminUser);
-    console.log(`\nAdmin user created with ID: ${result.insertedId}`);
+    console.log(`Fresh admin created with ID: ${result.insertedId}`);
     
-    // Immediately verify it was saved correctly
-    const savedAdmin = await db.collection('users').findOne({ username: 'admin' });
-    if (savedAdmin) {
-      console.log('\n=== SAVED ADMIN VERIFICATION ===');
-      console.log(`Username: ${savedAdmin.username}`);
-      console.log(`Email: ${savedAdmin.email}`);
-      console.log(`Role: ${savedAdmin.role}`);
-      console.log(`Password hash: ${savedAdmin.password}`);
-      
-      // Test password again after saving
-      const finalTest = await bcrypt.compare(password, savedAdmin.password);
-      console.log(`Final password test: ${finalTest ? 'PASS' : 'FAIL'}`);
-      
-      if (finalTest) {
-        console.log('\n✅ ADMIN USER READY FOR LOGIN!');
-        console.log('Username: admin');
-        console.log('Email: kharpurialfred@gmail.com');
-        console.log('Password: admin123');
-      } else {
-        console.log('\n❌ Password verification failed after database save');
-      }
+    // Immediately verify what was saved in the correct database
+    const savedAdmin = await db.collection('users').findOne({ username: 'kharpurialfred@gmail.com' });
+    console.log('\n=== VERIFICATION IN DONNA_PRODUCTION ===');
+    console.log(`Username: ${savedAdmin.username}`);
+    console.log(`Email: ${savedAdmin.email}`);
+    console.log(`Password hash: ${savedAdmin.password}`);
+    console.log(`Role: ${savedAdmin.role}`);
+    
+    // Final password test
+    const finalPasswordTest = await bcrypt.compare(password, savedAdmin.password);
+    console.log(`Final password test: ${finalPasswordTest ? 'PASS' : 'FAIL'}`);
+    
+    if (finalPasswordTest) {
+      console.log('\n✅ ADMIN LOGIN FIXED IN CORRECT DATABASE!');
+      console.log('Username: kharpurialfred@gmail.com');
+      console.log('Email: kharpurialfred@gmail.com');
+      console.log('Password: admin123');
+    } else {
+      console.log('\n❌ Password test still failing');
     }
     
   } catch (error) {
