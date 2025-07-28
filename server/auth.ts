@@ -68,13 +68,14 @@ export function setupAuth(app: Express) {
       try {
         console.log('Login attempt:', { username, passwordLength: password.length });
         
-        // Try to find user by username first
-        let user = await storage.getUserByUsername(username);
+        // Use storage layer methods that include password field for authentication
+        let user = await storage.getUserByUsernameWithPassword(username);
         console.log('User found by username:', user ? 'Yes' : 'No');
         
         // If not found by username, try by email (for admin login)
         if (!user) {
-          user = await storage.getUserByEmail(username);
+          // For email login, we need to create a method that includes password
+          user = await storage.getUserByEmailWithPassword(username);
           console.log('User found by email:', user ? 'Yes' : 'No');
         }
         

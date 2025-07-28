@@ -143,6 +143,16 @@ class MongoDBAdapter {
     return user ? this.convertUser(user) : undefined;
   }
 
+  async getUserByUsernameWithPassword(username: string): Promise<User | undefined> {
+    const user = await this.mongoStorage.getUserByUsernameWithPassword(username);
+    return user ? this.convertUser(user) : undefined;
+  }
+
+  async getUserByEmailWithPassword(email: string): Promise<User | undefined> {
+    const user = await this.mongoStorage.getUserByEmailWithPassword(email);
+    return user ? this.convertUser(user) : undefined;
+  }
+
   async createUser(userData: InsertUser): Promise<User> {
     const user = await this.mongoStorage.createUser(userData);
     return this.convertUser(user);
