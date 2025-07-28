@@ -631,7 +631,7 @@ export class MongoDBStorage {
     try {
       const { Lead, Client } = await import('./mongodb-models');
       
-      // Get the lead first
+      // Find the lead using the MongoDB ObjectId (leadId should be the actual _id)
       const lead = await Lead.findById(leadId);
       if (!lead) {
         throw new Error('Lead not found');
@@ -658,7 +658,16 @@ export class MongoDBStorage {
       const savedClient = await client.save();
 
       // Delete the original lead
-      await Lead.findByIdAndDelete(leadId);
+      if (Types.ObjectId.isValid(leadId)) {
+        await Lead.findByIdAndDelete(leadId);
+      } else {
+        await Lead.deleteOne({ 
+          $or: [
+            { legacyId: parseInt(leadId) },
+            { id: parseInt(leadId) }
+          ]
+        });
+      }
 
       return savedClient;
     } catch (error) {

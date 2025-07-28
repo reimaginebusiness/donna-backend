@@ -636,21 +636,7 @@ class MongoDBAdapter {
     return await this.mongoStorage.deleteLead(this.parseId(id));
   }
 
-  // Placeholder methods for CRM features not yet implemented in MongoDB
-  async convertLeadToClient(leadId: number, clientData: any): Promise<any> {
-    // Placeholder implementation
-    return null;
-  }
 
-  async getClients(): Promise<any[]> {
-    // Placeholder implementation - convert from leads or implement separate clients collection
-    return [];
-  }
-
-  async createClient(clientData: any): Promise<any> {
-    // Placeholder implementation
-    return null;
-  }
 
   async getOnboardingProfiles(): Promise<any[]> {
     // Placeholder implementation
@@ -908,7 +894,18 @@ class MongoDBAdapter {
 
   async convertLeadToClient(leadId: string) {
     try {
-      const client = await this.mongoStorage.convertLeadToClient(leadId);
+      // Find the actual MongoDB lead to get the real _id
+      const leads = await this.mongoStorage.getLeads();
+      const targetLead = leads.find(lead => {
+        const convertedId = parseInt(lead._id.toString());
+        return convertedId === parseInt(leadId);
+      });
+      
+      if (!targetLead) {
+        console.error(`Lead not found for ID: ${leadId}`);
+        return null;
+      }
+      const client = await this.mongoStorage.convertLeadToClient(targetLead._id.toString());
       if (!client) return null;
       
       return {
