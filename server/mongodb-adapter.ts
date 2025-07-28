@@ -892,7 +892,11 @@ class MongoDBAdapter {
     }
   }
 
-  async convertLeadToClient(leadId: string) {
+  async convertLeadToClient(leadId: string, conversionData?: { 
+    convertedDate?: Date; 
+    email?: string; 
+    features?: string[] 
+  }) {
     try {
       // Find the actual MongoDB lead to get the real _id
       const leads = await this.mongoStorage.getLeads();
@@ -905,7 +909,7 @@ class MongoDBAdapter {
         console.error(`Lead not found for ID: ${leadId}`);
         return null;
       }
-      const client = await this.mongoStorage.convertLeadToClient(targetLead._id.toString());
+      const client = await this.mongoStorage.convertLeadToClient(targetLead._id.toString(), conversionData);
       if (!client) return null;
       
       return {
@@ -919,6 +923,7 @@ class MongoDBAdapter {
         operationalProblems: client.operationalProblems,
         donnaGoals: client.donnaGoals,
         status: client.status,
+        features: client.features || [], // Add features
         trainingStartDate: client.trainingStartDate,
         trainingEndDate: client.trainingEndDate,
         trainingDuration: client.trainingDuration,

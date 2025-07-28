@@ -50,6 +50,11 @@ export default function AdminPanel() {
   // Lead management state
   const [showAddLead, setShowAddLead] = useState(false);
   const [showConvertDialog, setShowConvertDialog] = useState<Lead | null>(null);
+  const [convertData, setConvertData] = useState({
+    convertedDate: new Date().toISOString().split('T')[0], // Today's date
+    email: '',
+    features: [] as string[]
+  });
   const [showEditClient, setShowEditClient] = useState<Client | null>(null);
   const [showFeaturesClient, setShowFeaturesClient] = useState<any | null>(null);
   const [clientEditData, setClientEditData] = useState({
@@ -146,8 +151,12 @@ export default function AdminPanel() {
 
   // Convert Lead to Client mutation
   const convertLeadMutation = useMutation({
-    mutationFn: async (leadId: string) => {
-      const res = await apiRequest("POST", `/api/leads/${leadId}/convert`);
+    mutationFn: async (conversionData: { leadId: string; convertedDate: string; email: string; features: string[] }) => {
+      const res = await apiRequest("POST", `/api/leads/${conversionData.leadId}/convert`, {
+        convertedDate: conversionData.convertedDate,
+        email: conversionData.email,
+        features: conversionData.features
+      });
       return await res.json();
     },
     onSuccess: () => {
@@ -155,7 +164,7 @@ export default function AdminPanel() {
       queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
       toast({
         title: "Lead converted successfully",
-        description: "Lead has been converted to client.",
+        description: "Lead has been converted to client with selected features.",
       });
       setShowConvertDialog(null);
     },
@@ -231,6 +240,38 @@ export default function AdminPanel() {
       primaryDonnaGoals: client.primaryDonnaGoals || [],
       personalBusinessNotes: client.personalBusinessNotes || ''
     });
+  };
+
+  // Open convert dialog with lead data
+  const openConvertDialog = (lead: Lead) => {
+    setShowConvertDialog(lead);
+    setConvertData({
+      convertedDate: new Date().toISOString().split('T')[0],
+      email: lead.email || '',
+      features: []
+    });
+  };
+
+  // Convert lead to client with additional data
+  const convertToClient = async () => {
+    if (!showConvertDialog) return;
+    
+    await convertLeadMutation.mutateAsync({
+      leadId: showConvertDialog.id,
+      convertedDate: convertData.convertedDate,
+      email: convertData.email,
+      features: convertData.features
+    });
+  };
+
+  // Handle feature selection in convert dialog
+  const handleConvertFeatureChange = (feature: string, checked: boolean) => {
+    setConvertData(prev => ({
+      ...prev,
+      features: checked 
+        ? [...prev.features, feature]
+        : prev.features.filter(f => f !== feature)
+    }));
   };
 
   // Open features modal
@@ -457,7 +498,7 @@ export default function AdminPanel() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setShowConvertDialog(lead)}
+                            onClick={() => openConvertDialog(lead)}
                             disabled={lead.status === "Lost"}
                           >
                             Convert to Client
@@ -572,7 +613,6 @@ export default function AdminPanel() {
                       <TableHead>Business Name</TableHead>
                       <TableHead>Primary Contact</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Features</TableHead>
                       <TableHead>Converted Date</TableHead>
                       <TableHead>No of Days</TableHead>
                       <TableHead>Actions</TableHead>
@@ -605,16 +645,7 @@ export default function AdminPanel() {
                               <option value="Completed">Completed</option>
                             </select>
                           </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openFeaturesModal(client)}
-                              className="text-xs"
-                            >
-                              {client.features?.length || 0} features
-                            </Button>
-                          </TableCell>
+
                           <TableCell>
                             <div className="text-sm text-gray-900">
                               {client.convertedDate ? new Date(client.convertedDate).toLocaleDateString() : 'N/A'}
@@ -845,31 +876,86 @@ export default function AdminPanel() {
         </DialogContent>
       </Dialog>
 
-      {/* Convert Lead Dialog */}
-      <Dialog open={!!showConvertDialog} onOpenChange={() => setShowConvertDialog(null)}>
-        <DialogContent className="max-w-md">
+      {/* Enhanced Convert to Client Dialog */}
+      <Dialog open={!!showConvertDialog} onOpenChange={(open) => !open && setShowConvertDialog(null)}>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Convert Lead to Client</DialogTitle>
+            <DialogTitle>Convert "{showConvertDialog?.businessName}" to Client</DialogTitle>
             <DialogDescription>
-              Convert "{showConvertDialog?.businessName}" from lead to client?
+              Complete the client onboarding by setting the conversion date, email, and feature access.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <p className="text-sm text-gray-600">
-              This will move the lead to your client list and mark them as ready for onboarding.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowConvertDialog(null)}>
-              Cancel
-            </Button>
-            <Button 
-              onClick={() => showConvertDialog && convertLeadMutation.mutate(showConvertDialog.id)}
-              disabled={convertLeadMutation.isPending}
-            >
-              {convertLeadMutation.isPending ? "Converting..." : "Convert to Client"}
-            </Button>
-          </DialogFooter>
+          
+          <form onSubmit={(e) => { e.preventDefault(); convertToClient(); }} className="space-y-6">
+            {/* Conversion Date */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Conversion Date</label>
+              <input
+                type="date"
+                value={convertData.convertedDate}
+                onChange={(e) => setConvertData(prev => ({ ...prev, convertedDate: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
+
+            {/* Email */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Email for App Access</label>
+              <input
+                type="email"
+                value={convertData.email}
+                onChange={(e) => setConvertData(prev => ({ ...prev, email: e.target.value }))}
+                placeholder="Enter email address for app access"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+              <p className="text-xs text-gray-500">This email will be used to send the app access link</p>
+            </div>
+
+            {/* Features Selection */}
+            <div className="space-y-3">
+              <label className="text-sm font-medium">Select Features for Client Access</label>
+              <div className="grid grid-cols-1 gap-3 max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-4">
+                {[
+                  'Daily entries',
+                  'Stock tracker', 
+                  'Cash Pulse',
+                  'Profit Lens',
+                  'Business Drivers',
+                  'Finance Agents',
+                  'AI dashboards'
+                ].map((feature) => (
+                  <label key={feature} className="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-gray-50">
+                    <input
+                      type="checkbox"
+                      checked={convertData.features.includes(feature)}
+                      onChange={(e) => handleConvertFeatureChange(feature, e.target.checked)}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="font-medium">{feature}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-gray-500">Selected features: {convertData.features.length} of 7</p>
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowConvertDialog(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={convertLeadMutation.isPending || convertData.features.length === 0}
+              >
+                {convertLeadMutation.isPending ? "Converting..." : "Convert to Client"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

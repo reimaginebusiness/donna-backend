@@ -1255,9 +1255,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/leads/:id/convert", async (req, res) => {
     try {
-      const client = await storage.convertLeadToClient(req.params.id);
+      const { convertedDate, email, features } = req.body;
+      const client = await storage.convertLeadToClient(req.params.id, {
+        convertedDate: convertedDate ? new Date(convertedDate) : new Date(),
+        email,
+        features: features || []
+      });
       res.json(client);
     } catch (error) {
+      console.error('Convert lead error:', error);
       res.status(500).json({ error: "Failed to convert lead" });
     }
   });

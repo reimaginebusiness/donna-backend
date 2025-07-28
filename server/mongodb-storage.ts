@@ -627,7 +627,11 @@ export class MongoDBStorage {
     }
   }
 
-  async convertLeadToClient(leadId: string): Promise<any> {
+  async convertLeadToClient(leadId: string, conversionData?: { 
+    convertedDate?: Date; 
+    email?: string; 
+    features?: string[] 
+  }): Promise<any> {
     try {
       const { Lead, Client } = await import('./mongodb-models');
       
@@ -637,21 +641,22 @@ export class MongoDBStorage {
         throw new Error('Lead not found');
       }
 
-      // Create client from lead data
+      // Create client from lead data with enhanced conversion data
       const clientData = {
         businessName: lead.businessName,
         primaryContactName: lead.contactPerson,
-        primaryContactEmail: lead.contactEmail || '',
+        primaryContactEmail: conversionData?.email || lead.contactEmail || '',
         primaryContactPhone: lead.contactPhone,
         additionalContacts: [],
         financialKnowledgeLevel: 'Beginner', // Default value
         operationalProblems: [],
         donnaGoals: [],
-        status: 'Training Scheduled',
+        status: 'Not started', // Updated to match new enum
+        features: conversionData?.features || [], // Add features
         businessSize: 'Small', // Default value
         notes: lead.notes || '',
         convertedFromLeadId: lead._id,
-        convertedDate: new Date()
+        convertedDate: conversionData?.convertedDate || new Date()
       };
 
       const client = new Client(clientData);
