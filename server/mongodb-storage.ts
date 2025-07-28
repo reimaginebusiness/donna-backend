@@ -189,9 +189,19 @@ export class MongoDBStorage {
   }
 
   async createInventoryItem(itemData: any): Promise<IInventoryItem> {
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof itemData.userId === 'number') {
+      userIdValue = itemData.userId.toString();
+    } else if (Types.ObjectId.isValid(itemData.userId)) {
+      userIdValue = new Types.ObjectId(itemData.userId);
+    } else {
+      userIdValue = itemData.userId;
+    }
+
     const item = new InventoryItem({
       ...itemData,
-      userId: new Types.ObjectId(itemData.userId),
+      userId: userIdValue,
       businessProfileId: itemData.businessProfileId ? new Types.ObjectId(itemData.businessProfileId) : undefined,
       currentStock: parseFloat(itemData.currentStock || '0'),
       minStock: parseFloat(itemData.minStock || '0'),
@@ -265,9 +275,19 @@ export class MongoDBStorage {
       totalValue = parseFloat(transactionData.rate) * parseFloat(transactionData.quantity);
     }
 
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof transactionData.userId === 'number') {
+      userIdValue = transactionData.userId.toString();
+    } else if (Types.ObjectId.isValid(transactionData.userId)) {
+      userIdValue = new Types.ObjectId(transactionData.userId);
+    } else {
+      userIdValue = transactionData.userId;
+    }
+
     const transaction = new Transaction({
       ...transactionData,
-      userId: new Types.ObjectId(transactionData.userId),
+      userId: userIdValue,
       businessProfileId: transactionData.businessProfileId ? new Types.ObjectId(transactionData.businessProfileId) : undefined,
       itemId: transactionData.itemId, // Keep as-is, will be handled in stock update
       quantity: parseFloat(transactionData.quantity),
@@ -349,9 +369,19 @@ export class MongoDBStorage {
   }
 
   async createCashEntry(entryData: any): Promise<ICashEntry> {
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof entryData.userId === 'number') {
+      userIdValue = entryData.userId.toString();
+    } else if (Types.ObjectId.isValid(entryData.userId)) {
+      userIdValue = new Types.ObjectId(entryData.userId);
+    } else {
+      userIdValue = entryData.userId;
+    }
+
     const entry = new CashEntry({
       ...entryData,
-      userId: new Types.ObjectId(entryData.userId),
+      userId: userIdValue,
       businessProfileId: entryData.businessProfileId ? new Types.ObjectId(entryData.businessProfileId) : undefined,
       amount: parseFloat(entryData.amount),
       taxableAmount: entryData.taxableAmount ? parseFloat(entryData.taxableAmount) : undefined,
@@ -426,9 +456,19 @@ export class MongoDBStorage {
   }
 
   async createCreditEntry(entryData: any): Promise<ICreditEntry> {
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof entryData.userId === 'number') {
+      userIdValue = entryData.userId.toString();
+    } else if (Types.ObjectId.isValid(entryData.userId)) {
+      userIdValue = new Types.ObjectId(entryData.userId);
+    } else {
+      userIdValue = entryData.userId;
+    }
+
     const entry = new CreditEntry({
       ...entryData,
-      userId: new Types.ObjectId(entryData.userId),
+      userId: userIdValue,
       businessProfileId: entryData.businessProfileId ? new Types.ObjectId(entryData.businessProfileId) : undefined,
       amount: parseFloat(entryData.amount),
       settlementAmount: entryData.settlementAmount ? parseFloat(entryData.settlementAmount) : 0,
