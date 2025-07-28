@@ -10,45 +10,45 @@ import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-se
 const AI_AGENTS = [
   {
     id: "cash-flow-guardian",
-    name: "Cash Flow Guardian",
+    name: "Money Helper",
     emoji: "💰",
-    description: "Monitors cash flow and liquidity",
+    description: "Watches your cash flow and payments",
     color: "from-green-500 to-emerald-600",
     bgColor: "bg-green-50",
     textColor: "text-green-700"
   },
   {
     id: "profit-maximizer", 
-    name: "Profit Maximizer",
+    name: "Profit Coach",
     emoji: "📈",
-    description: "Optimizes profitability and margins",
+    description: "Helps you earn more money",
     color: "from-blue-500 to-cyan-600",
     bgColor: "bg-blue-50",
     textColor: "text-blue-700"
   },
   {
     id: "sales-coach",
-    name: "Sales Coach", 
+    name: "Sales Friend", 
     emoji: "🚀",
-    description: "Drives sales performance and growth",
+    description: "Helps you sell more and keep customers happy",
     color: "from-purple-500 to-pink-600",
     bgColor: "bg-purple-50",
     textColor: "text-purple-700"
   },
   {
     id: "efficiency-orchestrator",
-    name: "Efficiency Orchestrator",
+    name: "Time Saver",
     emoji: "⚡",
-    description: "Streamlines operations and processes",
+    description: "Makes your daily work easier and faster",
     color: "from-orange-500 to-red-600", 
     bgColor: "bg-orange-50",
     textColor: "text-orange-700"
   },
   {
     id: "growth-catalyst",
-    name: "Growth Catalyst",
+    name: "Growth Buddy",
     emoji: "🌟",
-    description: "Identifies expansion opportunities",
+    description: "Finds new ways to grow your business",
     color: "from-indigo-500 to-purple-600",
     bgColor: "bg-indigo-50", 
     textColor: "text-indigo-700"
@@ -288,12 +288,19 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
       <div className="mb-8">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900 mb-2">Finance Agent</h2>
-            <p className="text-slate-600 text-lg">Your AI-powered business intelligence team</p>
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">Your Business Helper 👋</h2>
+            <p className="text-slate-600 text-lg">Get friendly advice to help your business grow and thrive</p>
+            {activeInsights > 0 && (
+              <div className="mt-2 flex items-center gap-2">
+                <span className="text-sm bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                  💡 {activeInsights} new {activeInsights === 1 ? 'tip' : 'tips'} for you
+                </span>
+              </div>
+            )}
           </div>
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="bg-white border rounded-lg p-4 lg:min-w-[300px]">
-              <h3 className="text-sm font-medium text-slate-900 mb-3">Select Period</h3>
+              <h3 className="text-sm font-medium text-slate-900 mb-3">Time Period</h3>
               <DateRangeSelector
                 value={dateRange}
                 onChange={setDateRange}
@@ -303,7 +310,7 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
               {aiLoading && <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />}
               <Button onClick={handleRefresh} variant="outline" size="sm">
                 <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh AI Insights
+                Get New Tips
               </Button>
             </div>
           </div>
@@ -316,7 +323,7 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-600">Active Insights</p>
+                <p className="text-sm font-medium text-slate-600">New Tips</p>
                 <p className="text-2xl font-bold text-slate-900">{activeInsights}</p>
               </div>
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -330,7 +337,7 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-600">Completed Actions</p>
+                <p className="text-sm font-medium text-slate-600">Tasks Done</p>
                 <p className="text-2xl font-bold text-green-600">{completedActions}</p>
               </div>
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -344,7 +351,7 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-600">High Priority</p>
+                <p className="text-sm font-medium text-slate-600">Needs Attention</p>
                 <p className="text-2xl font-bold text-red-600">{highPriorityCount}</p>
               </div>
               <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
@@ -433,11 +440,11 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
                       className="bg-green-600 hover:bg-green-700"
                     >
                       <CheckCircle className="h-4 w-4 mr-2" />
-                      {insight.completed ? "Done" : "Mark Done"}
+                      {insight.completed ? "✓ Done" : "✓ Mark Done"}
                     </Button>
-                    <Button size="sm" variant="outline">
+                    <Button size="sm" variant="outline" className="text-slate-600 hover:text-slate-800">
                       <Clock className="h-4 w-4 mr-2" />
-                      Later
+                      Remind Me Later
                     </Button>
                   </div>
                 )}
@@ -450,15 +457,19 @@ export function AgentDashboard({ onDateRangeChange }: AgentDashboardProps) {
       {filteredInsights.length === 0 && (
         <div className="text-center py-12">
           <div className="text-slate-400 mb-4">
-            <Brain className="h-12 w-12 mx-auto" />
+            <div className="text-4xl mb-4">🌟</div>
           </div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">No insights available</h3>
-          <p className="text-slate-600">
+          <h3 className="text-lg font-semibold text-slate-900 mb-2">Your helpers are getting ready!</h3>
+          <p className="text-slate-600 mb-4">
             {selectedAgent === "all" 
-              ? "Your AI agents are processing business data to generate insights."
-              : `${AI_AGENTS.find(a => a.id === selectedAgent)?.name} is analyzing your business data.`
+              ? "Add some business data (sales, expenses, inventory) and we'll give you helpful tips."
+              : `${AI_AGENTS.find(a => a.id === selectedAgent)?.name} is looking at your business to find ways to help.`
             }
           </p>
+          <Button onClick={handleRefresh} variant="outline" size="sm">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Check for Tips
+          </Button>
         </div>
       )}
     </div>
