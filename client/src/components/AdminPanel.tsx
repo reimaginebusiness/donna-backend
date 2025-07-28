@@ -64,6 +64,12 @@ export default function AdminPanel() {
     personalBusinessNotes: ""
   });
   const [clientFeatures, setClientFeatures] = useState<string[]>([]);
+  
+  // Features Modal State
+  const [showFeaturesModal, setShowFeaturesModal] = useState<any>(null);
+  const [featuresForm, setFeaturesForm] = useState({
+    features: [] as string[]
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sourceFilter, setSourceFilter] = useState("All");
@@ -613,6 +619,7 @@ export default function AdminPanel() {
                       <TableHead>Business Name</TableHead>
                       <TableHead>Primary Contact</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>Features</TableHead>
                       <TableHead>Converted Date</TableHead>
                       <TableHead>No of Days</TableHead>
                       <TableHead>Actions</TableHead>
@@ -645,6 +652,16 @@ export default function AdminPanel() {
                               <option value="Completed">Completed</option>
                             </select>
                           </TableCell>
+                          <TableCell>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openFeaturesModal(client)}
+                              className="text-xs"
+                            >
+                              {client.features?.length || 0} features
+                            </Button>
+                          </TableCell>
 
                           <TableCell>
                             <div className="text-sm text-gray-900">
@@ -676,7 +693,7 @@ export default function AdminPanel() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="h-24 text-center">
+                        <TableCell colSpan={7} className="h-24 text-center">
                           <div className="flex flex-col items-center justify-center">
                             <Building2 className="h-8 w-8 text-gray-400 mb-2" />
                             <p className="text-gray-500">No clients found</p>
