@@ -597,14 +597,39 @@ class MongoDBAdapter {
     try {
       console.log(`Looking for credit entry with ID: ${entryId}`);
       const entries = await this.mongoStorage.getCreditEntries();
+      
+      // Try multiple matching strategies
       const creditEntry = entries.find(e => {
-        const parsedId = this.parseId(entryId);
-        console.log(`Comparing entry ID ${e._id.toString()} with parsed ID ${parsedId}`);
-        return e._id.toString() === parsedId;
+        const entryIdStr = e._id.toString();
+        const targetIdStr = entryId.toString();
+        
+        console.log(`Comparing entry ID ${entryIdStr} with target ID ${targetIdStr}`);
+        
+        // Strategy 1: Direct string match
+        if (entryIdStr === targetIdStr) {
+          console.log('Match found: Direct string match');
+          return true;
+        }
+        
+        // Strategy 2: Check if entry ID starts with target ID (for legacy numeric IDs in MongoDB ObjectIds)
+        if (entryIdStr.startsWith(targetIdStr)) {
+          console.log('Match found: Entry ID starts with target ID');
+          return true;
+        }
+        
+        // Strategy 3: Extract numeric part from ObjectId and compare
+        const numericMatch = entryIdStr.match(/^(\d+)/);
+        if (numericMatch && numericMatch[1] === targetIdStr) {
+          console.log('Match found: Numeric prefix match');
+          return true;
+        }
+        
+        return false;
       });
       
       if (!creditEntry) {
         console.log(`Credit entry not found for ID: ${entryId}`);
+        console.log('Available entries:', entries.map(e => ({ id: e._id.toString(), customer: e.customerSupplier })));
         return undefined;
       }
 
@@ -613,7 +638,7 @@ class MongoDBAdapter {
       const remainingAmount = creditEntry.amount - newTotalSettlement;
       const isFullySettled = remainingAmount <= 0;
 
-      const updatedEntry = await this.mongoStorage.updateCreditEntry(this.parseId(entryId), {
+      const updatedEntry = await this.mongoStorage.updateCreditEntry(creditEntry._id.toString(), {
         settlementAmount: newTotalSettlement,
         remainingAmount: Math.max(0, remainingAmount),
         isSettled: isFullySettled,
