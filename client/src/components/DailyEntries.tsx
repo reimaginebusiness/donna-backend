@@ -42,8 +42,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const [filterEndDate, setFilterEndDate] = useState<Date>();
   const [showDateFilter, setShowDateFilter] = useState(false);
   
-  // Calendar popover state (simplified)
-  const [stockDateOpen, setStockDateOpen] = useState(false);
+  // Note: Calendar popover state removed - using default Popover behavior
   
   // Edit state management
   const [editingEntry, setEditingEntry] = useState<any>(null);
@@ -78,9 +77,8 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
     queryKey: ["/api/credit-entries"],
   });
 
-  // Financial Entry Form - using proper schema
-  const financialForm = useForm<InsertCashEntry>({
-    resolver: zodResolver(insertCashEntrySchema),
+  // Financial Entry Form - without strict resolver to allow flexibility
+  const financialForm = useForm({
     defaultValues: {
       type: "inflow" as const,
       amount: "0",
@@ -89,24 +87,30 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       paymentMethod: "",
       customerSupplier: "",
       date: new Date(),
+      tag: "",
+      isGstEntry: false,
+      taxableAmount: "0",
+      gstRate: "0",
+      gstAmount: "0",
+      transferFrom: "",
+      transferTo: "",
     },
   });
 
-  // Stock Entry Form - using proper schema
-  const stockForm = useForm<InsertTransaction>({
-    resolver: zodResolver(insertTransactionSchema),
+  // Stock Entry Form - without strict resolver to allow flexibility
+  const stockForm = useForm({
     defaultValues: {
       itemId: 0,
       type: "in" as const,
       quantity: 0,
       rate: 0,
       date: new Date(),
+      notes: "",
     },
   });
 
-  // Credit Entry Form - using proper schema  
-  const creditForm = useForm<InsertCreditEntry>({
-    resolver: zodResolver(insertCreditEntrySchema),
+  // Credit Entry Form - without strict resolver to allow flexibility
+  const creditForm = useForm({
     defaultValues: {
       creditType: "sale" as const,
       amount: "0",
@@ -921,12 +925,13 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <Popover open={stockDateOpen} onOpenChange={setStockDateOpen}>
+                      <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
                               variant="outline"
                               className="w-full pl-3 text-left font-normal"
+                              type="button"
                             >
                               {field.value ? (
                                 format(field.value, "PPP")
@@ -942,8 +947,9 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                             mode="single"
                             selected={field.value}
                             onSelect={(date) => {
-                              field.onChange(date);
-                              setStockDateOpen(false);
+                              if (date) {
+                                field.onChange(date);
+                              }
                             }}
                             initialFocus
                           />
