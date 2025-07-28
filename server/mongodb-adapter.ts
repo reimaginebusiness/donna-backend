@@ -593,40 +593,76 @@ class MongoDBAdapter {
   }
 
   // Credit settlement method
-  async settleCreditEntry(entryId: number, settlementAmount: number, paymentMethod?: string): Promise<boolean> {
+  async settleCreditEntry(entryId: number, settlementData: { settlementDate: Date; settlementAmount: number; paymentMethod: string; }): Promise<CreditEntry | undefined> {
     try {
-      const entry = await this.mongoStorage.getCreditEntries();
-      const creditEntry = entry.find(e => e._id.toString() === this.parseId(entryId));
-      if (!creditEntry) return false;
+      console.log(`Looking for credit entry with ID: ${entryId}`);
+      const entries = await this.mongoStorage.getCreditEntries();
+      const creditEntry = entries.find(e => {
+        const parsedId = this.parseId(entryId);
+        console.log(`Comparing entry ID ${e._id.toString()} with parsed ID ${parsedId}`);
+        return e._id.toString() === parsedId;
+      });
+      
+      if (!creditEntry) {
+        console.log(`Credit entry not found for ID: ${entryId}`);
+        return undefined;
+      }
 
-      const remainingAmount = creditEntry.amount - (creditEntry.settlementAmount || 0) - settlementAmount;
+      const currentSettlement = creditEntry.settlementAmount || 0;
+      const newTotalSettlement = currentSettlement + settlementData.settlementAmount;
+      const remainingAmount = creditEntry.amount - newTotalSettlement;
       const isFullySettled = remainingAmount <= 0;
 
-      await this.mongoStorage.updateCreditEntry(this.parseId(entryId), {
-        settlementAmount: (creditEntry.settlementAmount || 0) + settlementAmount,
+      const updatedEntry = await this.mongoStorage.updateCreditEntry(this.parseId(entryId), {
+        settlementAmount: newTotalSettlement,
         remainingAmount: Math.max(0, remainingAmount),
         isSettled: isFullySettled,
-        settlementDate: new Date(),
-        paymentMethod: paymentMethod
+        settlementDate: settlementData.settlementDate,
+        paymentMethod: settlementData.paymentMethod
       });
+
+      if (!updatedEntry) {
+        console.log(`Failed to update credit entry with ID: ${entryId}`);
+        return undefined;
+      }
 
       // Create corresponding cash entry
       await this.mongoStorage.createCashEntry({
         userId: creditEntry.userId.toString(),
         type: creditEntry.creditType === 'sale' ? 'inflow' : 'outflow',
-        amount: settlementAmount,
+        amount: settlementData.settlementAmount,
         category: `Credit Settlement - ${creditEntry.category}`,
         description: `Settlement for ${creditEntry.customerSupplier}`,
-        paymentMethod: paymentMethod || 'Cash',
+        paymentMethod: settlementData.paymentMethod,
         customerSupplier: creditEntry.customerSupplier,
-        date: new Date(),
+        date: settlementData.settlementDate,
         isGstEntry: false
       });
 
-      return true;
+      // Return the converted credit entry
+      return {
+        id: parseInt(updatedEntry._id.toString()),
+        userId: parseInt(updatedEntry.userId.toString()),
+        businessProfileId: updatedEntry.businessProfileId ? parseInt(updatedEntry.businessProfileId.toString()) : null,
+        creditType: updatedEntry.creditType,
+        amount: updatedEntry.amount,
+        customerSupplier: updatedEntry.customerSupplier,
+        category: updatedEntry.category,
+        date: updatedEntry.date,
+        isSettled: updatedEntry.isSettled,
+        settlementDate: updatedEntry.settlementDate,
+        settlementAmount: updatedEntry.settlementAmount,
+        remainingAmount: updatedEntry.remainingAmount,
+        paymentMethod: updatedEntry.paymentMethod,
+        description: updatedEntry.description,
+        purchaseCategory: updatedEntry.purchaseCategory,
+        stockItemId: updatedEntry.stockItemId ? parseInt(updatedEntry.stockItemId.toString()) : null,
+        quantity: updatedEntry.quantity,
+        createdAt: updatedEntry.createdAt
+      };
     } catch (error) {
       console.error('Credit settlement failed:', error);
-      return false;
+      return undefined;
     }
   }
 }
