@@ -65,18 +65,49 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy(async (username, password, done) => {
-      // Try to find user by username first
-      let user = await storage.getUserByUsername(username);
-      
-      // If not found by username, try by email (for admin login)
-      if (!user) {
-        user = await storage.getUserByEmail(username);
-      }
-      
-      if (!user || !(await comparePasswords(password, user.password))) {
-        return done(null, false);
-      } else {
-        return done(null, user);
+      try {
+        console.log('Login attempt:', { username, passwordLength: password.length });
+        
+        // Try to find user by username first
+        let user = await storage.getUserByUsername(username);
+        console.log('User found by username:', user ? 'Yes' : 'No');
+        
+        // If not found by username, try by email (for admin login)
+        if (!user) {
+          user = await storage.getUserByEmail(username);
+          console.log('User found by email:', user ? 'Yes' : 'No');
+        }
+        
+        if (!user) {
+          console.log('No user found for:', username);
+          return done(null, false);
+        }
+
+        console.log('User details:', {
+          username: user.username,
+          email: user.email,
+          role: user.role,
+          passwordFormat: user.password?.substring(0, 10) + '...'
+        });
+
+        const isValid = await comparePasswords(password, user.password);
+        console.log('Password validation result:', isValid);
+        
+        // Extra debug for bcrypt
+        if (user.password.startsWith('$2b$')) {
+          console.log('Testing bcrypt directly...');
+          const directBcrypt = await bcrypt.compare(password, user.password);
+          console.log('Direct bcrypt result:', directBcrypt);
+        }
+        
+        if (!isValid) {
+          return done(null, false);
+        } else {
+          return done(null, user);
+        }
+      } catch (error) {
+        console.error('Authentication error:', error);
+        return done(error);
       }
     }),
   );
