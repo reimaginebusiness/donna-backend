@@ -16,12 +16,16 @@ class MongoDBAdapter {
   private mongoStorage = new MongoDBStorage();
   public sessionStore = new MemoryStore();
 
-  // Helper to convert string ID to number for compatibility
+  // Helper to convert string ID to MongoDB ObjectId format
   private parseId(id: string | number): string {
     const stringId = typeof id === 'number' ? id.toString() : id;
     
-    // For user IDs that are numeric strings (legacy), we need to find by a different approach
-    // This is a temporary fix for the transition from numeric IDs to ObjectIds
+    // If it's a valid ObjectId format (24 hex characters), return as-is
+    if (/^[0-9a-fA-F]{24}$/.test(stringId)) {
+      return stringId;
+    }
+    
+    // For numeric IDs (legacy), we need to find by a different approach
     if (/^\d+$/.test(stringId)) {
       console.log(`Legacy numeric ID detected: ${stringId}, using findOne approach`);
       return stringId;
@@ -33,7 +37,7 @@ class MongoDBAdapter {
   // Helper to convert MongoDB document to PostgreSQL format
   private convertUser(user: any): User {
     return {
-      id: parseInt(user._id.toString()), // Convert ObjectId to number
+      id: user._id.toString(), // Keep ObjectId as string to work with session serialization
       username: user.username,
       email: user.email,
       password: user.password,
@@ -128,7 +132,7 @@ class MongoDBAdapter {
     return users.map(user => this.convertUser(user));
   }
 
-  async getUser(id: number): Promise<User | undefined> {
+  async getUser(id: number | string): Promise<User | undefined> {
     const user = await this.mongoStorage.getUserById(this.parseId(id));
     return user ? this.convertUser(user) : undefined;
   }
@@ -158,18 +162,24 @@ class MongoDBAdapter {
     return this.convertUser(user);
   }
 
-  async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
+  async updateUser(id: number | string, updates: Partial<InsertUser>): Promise<User | undefined> {
     try {
       const user = await this.mongoStorage.updateUser(this.parseId(id), updates);
       return user ? this.convertUser(user) : undefined;
     } catch (error) {
       console.error(`Update user error for id ${id}:`, error);
-      throw error;
+      // Don't throw error for session updates, just log it
+      return undefined;
     }
   }
 
-  async updateUserLastLogin(id: number): Promise<void> {
-    await this.mongoStorage.updateUser(this.parseId(id), { lastLogin: new Date() });
+  async updateUserLastLogin(id: number | string): Promise<void> {
+    try {
+      await this.mongoStorage.updateUser(this.parseId(id), { lastLogin: new Date() });
+    } catch (error) {
+      console.error(`Update user last login error for id ${id}:`, error);
+      // Don't throw error for session updates, just log it
+    }
   }
 
   async deleteUser(id: number): Promise<boolean> {

@@ -104,6 +104,12 @@ export function setupAuth(app: Express) {
         if (!isValid) {
           return done(null, false);
         } else {
+          // Update last login without breaking session
+          try {
+            await storage.updateUserLastLogin(user.id);
+          } catch (error) {
+            console.log('Non-critical: Failed to update last login');
+          }
           return done(null, user);
         }
       } catch (error) {
@@ -113,14 +119,24 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  passport.serializeUser((user, done) => done(null, user.id));
-  passport.deserializeUser(async (id: number, done) => {
+  passport.serializeUser((user, done) => {
+    console.log('Serializing user with ID:', user.id, typeof user.id);
+    done(null, user.id);
+  });
+  passport.deserializeUser(async (id: string | number, done) => {
     try {
+      console.log('Deserializing user with ID:', id, typeof id);
       const user = await storage.getUser(id);
-      done(null, user);
+      if (user) {
+        console.log('User found for deserialization:', user.username);
+        done(null, user);
+      } else {
+        console.log('No user found for ID:', id);
+        done(null, false);
+      }
     } catch (error) {
       console.error('Error deserializing user:', error);
-      done(null, false); // Return false instead of error to prevent session crashes
+      done(null, false);
     }
   });
 

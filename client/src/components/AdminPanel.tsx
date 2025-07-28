@@ -123,8 +123,10 @@ export default function AdminPanel() {
     queryKey: ["/api/admin/users"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/admin/users");
-      return await res.json();
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
     },
+    enabled: user?.role === "admin"
   });
 
   // Add Lead mutation
