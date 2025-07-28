@@ -565,19 +565,15 @@ export default function AdminPanel() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Select
+                            <select
                               value={client.status || 'Not started'}
-                              onValueChange={(value) => updateClientStatus(client.id, value)}
+                              onChange={(e) => updateClientStatus(client.id, e.target.value)}
+                              className="w-[150px] px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                              <SelectTrigger className="w-[150px]">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="Not started">Not started</SelectItem>
-                                <SelectItem value="Under training">Under training</SelectItem>
-                                <SelectItem value="Completed">Completed</SelectItem>
-                              </SelectContent>
-                            </Select>
+                              <option value="Not started">Not started</option>
+                              <option value="Under training">Under training</option>
+                              <option value="Completed">Completed</option>
+                            </select>
                           </TableCell>
                           <TableCell>
                             <div className="text-sm text-gray-900">
@@ -851,19 +847,16 @@ export default function AdminPanel() {
             {/* Financial Knowledge Level */}
             <div className="space-y-3">
               <Label className="text-base font-semibold">Financial Knowledge Level</Label>
-              <Select
+              <select
                 value={clientEditData.financialKnowledgeLevel}
-                onValueChange={(value) => setClientEditData(prev => ({ ...prev, financialKnowledgeLevel: value }))}
+                onChange={(e) => setClientEditData(prev => ({ ...prev, financialKnowledgeLevel: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select knowledge level" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Beginner">Beginner - Little to no knowledge of margins/P&L</SelectItem>
-                  <SelectItem value="Intermediate">Intermediate - Some understanding, needs simplification</SelectItem>
-                  <SelectItem value="Advanced">Advanced - Familiar with financial terms</SelectItem>
-                </SelectContent>
-              </Select>
+                <option value="">Select knowledge level</option>
+                <option value="Beginner">Beginner - Little to no knowledge of margins/P&L</option>
+                <option value="Intermediate">Intermediate - Some understanding, needs simplification</option>
+                <option value="Advanced">Advanced - Familiar with financial terms</option>
+              </select>
             </div>
 
             {/* Key Operational Problems */}
