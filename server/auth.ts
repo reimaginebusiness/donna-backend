@@ -1,5 +1,6 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Express } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
@@ -54,7 +55,8 @@ export function setupAuth(app: Express) {
     cookie: {
       secure: process.env.NODE_ENV === "production",
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      maxAge: 8 * 60 * 60 * 1000, // 8 hours (auto-logout for inactive users)
+      sameSite: 'strict',
     },
   };
 
@@ -62,6 +64,45 @@ export function setupAuth(app: Express) {
   app.use(session(sessionSettings));
   app.use(passport.initialize());
   app.use(passport.session());
+
+  // Google OAuth Strategy (only if credentials are provided)
+  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    passport.use(
+      new GoogleStrategy(
+        {
+          clientID: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          callbackURL: "/api/auth/google/callback"
+        },
+        async (accessToken, refreshToken, profile, done) => {
+          try {
+            // Check if user exists by email
+            let user = await storage.getUserByEmail(profile.emails?.[0]?.value || '');
+            
+            if (!user) {
+              // Create new user from Google profile
+              const newUser = await storage.createUser({
+                username: profile.displayName || profile.emails?.[0]?.value || '',
+                email: profile.emails?.[0]?.value || '',
+                password: '', // OAuth users don't need password
+                role: 'business_user',
+                emailVerified: true,
+                isActive: true,
+                authProvider: 'google',
+                googleId: profile.id
+              });
+              return done(null, newUser);
+            }
+            
+            return done(null, user);
+          } catch (error) {
+            console.error('Google OAuth error:', error);
+            return done(error, null);
+          }
+        }
+      )
+    );
+  }
 
   passport.use(
     new LocalStrategy(async (username, password, done) => {
