@@ -36,7 +36,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
   const queryClient = useQueryClient();
   const [dailyEntriesType, setDailyEntriesType] = useState("financial");
   const [financialEntriesType, setFinancialEntriesType] = useState("non-gst");
-  const [entryType, setEntryType] = useState("inflow"); // "inflow", "outflow", "credit"
+  const [entryType, setEntryType] = useState("inflow"); // "inflow", "outflow", "credit", "advance"
   
   // Recent entries filtering state
   const [filterStartDate, setFilterStartDate] = useState<Date>();
@@ -587,19 +587,39 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
         isSettled: false,
       };
       onCreditSubmit(creditData);
-    } else if (category === "Advance") {
-      // Handle advance payment - impacts cash flow but not profit lens until settled
+    } else if (entryType === "advance") {
+      // Handle advance payment - impacts cash flow immediately but not profit lens until settled
+      // Determine cash flow direction based on category:
+      // Sales = cash inflow increase, COGS/Operating/Assets/Others = cash outflow increase
+      const isSalesCategory = category === "Sales";
+      const cashEntryType = isSalesCategory ? "inflow" : "outflow";
+      
+      // Create advance payment entry
       const advanceData: InsertAdvancePayment = {
-        amount: data.amount,
+        amount: parseFloat(data.amount),
         category: data.category,
         description: data.description,
         customerSupplier: data.customerSupplier || "",
         paymentMethod: data.paymentMethod,
         date: data.date,
         isSettled: false,
-        remainingAmount: data.amount,
+        remainingAmount: parseFloat(data.amount),
       };
+      
+      // Also create immediate cash entry to impact Cash Pulse
+      const cashData: InsertCashEntry = {
+        type: cashEntryType,
+        amount: isSalesCategory ? data.amount : `-${data.amount}`, // Negative for outflow
+        category: `Advance - ${data.category}`,
+        description: `Advance payment: ${data.description || 'No description'}`,
+        paymentMethod: data.paymentMethod,
+        customerSupplier: data.customerSupplier || "",
+        date: data.date,
+      };
+      
+      // Create both entries
       createAdvancePaymentMutation.mutate(advanceData);
+      createCashEntryMutation.mutate(cashData);
     } else {
       onFinancialSubmit(data);
     }
@@ -702,6 +722,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     <option value="inflow">Cash Inflow</option>
                     <option value="outflow">Cash Outflow</option>
                     <option value="credit">Credit</option>
+                    <option value="advance">Advance</option>
                   </select>
                 </div>
                 

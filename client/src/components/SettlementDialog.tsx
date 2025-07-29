@@ -13,7 +13,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { formatCurrency } from "@/lib/utils";
-import type { CreditEntry } from "@shared/schema";
+import type { CreditEntry, AdvancePayment } from "@shared/schema";
 
 const settlementSchema = z.object({
   settlementDate: z.date(),
@@ -26,9 +26,12 @@ type SettlementData = z.infer<typeof settlementSchema>;
 interface SettlementDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  creditEntry: CreditEntry | null;
+  creditEntry?: CreditEntry | null;
+  advancePayment?: AdvancePayment | null;
+  type?: 'credit' | 'advance';
   onSettlement: (data: {
-    creditId: number;
+    creditId?: number;
+    advanceId?: number;
     settlementDate: Date;
     settlementAmount: number;
     paymentMethod: string;
@@ -40,6 +43,8 @@ export function SettlementDialog({
   open, 
   onOpenChange, 
   creditEntry, 
+  advancePayment,
+  type = 'credit',
   onSettlement, 
   isLoading = false 
 }: SettlementDialogProps) {
@@ -52,11 +57,16 @@ export function SettlementDialog({
     },
   });
 
-  const remainingAmount = creditEntry ? 
-    parseFloat(creditEntry.remainingAmount || creditEntry.amount) : 0;
+  const remainingAmount = type === 'credit' && creditEntry ? 
+    parseFloat(creditEntry.remainingAmount || creditEntry.amount) :
+    type === 'advance' && advancePayment ?
+    parseFloat(advancePayment.remainingAmount || advancePayment.amount) : 0;
+  
+  const entryData = type === 'credit' ? creditEntry : advancePayment;
+  const entryType = type === 'credit' ? 'Credit Entry' : 'Advance Payment';
 
   const onSubmit = (data: SettlementData) => {
-    if (!creditEntry) return;
+    if (!entryData) return;
 
     const settlementAmount = parseFloat(data.settlementAmount);
     
@@ -68,14 +78,22 @@ export function SettlementDialog({
       return;
     }
 
-    onSettlement({
-      creditId: creditEntry.id,
-      settlementDate: data.settlementDate,
-      settlementAmount,
-      paymentMethod: data.paymentMethod,
-    });
-
-    // Reset form and close dialog
+    if (type === 'credit' && creditEntry) {
+      onSettlement({
+        creditId: creditEntry.id,
+        settlementDate: data.settlementDate,
+        settlementAmount,
+        paymentMethod: data.paymentMethod,
+      });
+    } else if (type === 'advance' && advancePayment) {
+      onSettlement({
+        advanceId: advancePayment.id,
+        settlementDate: data.settlementDate,
+        settlementAmount,
+        paymentMethod: data.paymentMethod,
+      });
+    }
+    
     form.reset();
     onOpenChange(false);
   };
@@ -84,32 +102,38 @@ export function SettlementDialog({
     form.setValue("settlementAmount", remainingAmount.toString());
   };
 
-  if (!creditEntry) return null;
+  if (!entryData) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>
-            Settle Credit Entry
+            Settle {entryType}
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
           <div className="bg-slate-50 p-4 rounded-lg">
-            <h4 className="font-semibold text-slate-900 mb-2">Credit Details</h4>
+            <h4 className="font-semibold text-slate-900 mb-2">{entryType} Details</h4>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-600">Party:</span>
-                <span className="font-medium">{creditEntry.customerSupplier}</span>
+                <span className="text-slate-600">{type === 'credit' ? 'Party:' : 'Company/Supplier:'}</span>
+                <span className="font-medium">{entryData.customerSupplier}</span>
               </div>
+              {type === 'advance' && (
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Category:</span>
+                  <span className="font-medium">{advancePayment?.category}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-slate-600">Original Amount:</span>
-                <span className="font-medium">{formatCurrency(parseFloat(creditEntry.amount))}</span>
+                <span className="font-medium">{formatCurrency(parseFloat(entryData.amount))}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Already Settled:</span>
-                <span className="font-medium">{formatCurrency(parseFloat(creditEntry.settlementAmount || "0"))}</span>
+                <span className="font-medium">{formatCurrency(parseFloat(entryData.settlementAmount || "0"))}</span>
               </div>
               <div className="flex justify-between border-t pt-2">
                 <span className="text-slate-600">Remaining Amount:</span>

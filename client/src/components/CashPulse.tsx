@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { SettlementDialog } from "./SettlementDialog";
 import { TransferDialog } from "./TransferDialog";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
-import type { CashEntry, CreditEntry } from "@shared/schema";
+import type { CashEntry, CreditEntry, AdvancePayment } from "@shared/schema";
 import { format } from "date-fns";
 
 interface CashPulseProps {
@@ -21,9 +21,13 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const [settlementDialog, setSettlementDialog] = useState<{
     open: boolean;
     creditEntry: CreditEntry | null;
+    advancePayment: AdvancePayment | null;
+    type: 'credit' | 'advance';
   }>({
     open: false,
     creditEntry: null,
+    advancePayment: null,
+    type: 'credit',
   });
 
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
@@ -49,6 +53,10 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     queryKey: ["/api/credit-entries"],
   });
 
+  const { data: advancePayments = [] } = useQuery<AdvancePayment[]>({
+    queryKey: ["/api/advance-payments"],
+  });
+
   // Filter data by selected date range for consistent calculations with Four Agents
   const filteredCashEntries = cashEntries.filter(entry => {
     if (!entry.date) return false;
@@ -57,6 +65,12 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   });
 
   const filteredCreditEntries = creditEntries.filter(entry => {
+    if (!entry.date) return false;
+    const entryDate = new Date(entry.date);
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+  });
+
+  const filteredAdvancePayments = advancePayments.filter(entry => {
     if (!entry.date) return false;
     const entryDate = new Date(entry.date);
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
@@ -95,6 +109,44 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       toast({
         title: "Settlement Failed",
         description: "Failed to settle the credit entry. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Mutation for settling advance payments
+  const settleAdvanceMutation = useMutation({
+    mutationFn: async (data: { advanceId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
+      const response = await apiRequest(
+        `/api/advance-payments/${data.advanceId}/settle`,
+        {
+          method: "POST",
+          body: {
+            settlementDate: data.settlementDate.toISOString(),
+            settlementAmount: data.settlementAmount,
+            paymentMethod: data.paymentMethod
+          }
+        }
+      );
+      
+      if (!response.ok) {
+        throw new Error(`Settlement failed: ${response.statusText}`);
+      }
+      
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/advance-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
+      toast({
+        title: "Advance Settled",
+        description: "The advance payment has been successfully settled."
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Settlement Failed",
+        description: "Failed to settle the advance payment. Please try again.",
         variant: "destructive"
       });
     }
@@ -281,17 +333,62 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     };
   });
 
-  // Handle opening settlement dialog
+  // Calculate outstanding advances
+  const outstandingAdvances = filteredAdvancePayments.filter(advance => 
+    !advance.isSettled
+  ).map(advance => {
+    const remainingAmount = parseFloat(advance.remainingAmount || advance.amount);
+    
+    let entryDate;
+    try {
+      entryDate = advance.date ? new Date(advance.date) : new Date();
+      if (isNaN(entryDate.getTime())) {
+        entryDate = new Date();
+      }
+    } catch (e) {
+      entryDate = new Date();
+    }
+    
+    return {
+      id: advance.id,
+      company: advance.customerSupplier || 'N/A',
+      reference: `ADV-${advance.id}`,
+      amount: remainingAmount,
+      originalAmount: parseFloat(advance.amount),
+      date: format(entryDate, "MMM dd, yyyy"),
+      category: advance.category,
+      advancePayment: advance
+    };
+  });
+
+  // Handle opening settlement dialog for credit entries
   const handleOpenSettlement = (creditEntry: CreditEntry) => {
     setSettlementDialog({
       open: true,
-      creditEntry
+      creditEntry,
+      advancePayment: null,
+      type: 'credit'
+    });
+  };
+
+  // Handle opening settlement dialog for advance payments
+  const handleOpenAdvanceSettlement = (advancePayment: AdvancePayment) => {
+    setSettlementDialog({
+      open: true,
+      creditEntry: null,
+      advancePayment,
+      type: 'advance'
     });
   };
 
   // Handle settlement from dialog
   const handleSettlement = (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
     settleCreditMutation.mutate(data);
+  };
+
+  // Handle advance settlement from dialog
+  const handleAdvanceSettlement = (data: { advanceId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
+    settleAdvanceMutation.mutate(data);
   };
 
   return (
@@ -354,8 +451,8 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
 
 
 
-      {/* Receivables & Payables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Receivables, Payables & Advances */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="bg-white border rounded-lg p-6">
           <h3 className="text-lg font-semibold text-slate-900 mb-4">Pending collection</h3>
           <div className="space-y-3">
@@ -418,6 +515,41 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                       className="text-xs sm:text-sm text-red-600 hover:text-red-800 px-2 py-1 h-auto min-h-0"
                     >
                       {settleCreditMutation.isPending ? "Processing..." : "Pay Now"}
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white border rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Outstanding Advances</h3>
+          <div className="space-y-3">
+            {outstandingAdvances.length === 0 ? (
+              <p className="text-sm text-slate-500">No outstanding advances</p>
+            ) : (
+              outstandingAdvances.map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200"
+                >
+                  <div>
+                    <p className="font-medium text-slate-900">{item.company}</p>
+                    <p className="text-sm text-slate-600">
+                      {item.reference} • {item.category} • {item.date}
+                    </p>
+                  </div>
+                  <div className="text-right flex flex-col items-end gap-1">
+                    <p className="font-bold text-slate-900 text-sm sm:text-base">{formatCurrency(item.amount)}</p>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => handleOpenAdvanceSettlement(item.advancePayment)}
+                      disabled={settleAdvanceMutation.isPending}
+                      className="text-xs sm:text-sm text-blue-600 hover:text-blue-800 px-2 py-1 h-auto min-h-0"
+                    >
+                      {settleAdvanceMutation.isPending ? "Processing..." : "Settle"}
                     </Button>
                   </div>
                 </div>
@@ -517,10 +649,17 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       {/* Settlement Dialog */}
       <SettlementDialog
         open={settlementDialog.open}
-        onOpenChange={(open) => setSettlementDialog({ open, creditEntry: null })}
+        onOpenChange={(open) => setSettlementDialog({ 
+          open, 
+          creditEntry: null, 
+          advancePayment: null, 
+          type: 'credit' 
+        })}
         creditEntry={settlementDialog.creditEntry}
-        onSettlement={handleSettlement}
-        isLoading={settleCreditMutation.isPending}
+        advancePayment={settlementDialog.advancePayment}
+        type={settlementDialog.type}
+        onSettlement={settlementDialog.type === 'credit' ? handleSettlement : handleAdvanceSettlement}
+        isLoading={settlementDialog.type === 'credit' ? settleCreditMutation.isPending : settleAdvanceMutation.isPending}
       />
 
       {/* Transfer Dialog */}
