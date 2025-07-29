@@ -120,7 +120,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     return { cash, bank, other, total: cash + bank + other };
   };
 
-  // Calculate transfer adjustments for balance calculations
+  // Calculate transfer adjustments for balance calculations - FIXED
   const calculateTransferAdjustments = (entries: CashEntry[]) => {
     const transfers = entries.filter(entry => entry.type === "transfer");
     
@@ -128,14 +128,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     let bankAdjustment = 0;
     
     transfers.forEach(transfer => {
-      const amount = parseFloat(transfer.amount);
+      const amount = Math.abs(parseFloat(transfer.amount)); // Use absolute value for transfers
       
       if (transfer.transferFrom === "Cash" && transfer.transferTo === "Bank") {
-        // Cash to Bank: subtract from cash, add to bank
+        // Cash to Bank: subtract from cash balance, add to bank balance
         cashAdjustment -= amount;
         bankAdjustment += amount;
       } else if (transfer.transferFrom === "Bank" && transfer.transferTo === "Cash") {
-        // Bank to Cash: subtract from bank, add to cash
+        // Bank to Cash: subtract from bank balance, add to cash balance
         bankAdjustment -= amount;
         cashAdjustment += amount;
       }
@@ -376,15 +376,15 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             </h4>
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                <span className="text-sm font-medium text-green-700">Cash Inflow</span>
+                <span className="text-sm font-medium text-green-700">Cash Deposited</span>
                 <span className="text-lg font-bold text-green-900">{formatCurrency(inflow.cash)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
-                <span className="text-sm font-medium text-red-700">Cash Outflow</span>
+                <span className="text-sm font-medium text-red-700">Cash Withdrawn</span>
                 <span className="text-lg font-bold text-red-900">{formatCurrency(outflow.cash)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
-                <span className="text-sm font-medium text-slate-700">Net Cash Flow</span>
+                <span className="text-sm font-medium text-slate-700">Cash Balance</span>
                 <span className={`text-lg font-bold ${netCashFlowCash >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                   {netCashFlowCash >= 0 ? '+' : ''}{formatCurrency(netCashFlowCash)}
                 </span>
@@ -408,15 +408,15 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             </h4>
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                <span className="text-sm font-medium text-green-700">Bank Inflow</span>
+                <span className="text-sm font-medium text-green-700">Bank Deposited</span>
                 <span className="text-lg font-bold text-green-900">{formatCurrency(inflow.bank)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
-                <span className="text-sm font-medium text-red-700">Bank Outflow</span>
+                <span className="text-sm font-medium text-red-700">Bank Withdrawn</span>
                 <span className="text-lg font-bold text-red-900">{formatCurrency(outflow.bank)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
-                <span className="text-sm font-medium text-slate-700">Net Bank Flow</span>
+                <span className="text-sm font-medium text-slate-700">Bank Balance</span>
                 <span className={`text-lg font-bold ${netCashFlowBank >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                   {netCashFlowBank >= 0 ? '+' : ''}{formatCurrency(netCashFlowBank)}
                 </span>
