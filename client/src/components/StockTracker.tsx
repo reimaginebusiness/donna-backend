@@ -48,16 +48,8 @@ export function StockTracker({ onDateRangeChange }: StockTrackerProps) {
   // Initialize with current month for date filtering
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>(() => {
     const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    
-    // July 1st, 2025 00:00:00 UTC
-    const start = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
-    
-    // July 31st, 2025 23:59:59 UTC (get last day of July)
-    const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-    const end = new Date(Date.UTC(year, month, lastDayOfMonth, 23, 59, 59, 999));
-    
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
 
