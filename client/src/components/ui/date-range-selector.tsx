@@ -193,11 +193,12 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       {!showCustom && (
         <div className="space-y-1">
           <p className="text-sm text-slate-600">
-            {format(value.start, "MMM dd, yyyy")} - {format(value.end, "MMM dd, yyyy")}
+            {format(new Date(value.start.getTime()), "MMM dd, yyyy")} - {format(new Date(value.end.getTime()), "MMM dd, yyyy")}
           </p>
           <p className="text-xs text-gray-400">
             Debug: {value.start.toISOString()} to {value.end.toISOString()}
           </p>
+
         </div>
       )}
       
