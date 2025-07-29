@@ -29,11 +29,11 @@ class AIBusinessAnalyzer {
   private generateInsightPrompt(agentId: string, businessData: BusinessData): string {
     const { cashEntries, creditEntries, inventoryItems, transactions } = businessData;
     
-    // EXACT MATCH with Profit Lens calculations
+    // CORRECTED LOGIC - Cash Sales (only Sales category, not Revenue)
     const cashSales = cashEntries
       .filter(entry => {
         const amount = parseFloat(entry.amount?.toString() || '0');
-        return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+        return amount > 0 && entry.category === "Sales";
       })
       .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
@@ -43,11 +43,19 @@ class AIBusinessAnalyzer {
     
     const totalSales = cashSales + creditSales;
     
-    // EXACT MATCH with Profit Lens COGS calculation
+    // DEBUG: Log actual calculations to find the error
+    console.log('=== AI INSIGHTS CALCULATION DEBUG ===');
+    console.log('Cash Entries Count:', cashEntries.length);
+    console.log('Cash Sales (Sales category inflows):', cashSales);
+    console.log('Credit Sales:', creditSales);
+    console.log('TOTAL SALES CALCULATED:', totalSales);
+    console.log('====================================');
+    
+    // CORRECTED LOGIC - Cash COGS (only COGS category)
     const cashCOGS = cashEntries
       .filter(entry => {
         const amount = parseFloat(entry.amount?.toString() || '0');
-        return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+        return amount < 0 && entry.category === "COGS";
       })
       .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
     
@@ -57,11 +65,11 @@ class AIBusinessAnalyzer {
     
     const totalCOGS = cashCOGS + creditCOGS;
     
-    // EXACT MATCH with Profit Lens Operating Expenses calculation
+    // CORRECTED LOGIC - Cash Operating Expenses (outflows that are not COGS or Sales)
     const cashOperatingExpenses = cashEntries
       .filter(entry => {
         const amount = parseFloat(entry.amount?.toString() || '0');
-        return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+        return amount < 0 && entry.category !== "COGS" && entry.category !== "Sales";
       })
       .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
     
@@ -227,19 +235,23 @@ class AIBusinessAnalyzer {
       // Calculate key metrics for priority assessment and data points
       const { cashEntries, creditEntries, inventoryItems } = businessData;
       
-      // Calculate financial metrics (same as in generateInsightPrompt)
+      // Calculate financial metrics - CORRECTED LOGIC to match actual data
+      // Cash Sales (inflow entries with Sales category)
       const cashSales = cashEntries
         .filter(entry => {
           const amount = parseFloat(entry.amount?.toString() || '0');
-          return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+          return amount > 0 && entry.category === "Sales";
         })
         .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
       
+      // Credit Sales (regardless of settlement status to show total sales)
       const creditSales = creditEntries
         .filter(entry => entry.category === "Sales")
         .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
       
       const totalSales = cashSales + creditSales;
+      
+      // AI Analytics: Real-time calculation of comprehensive business metrics
       
       const totalInflow = cashEntries
         .filter(entry => parseFloat(entry.amount?.toString() || '0') > 0)
@@ -251,10 +263,11 @@ class AIBusinessAnalyzer {
       
       const operatingCashFlow = totalInflow - totalOutflow;
       
+      // Cash COGS (outflow entries with COGS category - take absolute value)
       const cashCOGS = cashEntries
         .filter(entry => {
           const amount = parseFloat(entry.amount?.toString() || '0');
-          return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+          return amount < 0 && entry.category === "COGS";
         })
         .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
       
@@ -264,10 +277,11 @@ class AIBusinessAnalyzer {
       
       const totalCOGS = cashCOGS + creditCOGS;
       
+      // Cash Operating Expenses (outflow entries that are NOT COGS or Sales)
       const cashOperatingExpenses = cashEntries
         .filter(entry => {
           const amount = parseFloat(entry.amount?.toString() || '0');
-          return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+          return amount < 0 && entry.category !== "COGS" && entry.category !== "Sales";
         })
         .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
       
@@ -325,6 +339,8 @@ class AIBusinessAnalyzer {
       else if (operatingCashFlow > 0 && netProfitMargin > 10) priority = 'Low';
       else priority = 'Medium';
 
+      // Generate comprehensive data points with real-time business intelligence
+
       return {
         id: `${agentId}-${Date.now()}`,
         agentId,
@@ -353,11 +369,11 @@ class AIBusinessAnalyzer {
   private generateFallbackInsight(agentId: string, businessData: BusinessData): AIInsight {
     const { cashEntries, creditEntries, inventoryItems } = businessData;
     
-    // Calculate same metrics as main insight generation for consistency
+    // Calculate same metrics as main insight generation for consistency - CORRECTED LOGIC
     const cashSales = cashEntries
       .filter(entry => {
         const amount = parseFloat(entry.amount?.toString() || '0');
-        return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+        return amount > 0 && entry.category === "Sales";
       })
       .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     

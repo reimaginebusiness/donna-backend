@@ -584,11 +584,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         start: new Date(start as string),
         end: new Date(end as string)
       } : {
-        start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        // FIXED: Use broader date range to capture ALL business data for AI analysis
+        start: new Date(2020, 0, 1), // January 1, 2020 - captures all historical data
         end: new Date()
       };
       
-      // Fetch all business data filtered by date range
+      // Fetch all business data
       const [cashEntries, creditEntries, inventoryItems, transactions] = await Promise.all([
         storage.getCashEntries(userId),
         storage.getCreditEntries(userId),
@@ -596,20 +597,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storage.getTransactions(userId)
       ]);
 
-      // Filter data by date range
-      const filterByDateRange = (entries: any[]) => {
-        return entries.filter(entry => {
-          const entryDate = new Date(entry.date || entry.createdAt);
-          return entryDate >= dateRange.start && entryDate <= dateRange.end;
-        });
-      };
-
+      // FOR AI INSIGHTS: Use ALL data without date filtering for comprehensive analysis
       const filteredData = {
-        cashEntries: filterByDateRange(cashEntries),
-        creditEntries: filterByDateRange(creditEntries),
+        cashEntries: cashEntries, // No date filter - use all historical data
+        creditEntries: creditEntries, // No date filter - use all historical data
         inventoryItems, // Inventory doesn't need date filtering
-        transactions: filterByDateRange(transactions),
-        dateRange
+        transactions: transactions, // No date filter - use all historical data
+        dateRange: { start: new Date(2020, 0, 1), end: new Date() } // Full range for reference
       };
 
       const businessData: BusinessData = filteredData;
