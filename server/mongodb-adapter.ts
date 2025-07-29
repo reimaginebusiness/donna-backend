@@ -449,26 +449,33 @@ export class MongoDBAdapter {
   // Credit Entries
   async getCreditEntries(userId?: number): Promise<CreditEntry[]> {
     const entries = await this.mongoStorage.getCreditEntries(userId ? this.parseId(userId) : undefined);
-    return entries.map(entry => ({
-      id: parseInt(entry._id.toString()),
-      userId: parseInt(entry.userId.toString()),
-      businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
-      creditType: entry.creditType,
-      amount: parseFloat(entry.amount.toString()),
-      customerSupplier: entry.customerSupplier,
-      category: entry.category,
-      date: entry.date,
-      isSettled: entry.isSettled,
-      settlementDate: entry.settlementDate || null,
-      settlementAmount: entry.settlementAmount ? parseFloat(entry.settlementAmount.toString()) : null,
-      remainingAmount: entry.remainingAmount ? parseFloat(entry.remainingAmount.toString()) : null,
-      paymentMethod: entry.paymentMethod || null,
-      description: entry.description || null,
-      purchaseCategory: entry.purchaseCategory || null,
-      stockItemId: entry.stockItemId ? parseInt(entry.stockItemId.toString()) : null,
-      quantity: entry.quantity ? parseFloat(entry.quantity.toString()) : null,
-      createdAt: entry.createdAt
-    }));
+    return entries.map((entry, index) => {
+      // Generate unique IDs by combining ObjectId hash with index to avoid collisions
+      const objectIdStr = entry._id.toString();
+      const hash = objectIdStr.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a; }, 0);
+      const uniqueId = Math.abs(hash) + index + 1000; // Add 1000 to ensure different range from other entities
+      
+      return {
+        id: uniqueId,
+        userId: parseInt(entry.userId.toString()),
+        businessProfileId: entry.businessProfileId ? parseInt(entry.businessProfileId.toString()) : null,
+        creditType: entry.creditType,
+        amount: parseFloat(entry.amount.toString()),
+        customerSupplier: entry.customerSupplier,
+        category: entry.category,
+        date: entry.date,
+        isSettled: entry.isSettled,
+        settlementDate: entry.settlementDate || null,
+        settlementAmount: entry.settlementAmount ? parseFloat(entry.settlementAmount.toString()) : null,
+        remainingAmount: entry.remainingAmount ? parseFloat(entry.remainingAmount.toString()) : null,
+        paymentMethod: entry.paymentMethod || null,
+        description: entry.description || null,
+        purchaseCategory: entry.purchaseCategory || null,
+        stockItemId: entry.stockItemId ? parseInt(entry.stockItemId.toString()) : null,
+        quantity: entry.quantity ? parseFloat(entry.quantity.toString()) : null,
+        createdAt: entry.createdAt
+      };
+    });
   }
 
   async createCreditEntry(entryData: InsertCreditEntry): Promise<CreditEntry> {
@@ -698,34 +705,22 @@ export class MongoDBAdapter {
       console.log(`Looking for credit entry with ID: ${entryId}`);
       const entries = await this.mongoStorage.getCreditEntries();
       
-      // Try multiple matching strategies
-      const creditEntry = entries.find(e => {
-        const entryIdStr = e._id.toString();
-        const targetIdStr = entryId.toString();
-        
-        console.log(`Comparing entry ID ${entryIdStr} with target ID ${targetIdStr}`);
-        
-        // Strategy 1: Direct string match
-        if (entryIdStr === targetIdStr) {
-          console.log('Match found: Direct string match');
-          return true;
-        }
-        
-        // Strategy 2: Check if entry ID starts with target ID (for legacy numeric IDs in MongoDB ObjectIds)
-        if (entryIdStr.startsWith(targetIdStr)) {
-          console.log('Match found: Entry ID starts with target ID');
-          return true;
-        }
-        
-        // Strategy 3: Extract numeric part from ObjectId and compare
-        const numericMatch = entryIdStr.match(/^(\d+)/);
-        if (numericMatch && numericMatch[1] === targetIdStr) {
-          console.log('Match found: Numeric prefix match');
-          return true;
-        }
-        
-        return false;
-      });
+      // Convert frontend entries to find the correct ObjectId
+      const frontendEntries = await this.getCreditEntries();
+      const frontendEntry = frontendEntries.find(e => e.id === entryId);
+      
+      if (!frontendEntry) {
+        console.log(`Frontend credit entry not found for ID: ${entryId}`);
+        console.log('Available frontend IDs:', frontendEntries.map(e => ({ id: e.id, customer: e.customerSupplier, category: e.category })));
+        return undefined;
+      }
+      
+      // Find the MongoDB entry by comparing data fields
+      const creditEntry = entries.find(e => 
+        e.customerSupplier === frontendEntry.customerSupplier &&
+        e.category === frontendEntry.category &&
+        parseFloat(e.amount.toString()) === frontendEntry.amount
+      );
       
       if (!creditEntry) {
         console.log(`Credit entry not found for ID: ${entryId}`);
@@ -762,17 +757,22 @@ export class MongoDBAdapter {
 
       console.log(`Creating ${cashEntryType} cash entry for ${creditEntry.category} settlement`);
       
-      await this.mongoStorage.createCashEntry({
+      // Create cash entry with proper amount sign (positive for inflow, negative for outflow)
+      const cashAmount = isReceivable ? settlementData.settlementAmount : -settlementData.settlementAmount;
+      
+      const cashEntryData = {
         userId: creditEntry.userId.toString(),
-        type: cashEntryType,
-        amount: settlementData.settlementAmount,
+        type: cashEntryType, // Required by MongoDB schema
+        amount: cashAmount,
         category: creditEntry.category, // Keep original category for tracking
         description: cashEntryDescription,
         paymentMethod: settlementData.paymentMethod,
         customerSupplier: creditEntry.customerSupplier,
-        date: settlementData.settlementDate,
-        isGstEntry: false
-      });
+        date: settlementData.settlementDate
+      };
+      
+      console.log('Cash entry data being sent to MongoDB:', JSON.stringify(cashEntryData, null, 2));
+      await this.mongoStorage.createCashEntry(cashEntryData);
 
       // Return the converted credit entry
       return {
