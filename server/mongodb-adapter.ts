@@ -419,10 +419,9 @@ export class MongoDBAdapter {
               settlementAmount: newSettlement,
               remainingAmount: newRemainingAmount,
               isSettled: newSettlement >= relatedCreditEntry.amount,
-              // If fully unsettled, clear settlement date and payment method
+              // If fully unsettled, clear settlement date only (paymentMethod can remain for credit entries)
               ...(newSettlement === 0 && {
-                settlementDate: null,
-                paymentMethod: null
+                settlementDate: null
               })
             };
             
@@ -466,10 +465,9 @@ export class MongoDBAdapter {
               settlementAmount: newSettlement,
               remainingAmount: newRemainingAmount,
               isSettled: newSettlement >= relatedAdvancePayment.amount,
-              // If fully unsettled, clear settlement date and payment method
+              // If fully unsettled, clear settlement date only (keep original paymentMethod)
               ...(newSettlement === 0 && {
-                settlementDate: null,
-                paymentMethod: null
+                settlementDate: null
               })
             };
             
