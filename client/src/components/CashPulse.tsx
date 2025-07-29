@@ -646,6 +646,117 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         )}
       </div>
       
+      {/* Recent Settlements Section */}
+      <div className="mt-8 bg-white border rounded-lg p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <h3 className="text-lg font-semibold text-slate-900">Recent Settlements</h3>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm">
+              Filter by Date
+            </Button>
+            <Button variant="outline" size="sm">
+              Export
+            </Button>
+          </div>
+        </div>
+        
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-200">
+                <th className="text-left py-3 px-4 text-sm font-medium text-slate-600 uppercase tracking-wide">DATE</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-slate-600 uppercase tracking-wide">TYPE</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-slate-600 uppercase tracking-wide">DESCRIPTION</th>
+                <th className="text-right py-3 px-4 text-sm font-medium text-slate-600 uppercase tracking-wide">AMOUNT</th>
+                <th className="text-center py-3 px-4 text-sm font-medium text-slate-600 uppercase tracking-wide">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* Credit Settlements */}
+              {filteredCashEntries
+                .filter(entry => entry.tag === 'credit-settlement')
+                .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                .slice(0, 10) // Show last 10 settlements
+                .map((entry, index) => (
+                  <tr key={`credit-${entry.id}-${index}`} className="border-b border-slate-100 hover:bg-slate-50">
+                    <td className="py-3 px-4 text-sm text-slate-900">
+                      {format(new Date(entry.date), "MMM dd, yyyy")}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        Credit Settlement
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-sm text-slate-900">
+                      {entry.description || 'Credit settlement'}
+                    </td>
+                    <td className="py-3 px-4 text-sm text-right font-medium">
+                      <span className={parseFloat(entry.amount.toString()) >= 0 ? "text-green-600" : "text-red-600"}>
+                        {parseFloat(entry.amount.toString()) >= 0 ? '+' : ''}{formatCurrency(Math.abs(parseFloat(entry.amount.toString())))}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="flex justify-center gap-2">
+                        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+                          ✏️
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                          🗑️
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              
+              {/* Advance Settlements */}
+              {filteredCashEntries
+                .filter(entry => entry.tag === 'advance-settlement')
+                .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                .slice(0, 10) // Show last 10 settlements
+                .map((entry, index) => (
+                  <tr key={`advance-${entry.id}-${index}`} className="border-b border-slate-100 hover:bg-slate-50">
+                    <td className="py-3 px-4 text-sm text-slate-900">
+                      {format(new Date(entry.date), "MMM dd, yyyy")}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                        Advance Settlement
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-sm text-slate-900">
+                      {entry.description || 'Advance settlement'}
+                    </td>
+                    <td className="py-3 px-4 text-sm text-right font-medium">
+                      <span className={parseFloat(entry.amount.toString()) >= 0 ? "text-green-600" : "text-red-600"}>
+                        {parseFloat(entry.amount.toString()) >= 0 ? '+' : ''}{formatCurrency(Math.abs(parseFloat(entry.amount.toString())))}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="flex justify-center gap-2">
+                        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+                          ✏️
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                          🗑️
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              
+              {/* Empty State */}
+              {filteredCashEntries.filter(entry => entry.tag === 'credit-settlement' || entry.tag === 'advance-settlement').length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-8 px-4 text-center text-sm text-slate-500">
+                    No settlements found for selected period
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
       {/* Settlement Dialog */}
       <SettlementDialog
         open={settlementDialog.open}
@@ -658,7 +769,13 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         creditEntry={settlementDialog.creditEntry}
         advancePayment={settlementDialog.advancePayment}
         type={settlementDialog.type}
-        onSettlement={settlementDialog.type === 'credit' ? handleSettlement : handleAdvanceSettlement}
+        onSettlement={(data: any) => {
+          if (settlementDialog.type === 'credit') {
+            handleSettlement(data as { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string });
+          } else {
+            handleAdvanceSettlement(data as { advanceId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string });
+          }
+        }}
         isLoading={settlementDialog.type === 'credit' ? settleCreditMutation.isPending : settleAdvanceMutation.isPending}
       />
 
