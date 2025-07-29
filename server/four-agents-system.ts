@@ -421,7 +421,7 @@ ${context}
 
 DATA SOURCE: ${source}
 
-TASK: ${typeInstructions[type]}
+TASK: ${typeInstructions[type as keyof typeof typeInstructions]}
 
 PARENTAL TONE REQUIREMENTS:
 1. Use caring terms like "sweetheart", "dear", "my precious", "honey"
@@ -487,7 +487,7 @@ Write a warm, parent-like message about their business situation:`;
       }
     };
 
-    return messages[agentName]?.[type] || `Dear, I'm analyzing your business data and will provide insights soon, sweetheart.`;
+    return messages[agentName as keyof typeof messages]?.[type as keyof typeof messages[keyof typeof messages]] || `Dear, I'm analyzing your business data and will provide insights soon, sweetheart.`;
   }
 
   private getCashFlowQuickActions(type: string, metrics: any): string[] {
