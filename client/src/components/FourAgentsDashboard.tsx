@@ -198,17 +198,27 @@ function InsightCard({ insight }: InsightCardProps) {
   );
 }
 
-export function FourAgentsDashboard() {
-  // Initialize with June-July 2025 to match actual transaction dates
+interface FourAgentsDashboardProps {
+  onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
+}
+
+export function FourAgentsDashboard({ onDateRangeChange }: FourAgentsDashboardProps) {
+  // Initialize with current month (July 2025) to match DateRangeSelector "This Month"
   const [dateRange, setDateRange] = useState<DateRange>(() => {
-    const start = new Date('2025-06-01');
-    const end = new Date('2025-07-31');
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'new-insights' | 'tasks-done' | 'needs-attention'>('all');
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Notify parent component when date range changes
+  useEffect(() => {
+    onDateRangeChange?.(dateRange);
+  }, [dateRange, onDateRangeChange]);
 
   // Fetch AI insights based on current date range
   const { data: insights = [], isLoading, error } = useQuery({

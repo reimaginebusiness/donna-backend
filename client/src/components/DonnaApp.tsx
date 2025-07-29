@@ -347,7 +347,7 @@ export function DonnaApp() {
         <div className={activeTab === "generative-insights" || activeTab === "ai-dashboards" ? "" : "bg-white rounded-xl shadow-sm border"}>
           {activeTab === "agent" && (
             <PermissionGuard feature="agent-dashboard" allowStaff>
-              <FourAgentsDashboard />
+              <FourAgentsDashboard onDateRangeChange={handleDateRangeChange} />
             </PermissionGuard>
           )}
           {activeTab === "daily-entries" && (
