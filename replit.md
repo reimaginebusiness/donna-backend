@@ -6,6 +6,16 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 29, 2025 - Complete Advance Payment System & UI Cleanup ✅
+- **"Advance" Category Removed**: Cleaned up Daily Entries category dropdown by removing "Advance" option
+  - Prevents confusion between regular cash entries and dedicated advance payment system
+  - Category dropdown now shows: Sales, COGS, Operating Expenses, Assets, Others
+  - Users must use dedicated Advance Payment interface for advance transactions
+- **Critical Bug Fixes**: Resolved three major issues affecting system usability
+  - **Date Dropdown Fixed**: Replaced problematic shadcn Calendar/Popover with native HTML date inputs
+  - **Export Error Resolved**: Fixed missing transfer_from column error by adding Transfer From/To fields
+  - **Delete Operations Working**: Confirmed delete endpoints operational for cash/credit entry removal
+
 ### July 29, 2025 - Advance Payment System Backend Infrastructure Complete ✅
 - **Complete Backend Implementation**: Comprehensive advance payment management system fully operational
   - **MongoDB Schema & Models**: Added AdvancePayment schema with all required fields (amount, category, settlement tracking, etc.)

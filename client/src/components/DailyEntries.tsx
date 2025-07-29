@@ -887,7 +887,6 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     <option value="COGS">COGS</option>
                     <option value="Operating Expenses">Operating Expenses</option>
                     <option value="Assets">Assets</option>
-                    <option value="Advance">Advance</option>
                     <option value="Others">Others</option>
                   </select>
                 </div>
