@@ -48,6 +48,19 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     queryKey: ["/api/credit-entries"],
   });
 
+  // Filter data by selected date range for consistent calculations with Four Agents
+  const filteredCashEntries = cashEntries.filter(entry => {
+    if (!entry.date) return false;
+    const entryDate = new Date(entry.date);
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+  });
+
+  const filteredCreditEntries = creditEntries.filter(entry => {
+    if (!entry.date) return false;
+    const entryDate = new Date(entry.date);
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+  });
+
   // Mutation for settling credit entries
   const settleCreditMutation = useMutation({
     mutationFn: async (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
@@ -86,11 +99,8 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     }
   });
 
-  // Calculate cash flow metrics based on selected date range
-  const filteredEntries = cashEntries.filter(entry => {
-    const entryDate = new Date(entry.date);
-    return entryDate >= dateRange.start && entryDate <= dateRange.end;
-  });
+  // Use the filtered entries for all calculations
+  const filteredEntries = filteredCashEntries;
 
   // Calculate cash flow metrics by payment method
   const calculateFlowByMethod = (entries: CashEntry[], type: "inflow" | "outflow") => {
@@ -212,9 +222,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const cashOutflow = outflow.total;
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Calculate receivables and payables from credit entries
+  // Calculate receivables and payables from filtered credit entries
   // Receivables: Sales category entries (money owed to us)
-  const receivables = creditEntries.filter(entry => 
+  const receivables = filteredCreditEntries.filter(entry => 
     entry.category === "Sales" && !entry.isSettled
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
@@ -244,7 +254,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   });
 
   // Payables: COGS, Operating Expenses, Assets, Others category entries (money we owe)
-  const payables = creditEntries.filter(entry => 
+  const payables = filteredCreditEntries.filter(entry => 
     ["COGS", "Operating Expenses", "Assets", "Others"].includes(entry.category) && !entry.isSettled
   ).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);

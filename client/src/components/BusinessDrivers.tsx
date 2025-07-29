@@ -180,6 +180,20 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     queryKey: ["/api/credit-entries"],
   });
 
+  // Fetch date-filtered business analytics to ensure consistency
+  const { data: businessAnalytics } = useQuery({
+    queryKey: ["/api/business-analytics", dateRange.start.toISOString(), dateRange.end.toISOString()],
+    queryFn: () => {
+      const params = new URLSearchParams({
+        start: dateRange.start.toISOString(),
+        end: dateRange.end.toISOString()
+      });
+      return fetch(`/api/business-analytics?${params}`, {
+        credentials: 'include'
+      }).then(res => res.json());
+    }
+  });
+
   const { data: inventory = [] } = useQuery<any[]>({
     queryKey: ["/api/inventory"],
   });
