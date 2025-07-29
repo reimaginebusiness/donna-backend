@@ -3,8 +3,8 @@ import { connectMongoDB } from './mongodb-connection';
 import { User } from './mongodb-models';
 import bcrypt from 'bcrypt';
 import type { 
-  User as UserType, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
-  InsertUser, InsertBusinessProfile, InsertInventoryItem, InsertTransaction, InsertCashEntry, InsertCreditEntry, InsertBusinessDriver, InsertLead
+  User as UserType, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, AdvancePayment, BusinessDriver, Lead,
+  InsertUser, InsertBusinessProfile, InsertInventoryItem, InsertTransaction, InsertCashEntry, InsertCreditEntry, InsertAdvancePayment, InsertBusinessDriver, InsertLead
 } from '@shared/schema';
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -672,7 +672,162 @@ export class MongoDBAdapter {
     return await this.mongoStorage.deleteLead(this.parseId(id));
   }
 
+  // Advance Payments
+  async getAdvancePayments(userId?: number): Promise<AdvancePayment[]> {
+    const advances = await this.mongoStorage.getAdvancePayments(userId ? this.parseId(userId) : undefined);
+    return advances.map((advance, index) => {
+      // Generate unique IDs by combining ObjectId hash with index to avoid collisions
+      const objectIdStr = advance._id.toString();
+      const hash = objectIdStr.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a; }, 0);
+      const uniqueId = Math.abs(hash) + index + 2000; // Add 2000 to ensure different range from other entities
+      
+      return {
+        id: uniqueId,
+        userId: parseInt(advance.userId.toString()),
+        businessProfileId: advance.businessProfileId ? parseInt(advance.businessProfileId.toString()) : null,
+        amount: parseFloat(advance.amount.toString()),
+        category: advance.category,
+        description: advance.description || null,
+        customerSupplier: advance.customerSupplier || null,
+        paymentMethod: advance.paymentMethod,
+        date: advance.date,
+        isSettled: advance.isSettled,
+        settlementDate: advance.settlementDate || null,
+        settlementAmount: advance.settlementAmount ? parseFloat(advance.settlementAmount.toString()) : null,
+        remainingAmount: advance.remainingAmount ? parseFloat(advance.remainingAmount.toString()) : null,
+        originalCashEntryId: advance.originalCashEntryId ? parseInt(advance.originalCashEntryId.toString()) : null,
+        createdAt: advance.createdAt
+      };
+    });
+  }
 
+  async getAdvancePayment(id: number): Promise<AdvancePayment | null> {
+    const advances = await this.mongoStorage.getAdvancePayments();
+    const frontendAdvances = await this.getAdvancePayments();
+    const frontendAdvance = frontendAdvances.find(a => a.id === id);
+    
+    if (!frontendAdvance) return null;
+    
+    const advance = advances.find(a => 
+      a.category === frontendAdvance.category &&
+      parseFloat(a.amount.toString()) === frontendAdvance.amount &&
+      a.date.getTime() === frontendAdvance.date.getTime()
+    );
+    
+    if (!advance) return null;
+    
+    return frontendAdvance;
+  }
+
+  async createAdvancePayment(advanceData: InsertAdvancePayment): Promise<AdvancePayment> {
+    const advance = await this.mongoStorage.createAdvancePayment(advanceData);
+    return {
+      id: parseInt(advance._id.toString()),
+      userId: parseInt(advance.userId.toString()),
+      businessProfileId: advance.businessProfileId ? parseInt(advance.businessProfileId.toString()) : null,
+      amount: parseFloat(advance.amount.toString()),
+      category: advance.category,
+      description: advance.description || null,
+      customerSupplier: advance.customerSupplier || null,
+      paymentMethod: advance.paymentMethod,
+      date: advance.date,
+      isSettled: advance.isSettled,
+      settlementDate: advance.settlementDate || null,
+      settlementAmount: advance.settlementAmount ? parseFloat(advance.settlementAmount.toString()) : null,
+      remainingAmount: advance.remainingAmount ? parseFloat(advance.remainingAmount.toString()) : null,
+      originalCashEntryId: advance.originalCashEntryId ? parseInt(advance.originalCashEntryId.toString()) : null,
+      createdAt: advance.createdAt
+    };
+  }
+
+  async updateAdvancePayment(id: number, updateData: Partial<InsertAdvancePayment>): Promise<AdvancePayment | null> {
+    const advances = await this.mongoStorage.getAdvancePayments();
+    const frontendAdvances = await this.getAdvancePayments();
+    const frontendAdvance = frontendAdvances.find(a => a.id === id);
+    
+    if (!frontendAdvance) return null;
+    
+    const advance = advances.find(a => 
+      a.category === frontendAdvance.category &&
+      parseFloat(a.amount.toString()) === frontendAdvance.amount
+    );
+    
+    if (!advance) return null;
+    
+    const updatedAdvance = await this.mongoStorage.updateAdvancePayment(advance._id.toString(), updateData);
+    if (!updatedAdvance) return null;
+    
+    return {
+      id: parseInt(updatedAdvance._id.toString()),
+      userId: parseInt(updatedAdvance.userId.toString()),
+      businessProfileId: updatedAdvance.businessProfileId ? parseInt(updatedAdvance.businessProfileId.toString()) : null,
+      amount: parseFloat(updatedAdvance.amount.toString()),
+      category: updatedAdvance.category,
+      description: updatedAdvance.description || null,
+      customerSupplier: updatedAdvance.customerSupplier || null,
+      paymentMethod: updatedAdvance.paymentMethod,
+      date: updatedAdvance.date,
+      isSettled: updatedAdvance.isSettled,
+      settlementDate: updatedAdvance.settlementDate || null,
+      settlementAmount: updatedAdvance.settlementAmount ? parseFloat(updatedAdvance.settlementAmount.toString()) : null,
+      remainingAmount: updatedAdvance.remainingAmount ? parseFloat(updatedAdvance.remainingAmount.toString()) : null,
+      originalCashEntryId: updatedAdvance.originalCashEntryId ? parseInt(updatedAdvance.originalCashEntryId.toString()) : null,
+      createdAt: updatedAdvance.createdAt
+    };
+  }
+
+  async deleteAdvancePayment(id: number): Promise<boolean> {
+    const advances = await this.mongoStorage.getAdvancePayments();
+    const frontendAdvances = await this.getAdvancePayments();
+    const frontendAdvance = frontendAdvances.find(a => a.id === id);
+    
+    if (!frontendAdvance) return false;
+    
+    const advance = advances.find(a => 
+      a.category === frontendAdvance.category &&
+      parseFloat(a.amount.toString()) === frontendAdvance.amount
+    );
+    
+    if (!advance) return false;
+    
+    return this.mongoStorage.deleteAdvancePayment(advance._id.toString());
+  }
+
+  async settleAdvancePayment(id: number, settlementData: { settlementDate: Date; settlementAmount: number; isSettled: boolean }): Promise<AdvancePayment | null> {
+    const advances = await this.mongoStorage.getAdvancePayments();
+    const frontendAdvances = await this.getAdvancePayments();
+    const frontendAdvance = frontendAdvances.find(a => a.id === id);
+    
+    if (!frontendAdvance) return null;
+    
+    const advance = advances.find(a => 
+      a.category === frontendAdvance.category &&
+      parseFloat(a.amount.toString()) === frontendAdvance.amount
+    );
+    
+    if (!advance) return null;
+    
+    const settledAdvance = await this.mongoStorage.settleAdvancePayment(advance._id.toString(), settlementData);
+    if (!settledAdvance) return null;
+    
+    return {
+      id: parseInt(settledAdvance._id.toString()),
+      userId: parseInt(settledAdvance.userId.toString()),
+      businessProfileId: settledAdvance.businessProfileId ? parseInt(settledAdvance.businessProfileId.toString()) : null,
+      amount: parseFloat(settledAdvance.amount.toString()),
+      category: settledAdvance.category,
+      description: settledAdvance.description || null,
+      customerSupplier: settledAdvance.customerSupplier || null,
+      paymentMethod: settledAdvance.paymentMethod,
+      date: settledAdvance.date,
+      isSettled: settledAdvance.isSettled,
+      settlementDate: settledAdvance.settlementDate || null,
+      settlementAmount: settledAdvance.settlementAmount ? parseFloat(settledAdvance.settlementAmount.toString()) : null,
+      remainingAmount: settledAdvance.remainingAmount ? parseFloat(settledAdvance.remainingAmount.toString()) : null,
+      originalCashEntryId: settledAdvance.originalCashEntryId ? parseInt(settledAdvance.originalCashEntryId.toString()) : null,
+      createdAt: settledAdvance.createdAt
+    };
+  }
 
   async getOnboardingProfiles(): Promise<any[]> {
     // Placeholder implementation

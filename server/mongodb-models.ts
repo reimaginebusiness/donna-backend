@@ -412,6 +412,51 @@ export const InventoryItem = mongoose.model<IInventoryItem>('InventoryItem', Inv
 export const Transaction = mongoose.model<ITransaction>('Transaction', TransactionSchema);
 export const CashEntry = mongoose.model<ICashEntry>('CashEntry', CashEntrySchema);
 export const CreditEntry = mongoose.model<ICreditEntry>('CreditEntry', CreditEntrySchema);
+
+// Advance Payment Interface
+export interface IAdvancePayment extends Document {
+  userId: string | Types.ObjectId;
+  businessProfileId?: Types.ObjectId;
+  amount: number;
+  category: string;
+  description?: string;
+  customerSupplier?: string;
+  paymentMethod: string;
+  date: Date;
+  isSettled: boolean;
+  settlementDate?: Date;
+  settlementAmount: number;
+  remainingAmount?: number;
+  originalCashEntryId?: Types.ObjectId;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+// Advance Payment Schema
+const AdvancePaymentSchema = new Schema<IAdvancePayment>({
+  userId: { type: Schema.Types.Mixed, required: true },
+  businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
+  amount: { type: Number, required: true },
+  category: { type: String, required: true },
+  description: String,
+  customerSupplier: String,
+  paymentMethod: { type: String, required: true },
+  date: { type: Date, required: true },
+  isSettled: { type: Boolean, default: false },
+  settlementDate: Date,
+  settlementAmount: { type: Number, default: 0 },
+  remainingAmount: Number,
+  originalCashEntryId: { type: Schema.Types.ObjectId, ref: 'CashEntry' }
+}, {
+  timestamps: true
+});
+
+AdvancePaymentSchema.index({ userId: 1 });
+AdvancePaymentSchema.index({ date: 1 });
+AdvancePaymentSchema.index({ isSettled: 1 });
+
+export const AdvancePayment = mongoose.model<IAdvancePayment>('AdvancePayment', AdvancePaymentSchema);
+
 export const BusinessDriver = mongoose.model<IBusinessDriver>('BusinessDriver', BusinessDriverSchema);
 export const Lead = mongoose.model<ILead>('Lead', LeadSchema);
 

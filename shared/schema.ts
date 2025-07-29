@@ -81,6 +81,26 @@ export const creditEntries = pgTable("credit_entries", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// New table for advance payments
+export const advancePayments = pgTable("advance_payments", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  userId: text("user_id").references(() => users.id),
+  businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  category: text("category").notNull(), // Category for the advance payment
+  description: text("description"),
+  customerSupplier: text("customer_supplier"), // Who the advance was paid to
+  paymentMethod: text("payment_method").notNull(),
+  date: timestamp("date").notNull(), // Date when advance was paid
+  isSettled: boolean("is_settled").notNull().default(false),
+  settlementDate: timestamp("settlement_date"), // Date when advance was settled/used
+  settlementAmount: decimal("settlement_amount", { precision: 10, scale: 2 }).default("0"),
+  remainingAmount: decimal("remaining_amount", { precision: 10, scale: 2 }),
+  // Link to the cash entry that was created when advance was paid
+  originalCashEntryId: integer("original_cash_entry_id").references(() => cashEntries.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Users table for authentication and role management
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -267,6 +287,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   transactions: many(transactions),
   cashEntries: many(cashEntries),
   creditEntries: many(creditEntries),
+  advancePayments: many(advancePayments),
   businessDrivers: many(businessDrivers),
 }));
 
@@ -279,6 +300,7 @@ export const businessProfilesRelations = relations(businessProfiles, ({ one, man
   transactions: many(transactions),
   cashEntries: many(cashEntries),
   creditEntries: many(creditEntries),
+  advancePayments: many(advancePayments),
   businessDrivers: many(businessDrivers),
 }));
 
@@ -343,6 +365,22 @@ export const businessDriversRelations = relations(businessDrivers, ({ one }) => 
   businessProfile: one(businessProfiles, {
     fields: [businessDrivers.businessProfileId],
     references: [businessProfiles.id],
+  }),
+}));
+
+// Add advance payment relations
+export const advancePaymentsRelations = relations(advancePayments, ({ one }) => ({
+  user: one(users, {
+    fields: [advancePayments.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [advancePayments.businessProfileId],
+    references: [businessProfiles.id],
+  }),
+  originalCashEntry: one(cashEntries, {
+    fields: [advancePayments.originalCashEntryId],
+    references: [cashEntries.id],
   }),
 }));
 
@@ -461,6 +499,25 @@ export const insertCreditEntrySchema = z.object({
   quantity: z.string().optional(),
 });
 
+export const insertAdvancePaymentSchema = z.object({
+  amount: z.string().transform(val => parseFloat(val) || 0),
+  category: z.string().min(1, "Category is required"),
+  description: z.string().optional(),
+  customerSupplier: z.string().optional(),
+  paymentMethod: z.string().min(1, "Payment method is required"),
+  date: z.union([
+    z.date(),
+    z.string().transform(val => new Date(val))
+  ]),
+  isSettled: z.boolean().default(false),
+  settlementDate: z.union([
+    z.date(),
+    z.string().transform(val => new Date(val))
+  ]).optional(),
+  settlementAmount: z.string().optional(),
+  remainingAmount: z.string().optional(),
+});
+
 export const insertBusinessDriverSchema = z.object({
   date: z.string().transform(val => new Date(val)),
   newCustomers: z.number().int().optional(),
@@ -485,6 +542,7 @@ export type InventoryItem = typeof inventoryItems.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type CashEntry = typeof cashEntries.$inferSelect;
 export type CreditEntry = typeof creditEntries.$inferSelect;
+export type AdvancePayment = typeof advancePayments.$inferSelect;
 export type BusinessDriver = typeof businessDrivers.$inferSelect;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -493,6 +551,7 @@ export type InsertInventoryItem = z.infer<typeof insertInventoryItemSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type InsertCashEntry = z.infer<typeof insertCashEntrySchema>;
 export type InsertCreditEntry = z.infer<typeof insertCreditEntrySchema>;
+export type InsertAdvancePayment = z.infer<typeof insertAdvancePaymentSchema>;
 export type InsertBusinessDriver = z.infer<typeof insertBusinessDriverSchema>;
 
 // CRM Types

@@ -11,7 +11,7 @@ import { businessAnalytics } from "./business-analytics";
 import { generateAllGenerativeInsights, generatePatternInsights, generatePredictiveScenarios, generateStrategicHypotheses, generateCrossFunctionalSynthesis, generateOpportunityInsights, type GenerativeInsight } from "./generative-insights";
 import { generateIntelligentKPIs, generateDynamicDashboard, type GeneratedKPI, type GeneratedDashboard } from "./generative-dashboards";
 import { exportCashFlowReport, exportInventoryReport, exportCreditReport, exportBusinessReport } from "./exports";
-import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertBusinessDriverSchema } from "@shared/schema";
+import { insertInventoryItemSchema, insertTransactionSchema, insertCashEntrySchema, insertCreditEntrySchema, insertAdvancePaymentSchema, insertBusinessDriverSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -572,6 +572,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete credit entry" });
+    }
+  });
+
+  // Advance Payments Routes
+  app.get("/api/advance-payments", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      const advances = await storage.getAdvancePayments(userId);
+      res.json(advances);
+    } catch (error) {
+      console.error("Error fetching advance payments:", error);
+      res.status(500).json({ error: "Failed to fetch advance payments" });
+    }
+  });
+
+  app.post("/api/advance-payments", requireAuth, async (req, res) => {
+    try {
+      const entryData = {
+        ...req.body,
+        userId: (req as any).user.id
+      };
+      console.log("Creating advance payment:", entryData);
+      const entry = insertAdvancePaymentSchema.parse(entryData);
+      const newEntry = await storage.createAdvancePayment(entry);
+
+      // Also create a cash entry for the outflow (impacts cash pulse immediately)
+      await storage.createCashEntry({
+        type: "outflow",
+        amount: parseFloat(entry.amount.toString()),
+        category: "Advance",
+        description: `Advance payment: ${entry.description || 'No description'}`,
+        paymentMethod: entry.paymentMethod,
+        customerSupplier: entry.customerSupplier,
+        tag: "advance-payment",
+        date: entry.date,
+        userId: (req as any).user.id,
+        businessProfileId: null
+      });
+
+      res.status(201).json(newEntry);
+    } catch (error) {
+      console.error("Advance payment creation error:", error);
+      if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", error.errors);
+        return res.status(400).json({ message: "Invalid advance payment data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create advance payment" });
+    }
+  });
+
+  app.post("/api/advance-payments/:id/settle", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { settlementDate, settlementAmount, category } = req.body;
+      
+      // Update advance payment with settlement info
+      const advance = await storage.settleAdvancePayment(id, {
+        settlementDate: new Date(settlementDate),
+        settlementAmount: parseFloat(settlementAmount),
+        isSettled: true // Mark as settled when user settles
+      });
+
+      // Create profit lens entry for the actual expense (impacts profit lens now)
+      await storage.createCashEntry({
+        type: "outflow",
+        amount: parseFloat(settlementAmount),
+        category: category || "Operating Expenses",
+        description: `Advance settlement: ${advance?.description || 'Advance payment settled'}`,
+        paymentMethod: "None", // Already paid via advance
+        tag: "advance-settlement",
+        date: new Date(settlementDate),
+        userId: (req as any).user.id,
+        businessProfileId: null
+      });
+
+      res.json(advance);
+    } catch (error) {
+      console.error("Error settling advance payment:", error);
+      res.status(500).json({ error: "Failed to settle advance payment" });
+    }
+  });
+
+  app.delete("/api/advance-payments/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteAdvancePayment(id);
+      if (!success) {
+        return res.status(404).json({ message: "Advance payment not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete advance payment" });
     }
   });
 

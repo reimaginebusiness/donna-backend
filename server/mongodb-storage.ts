@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 import {
-  User, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, BusinessDriver, Lead,
-  IUser, IBusinessProfile, IInventoryItem, ITransaction, ICashEntry, ICreditEntry, IBusinessDriver, ILead, IClient
+  User, BusinessProfile, InventoryItem, Transaction, CashEntry, CreditEntry, AdvancePayment, BusinessDriver, Lead,
+  IUser, IBusinessProfile, IInventoryItem, ITransaction, ICashEntry, ICreditEntry, IAdvancePayment, IBusinessDriver, ILead, IClient
 } from './mongodb-models';
 import { connectMongoDB } from './mongodb-connection';
 import bcrypt from 'bcrypt';
@@ -588,6 +588,89 @@ export class MongoDBStorage {
   async deleteBusinessDriver(id: string): Promise<boolean> {
     const result = await BusinessDriver.findByIdAndDelete(id);
     return !!result;
+  }
+
+  // Advance Payment Management
+  async getAdvancePayments(userId?: string): Promise<IAdvancePayment[]> {
+    let filter = {};
+    if (userId) {
+      if (Types.ObjectId.isValid(userId)) {
+        filter = { userId: new Types.ObjectId(userId) };
+      } else if (/^\d+$/.test(userId)) {
+        // Handle legacy numeric user IDs
+        const allAdvances = await AdvancePayment.find().sort({ date: -1, createdAt: -1 });
+        return allAdvances.filter(advance => {
+          const advanceUserId = advance.userId.toString();
+          return advanceUserId === userId || advanceUserId.startsWith(userId) || parseInt(advanceUserId) === parseInt(userId);
+        });
+      }
+    }
+    return AdvancePayment.find(filter).sort({ date: -1, createdAt: -1 });
+  }
+
+  async getAdvancePayment(id: string): Promise<IAdvancePayment | null> {
+    return AdvancePayment.findById(id);
+  }
+
+  async createAdvancePayment(advanceData: any): Promise<IAdvancePayment> {
+    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    let userIdValue;
+    if (typeof advanceData.userId === 'number') {
+      userIdValue = advanceData.userId.toString();
+    } else if (Types.ObjectId.isValid(advanceData.userId)) {
+      userIdValue = new Types.ObjectId(advanceData.userId);
+    } else {
+      userIdValue = advanceData.userId;
+    }
+
+    const advance = new AdvancePayment({
+      ...advanceData,
+      userId: userIdValue,
+      businessProfileId: advanceData.businessProfileId ? new Types.ObjectId(advanceData.businessProfileId) : undefined,
+      amount: parseFloat(advanceData.amount),
+      settlementAmount: advanceData.settlementAmount ? parseFloat(advanceData.settlementAmount) : 0,
+      remainingAmount: advanceData.remainingAmount ? parseFloat(advanceData.remainingAmount) : parseFloat(advanceData.amount),
+      date: new Date(advanceData.date),
+      settlementDate: advanceData.settlementDate ? new Date(advanceData.settlementDate) : undefined
+    });
+    return advance.save();
+  }
+
+  async updateAdvancePayment(id: string, updateData: any): Promise<IAdvancePayment | null> {
+    const processedData = {
+      ...updateData,
+      amount: updateData.amount ? parseFloat(updateData.amount) : undefined,
+      settlementAmount: updateData.settlementAmount ? parseFloat(updateData.settlementAmount) : undefined,
+      remainingAmount: updateData.remainingAmount ? parseFloat(updateData.remainingAmount) : undefined,
+      date: updateData.date ? new Date(updateData.date) : undefined,
+      settlementDate: updateData.settlementDate ? new Date(updateData.settlementDate) : undefined
+    };
+    
+    return AdvancePayment.findByIdAndUpdate(id, processedData, { new: true, runValidators: true });
+  }
+
+  async deleteAdvancePayment(id: string): Promise<boolean> {
+    const result = await AdvancePayment.findByIdAndDelete(id);
+    return !!result;
+  }
+
+  async settleAdvancePayment(id: string, settlementData: {
+    settlementDate: Date;
+    settlementAmount: number;
+    isSettled: boolean;
+  }): Promise<IAdvancePayment | null> {
+    const advance = await AdvancePayment.findById(id);
+    if (!advance) return null;
+
+    const currentRemaining = advance.remainingAmount || advance.amount;
+    const newRemainingAmount = currentRemaining - settlementData.settlementAmount;
+
+    return AdvancePayment.findByIdAndUpdate(id, {
+      settlementDate: settlementData.settlementDate,
+      settlementAmount: (advance.settlementAmount || 0) + settlementData.settlementAmount,
+      remainingAmount: Math.max(0, newRemainingAmount),
+      isSettled: settlementData.isSettled || newRemainingAmount <= 0
+    }, { new: true, runValidators: true });
   }
 
   // CRM - Leads

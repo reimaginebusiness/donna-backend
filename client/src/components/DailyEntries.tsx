@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertCashEntrySchema, insertTransactionSchema, insertCreditEntrySchema, type InsertCashEntry, type InsertTransaction, type InsertCreditEntry, type CashEntry, type Transaction, type CreditEntry, type InventoryItem } from "@shared/schema";
+import { insertCashEntrySchema, insertTransactionSchema, insertCreditEntrySchema, insertAdvancePaymentSchema, type InsertCashEntry, type InsertTransaction, type InsertCreditEntry, type InsertAdvancePayment, type CashEntry, type Transaction, type CreditEntry, type AdvancePayment, type InventoryItem } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -543,8 +543,38 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
     createCreditEntryMutation.mutate(data);
   };
 
+  // Advance Payment mutation
+  const createAdvancePaymentMutation = useMutation({
+    mutationFn: async (data: InsertAdvancePayment) => {
+      const response = await apiRequest("/api/advance-payments", {
+        method: "POST",
+        body: data,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/advance-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] }); // Refresh cash flow
+      financialForm.reset();
+      toast({
+        title: "Success",
+        description: "Advance payment recorded successfully",
+      });
+    },
+    onError: (error) => {
+      console.error("Advance payment error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to record advance payment",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Handle credit entry submission with unified form
   const handleUnifiedSubmit = (data: any) => {
+    const category = data.category;
+    
     if (entryType === "credit") {
       // Convert financial form data to credit entry format
       const creditData: InsertCreditEntry = {
@@ -557,6 +587,19 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
         isSettled: false,
       };
       onCreditSubmit(creditData);
+    } else if (category === "Advance") {
+      // Handle advance payment - impacts cash flow but not profit lens until settled
+      const advanceData: InsertAdvancePayment = {
+        amount: data.amount,
+        category: data.category,
+        description: data.description,
+        customerSupplier: data.customerSupplier || "",
+        paymentMethod: data.paymentMethod,
+        date: data.date,
+        isSettled: false,
+        remainingAmount: data.amount,
+      };
+      createAdvancePaymentMutation.mutate(advanceData);
     } else {
       onFinancialSubmit(data);
     }
@@ -840,6 +883,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                     <option value="COGS">COGS</option>
                     <option value="Operating Expenses">Operating Expenses</option>
                     <option value="Assets">Assets</option>
+                    <option value="Advance">Advance</option>
                     <option value="Others">Others</option>
                   </select>
                 </div>
