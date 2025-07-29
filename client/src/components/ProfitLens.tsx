@@ -22,9 +22,16 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   // Initialize with current month to match DateRangeSelector "This Month"
   const [dateRange, setDateRange] = useState<DateRange>(() => {
     const now = new Date();
-    // Set time to start of day in UTC to avoid timezone issues
-    const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0));
-    const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999));
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    
+    // July 1st, 2025 00:00:00 UTC
+    const start = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
+    
+    // July 31st, 2025 23:59:59 UTC (get last day of July)
+    const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const end = new Date(Date.UTC(year, month, lastDayOfMonth, 23, 59, 59, 999));
+    
     return { start, end };
   });
 
