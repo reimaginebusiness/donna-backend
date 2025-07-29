@@ -205,18 +205,20 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                       <p className="text-sm text-orange-600 italic">No COGS entries for this period</p>
                     ) : (
                       cogsEntries.map((entry, index) => (
-                        <div key={index} className="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-orange-100">
-                          <div className="flex-1 min-w-0 pr-3">
+                        <div key={index} className="flex items-center py-2 px-3 bg-white rounded-lg border border-orange-100 gap-3">
+                          <div className="flex-1 min-w-0 overflow-hidden">
                             <p className="text-sm font-medium text-slate-900 truncate">
                               {entry.description || 'Stock purchase'}
                             </p>
-                            <p className="text-xs text-orange-600">
+                            <p className="text-xs text-orange-600 truncate">
                               {format(new Date(entry.date), 'MMM dd, yyyy')}
                             </p>
                           </div>
-                          <p className="text-sm font-bold text-orange-900 flex-shrink-0">
-                            {formatCurrency(entry.amount)}
-                          </p>
+                          <div className="flex-shrink-0">
+                            <p className="text-sm font-bold text-orange-900 whitespace-nowrap">
+                              {formatCurrency(entry.amount)}
+                            </p>
+                          </div>
                         </div>
                       ))
                     )}
@@ -255,18 +257,20 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                       <p className="text-sm text-red-600 italic">No other expenses for this period</p>
                     ) : (
                       otherExpenses.map((entry, index) => (
-                        <div key={index} className="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-red-100">
-                          <div className="flex-1 min-w-0 pr-3">
+                        <div key={index} className="flex items-center py-2 px-3 bg-white rounded-lg border border-red-100 gap-3">
+                          <div className="flex-1 min-w-0 overflow-hidden">
                             <p className="text-sm font-medium text-slate-900 truncate">
                               {entry.description || entry.category}
                             </p>
-                            <p className="text-xs text-red-600">
+                            <p className="text-xs text-red-600 truncate">
                               {format(new Date(entry.date), 'MMM dd, yyyy')}
                             </p>
                           </div>
-                          <p className="text-sm font-bold text-red-900 flex-shrink-0">
-                            {formatCurrency(entry.amount)}
-                          </p>
+                          <div className="flex-shrink-0">
+                            <p className="text-sm font-bold text-red-900 whitespace-nowrap">
+                              {formatCurrency(entry.amount)}
+                            </p>
+                          </div>
                         </div>
                       ))
                     )}
@@ -303,18 +307,20 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                       <p className="text-sm text-green-600 italic">No sales entries for this period</p>
                     ) : (
                       salesEntries.map((entry, index) => (
-                        <div key={index} className="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-green-100">
-                          <div className="flex-1 min-w-0 pr-3">
+                        <div key={index} className="flex items-center py-2 px-3 bg-white rounded-lg border border-green-100 gap-3">
+                          <div className="flex-1 min-w-0 overflow-hidden">
                             <p className="text-sm font-medium text-slate-900 truncate">
                               {entry.description || 'Sales transaction'}
                             </p>
-                            <p className="text-xs text-green-600">
+                            <p className="text-xs text-green-600 truncate">
                               {format(new Date(entry.date), 'MMM dd, yyyy')}
                             </p>
                           </div>
-                          <p className="text-sm font-bold text-green-900 flex-shrink-0">
-                            {formatCurrency(entry.amount)}
-                          </p>
+                          <div className="flex-shrink-0">
+                            <p className="text-sm font-bold text-green-900 whitespace-nowrap">
+                              {formatCurrency(entry.amount)}
+                            </p>
+                          </div>
                         </div>
                       ))
                     )}
