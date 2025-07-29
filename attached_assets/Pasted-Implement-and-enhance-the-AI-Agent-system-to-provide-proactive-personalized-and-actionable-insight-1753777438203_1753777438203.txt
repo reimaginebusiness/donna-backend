@@ -1,0 +1,77 @@
+Implement and enhance the AI Agent system to provide proactive, personalized, and actionable insights with a supportive, "parental" tone, leveraging real-time business data.
+
+Key Requirements:
+
+AI Agent Core Logic:
+
+Data Integration: All agents (Cash Flow Guardian, Profit Maximizer, Sales Coach, Efficiency Orchestrator) must have robust access to and analyze real-time data from the following Donna modules: Cash Pulse, Stock Tracker, Profit Lens, and Business Drivers. Data analysis must be dynamic and based on the user's selected time period.
+
+Tone Integration: All agent communications (notifications, reminders, insights, compliments) must adhere to a "parental, supportive, complimentary, and encouraging" tone.
+
+App Notifications (Proactive Concerns):
+
+Trigger Mechanism: Implement a system where agents continuously monitor the incoming data from their respective sources. When specific pre-defined thresholds or anomalous patterns are detected (e.g., cash balance drops below X, sales conversion rate falls below Y%), an app notification should be generated.
+
+Notification Content: These notifications should be brief, direct, and concern-focused using the defined parental tone.
+
+Examples:
+
+"Heads up! Your cash balance is projected to dip below your safety threshold in the next 7 days. Time to review upcoming expenses."
+
+"Concern: Your gross profit margin for Product XYZ has dropped by 5% this quarter. Let's investigate why."
+
+"Alert: Repeat customer purchases are lower this month than average. It might be time for a re-engagement strategy."
+
+"Warning: Your operating expenses for [Specific Category] are significantly higher than planned this month. Let's review."
+
+Display: These should appear as concise, clickable notifications within the main "Your Business Helper" dashboard, possibly under the "Needs Attention" counter.
+
+Enhanced Actionable Insights (In Agent Tabs):
+
+Trigger: When a user navigates to a specific Agent's dedicated tab (e.g., clicks on "Money Helper," "Profit Coach," etc.), deeper insights related to that agent's domain should be displayed.
+
+Insight Depth: Insights must go beyond simple alerts. They should explain "why" a situation is occurring and propose concrete "what to do about it" actions, embodying the CFO-like strategic guidance.
+
+Actionability: Each insight card should ideally include one or more "Quick Actions" (buttons) that allow the user to immediately act on the insight (e.g., "View Inventory," "Review Expenses," "Go to Marketing Plan").
+
+Parental Tone: Ensure the insights are phrased with the defined supportive, guiding, and complimentary parental tone.
+
+Agent-Specific Logic & Examples:
+
+Cash Flow Guardian:
+
+Focus: Liquidity, cash runway, managing inflows/outflows, receivables.
+
+Concerns: Low cash balance, unexpected large outflows, impending bills exceeding current cash.
+
+Insights: Guidance on optimizing cash flow, managing short-term liquidity, accelerating payments, or creating cash reserves.
+
+Profit Maximizer:
+
+Focus: Gross and net profit margins, cost of goods sold (COGS), pricing strategies, identifying profitable products/services.
+
+Concerns: Declining profit margins on specific items, rising COGS, underperforming high-margin services, budget overruns.
+
+Insights: Strategic advice on pricing adjustments, cost reduction, sales mix optimization, or identifying new profit centers.
+
+Sales Coach:
+
+Focus: Sales conversion rates, lead management, customer acquisition, customer retention, sales trends.
+
+Concerns: Drop in conversion rates, stagnant sales, decreased customer retention, unaddressed leads.
+
+Insights: Advice on improving lead follow-up, re-engagement strategies for dormant customers, optimizing sales funnels, or exploring new sales channels.
+
+Efficiency Orchestrator:
+
+Focus: Inventory management, operational costs, workflow optimization, resource utilization.
+
+Concerns: Low stock levels requiring reorder, excessive inventory carrying costs, unusually high operational expenses, identified workflow bottlenecks.
+
+Insights: Guidance on inventory optimization (e.g., JIT), identifying cost-saving opportunities in operations, streamlining business processes, or improving resource allocation.
+
+UI/UX Integration (High-Level):
+
+Ensure the "Your Business Helper" section effectively displays "New Tips," "Tasks Done," and "Needs Attention" counts, acting as a summary of agent activity.
+
+The dedicated Agent tabs should clearly present the actionable insights in a readable, well-structured format (e.g., clear cards with actions).
