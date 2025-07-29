@@ -168,25 +168,24 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     onDateRangeChange?.(dateRange);
   }, [dateRange, onDateRangeChange]);
 
-  // Fetch business drivers
+  // Fetch business drivers and financial data
   const { data: allBusinessDrivers = [] } = useQuery<BusinessDriver[]>({
     queryKey: ["/api/business-drivers"],
   });
 
-  // Fetch real financial data from other components
-  const { data: cashEntries = [] } = useQuery({
+  const { data: cashEntries = [] } = useQuery<any[]>({
     queryKey: ["/api/cash-entries"],
   });
 
-  const { data: creditEntries = [] } = useQuery({
+  const { data: creditEntries = [] } = useQuery<any[]>({
     queryKey: ["/api/credit-entries"],
   });
 
-  const { data: inventory = [] } = useQuery({
+  const { data: inventory = [] } = useQuery<any[]>({
     queryKey: ["/api/inventory"],
   });
 
-  const { data: transactions = [] } = useQuery({
+  const { data: transactions = [] } = useQuery<any[]>({
     queryKey: ["/api/transactions"],
   });
 
@@ -273,7 +272,7 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
 
   const handleSubmitEntry = async () => {
     const entryData: InsertBusinessDriver = {
-      date: selectedDate.toISOString(),
+      date: selectedDate,
       newCustomers: metricValues.new_customers ? parseInt(metricValues.new_customers) || 0 : 0,
       returningCustomers: metricValues.returning_customers ? parseInt(metricValues.returning_customers) || 0 : 0,
       totalOrders: metricValues.orders_processed ? parseInt(metricValues.orders_processed) || 0 : 0,
@@ -519,12 +518,12 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       switch (metricId) {
         case "sales":
         case "revenue":
-          current = currentData.sales;
+          current = currentData.totalSales;
           previous = prevTotalSales;
           break;
         case "profit_margin":
         case "net_profit_margin":
-          current = currentData.net_profit_margin;
+          current = currentData.netProfitMargin;
           // Calculate previous net profit margin - match ProfitLens logic
           const prevCOGS = previousCashEntries
             .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'COGS/COS'))
@@ -547,7 +546,7 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
           break;
         case "cash_flow":
         case "net_cash_flow":
-          current = currentData.net_cash_flow;
+          current = currentData.operatingCashFlow;
           const prevInflows = previousCashEntries
             .filter(entry => entry.type === 'inflow')
             .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
@@ -949,12 +948,12 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       )}
 
       {/* Trends Tab */}
-      {activeTab === "trends" && cashEntries && creditEntries && inventory && transactions && (
+      {activeTab === "trends" && (
         <TrendAnalysis 
-          cashEntries={cashEntries}
-          creditEntries={creditEntries}
-          inventory={inventory}
-          transactions={transactions}
+          cashEntries={cashEntries || []}
+          creditEntries={creditEntries || []}
+          inventory={inventory || []}
+          transactions={transactions || []}
         />
       )}
     </div>
