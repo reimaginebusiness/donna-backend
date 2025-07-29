@@ -27,7 +27,9 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
         const now = new Date();
         // Set time to start of day in UTC to avoid timezone issues
         const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0));
-        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999));
+        // Get last day of current month: use new Date(year, month+1, 0) to get last day
+        const lastDay = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0)).getUTCDate();
+        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), lastDay, 23, 59, 59, 999));
         return { start, end };
       }
     },
@@ -37,8 +39,9 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
         const now = new Date();
         // Set time to start of day in UTC to avoid timezone issues
         const start = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0));
-        // Get last day of previous month: day 0 of current month gives last day of previous month
-        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999));
+        // Get last day of previous month: use new Date(year, month, 0) to get last day of previous month
+        const lastDay = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 0)).getUTCDate();
+        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, lastDay, 23, 59, 59, 999));
         return { start, end };
       }
     },
