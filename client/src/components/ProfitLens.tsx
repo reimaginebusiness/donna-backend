@@ -160,20 +160,20 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
       </div>
 
       {/* Financial Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((metric, index) => (
-          <div key={index} className="bg-blue-50 rounded-lg p-4 text-center border border-blue-200">
-            <div className={`text-2xl font-bold ${metric.color}`}>{metric.value}</div>
-            <div className="text-sm text-blue-600">{metric.label}</div>
+          <div key={index} className="bg-blue-50 rounded-lg p-3 sm:p-4 text-center border border-blue-200">
+            <div className={`text-lg sm:text-2xl font-bold ${metric.color}`}>{metric.value}</div>
+            <div className="text-xs sm:text-sm text-blue-600">{metric.label}</div>
           </div>
         ))}
       </div>
 
       {/* Expense Breakdown by Category */}
       <div className="mt-6 mb-6">
-        <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-6">Top Expense Breakdown</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-white border rounded-lg p-4 sm:p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4 sm:mb-6">Top Expense Breakdown</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             
             {/* Top 5 COGS */}
             {(() => {
@@ -191,13 +191,13 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
               const cogsTotal = cogsEntries.reduce((sum, entry) => sum + entry.amount, 0);
               
               return (
-                <div className="bg-orange-50 p-5 rounded-xl border border-orange-200">
+                <div className="bg-orange-50 p-4 sm:p-5 rounded-xl border border-orange-200">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h4 className="text-lg font-semibold text-orange-800">Cost of Goods Sold</h4>
-                      <p className="text-2xl font-bold text-orange-900 mt-1">{formatCurrency(cogsTotal)}</p>
+                      <h4 className="text-base sm:text-lg font-semibold text-orange-800">Cost of Goods Sold</h4>
+                      <p className="text-xl sm:text-2xl font-bold text-orange-900 mt-1">{formatCurrency(cogsTotal)}</p>
                     </div>
-                    <Package className="h-8 w-8 text-orange-600" />
+                    <Package className="h-6 w-6 sm:h-8 sm:w-8 text-orange-600" />
                   </div>
                   <div className="space-y-3">
                     <p className="text-sm font-medium text-orange-700 border-b border-orange-200 pb-2">Top 5 COGS Items:</p>
@@ -205,19 +205,19 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                       <p className="text-sm text-orange-600 italic">No COGS entries for this period</p>
                     ) : (
                       cogsEntries.map((entry, index) => (
-                        <div key={index} className="flex items-center py-2 px-3 bg-white rounded-lg border border-orange-100">
-                          <div className="flex-1 min-w-0 pr-3">
-                            <p className="text-sm font-medium text-slate-900 truncate max-w-full">
-                              {(entry.description || 'Stock purchase').length > 25 
-                                ? `${(entry.description || 'Stock purchase').substring(0, 25)}...` 
+                        <div key={index} className="flex items-center py-2 px-2 sm:px-3 bg-white rounded-lg border border-orange-100">
+                          <div className="flex-1 min-w-0 pr-2 sm:pr-3">
+                            <p className="text-xs sm:text-sm font-medium text-slate-900 truncate max-w-full">
+                              {(entry.description || 'Stock purchase').length > 20
+                                ? `${(entry.description || 'Stock purchase').substring(0, 20)}...` 
                                 : (entry.description || 'Stock purchase')}
                             </p>
                             <p className="text-xs text-orange-600">
-                              {format(new Date(entry.date), 'MMM dd, yyyy')}
+                              {format(new Date(entry.date), 'MMM dd')}
                             </p>
                           </div>
-                          <div className="w-20 text-right flex-shrink-0">
-                            <p className="text-sm font-bold text-orange-900">
+                          <div className="text-right flex-shrink-0">
+                            <p className="text-xs sm:text-sm font-bold text-orange-900">
                               {formatCurrency(entry.amount)}
                             </p>
                           </div>

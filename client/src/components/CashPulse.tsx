@@ -365,14 +365,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                       {item.invoice} • Due: {item.dueDate}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-slate-900">{formatCurrency(item.amount)}</p>
+                  <div className="text-right flex flex-col items-end gap-1">
+                    <p className="font-bold text-slate-900 text-sm sm:text-base">{formatCurrency(item.amount)}</p>
                     <Button 
                       variant="ghost" 
                       size="sm"
                       onClick={() => handleOpenSettlement(item.creditEntry)}
                       disabled={settleCreditMutation.isPending}
-                      className="text-sm text-green-600 hover:text-green-800"
+                      className="text-xs sm:text-sm text-green-600 hover:text-green-800 px-2 py-1 h-auto min-h-0"
                     >
                       {settleCreditMutation.isPending ? "Processing..." : "Mark as paid"}
                     </Button>
@@ -400,14 +400,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                       {item.bill} • Due: {item.dueDate}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-slate-900">{formatCurrency(item.amount)}</p>
+                  <div className="text-right flex flex-col items-end gap-1">
+                    <p className="font-bold text-slate-900 text-sm sm:text-base">{formatCurrency(item.amount)}</p>
                     <Button 
                       variant="ghost" 
                       size="sm"
                       onClick={() => handleOpenSettlement(item.creditEntry)}
                       disabled={settleCreditMutation.isPending}
-                      className="text-sm text-red-600 hover:text-red-800"
+                      className="text-xs sm:text-sm text-red-600 hover:text-red-800 px-2 py-1 h-auto min-h-0"
                     >
                       {settleCreditMutation.isPending ? "Processing..." : "Pay Now"}
                     </Button>
@@ -432,15 +432,15 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                 <span className="text-sm font-medium text-green-700">Cash Deposited</span>
-                <span className="text-lg font-bold text-green-900">{formatCurrency(cashBankBalances.cashDeposited)}</span>
+                <span className="text-base sm:text-lg font-bold text-green-900">{formatCurrency(cashBankBalances.cashDeposited)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
                 <span className="text-sm font-medium text-red-700">Cash Withdrawn</span>
-                <span className="text-lg font-bold text-red-900">{formatCurrency(cashBankBalances.cashWithdrawn)}</span>
+                <span className="text-base sm:text-lg font-bold text-red-900">{formatCurrency(cashBankBalances.cashWithdrawn)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
                 <span className="text-sm font-medium text-slate-700">Cash Balance</span>
-                <span className={`text-lg font-bold ${cashBankBalances.cashBalance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                <span className={`text-base sm:text-lg font-bold ${cashBankBalances.cashBalance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                   {cashBankBalances.cashBalance >= 0 ? '+' : ''}{formatCurrency(cashBankBalances.cashBalance)}
                 </span>
               </div>
@@ -464,15 +464,15 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                 <span className="text-sm font-medium text-green-700">Bank Deposited</span>
-                <span className="text-lg font-bold text-green-900">{formatCurrency(cashBankBalances.bankDeposited)}</span>
+                <span className="text-base sm:text-lg font-bold text-green-900">{formatCurrency(cashBankBalances.bankDeposited)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
                 <span className="text-sm font-medium text-red-700">Bank Withdrawn</span>
-                <span className="text-lg font-bold text-red-900">{formatCurrency(cashBankBalances.bankWithdrawn)}</span>
+                <span className="text-base sm:text-lg font-bold text-red-900">{formatCurrency(cashBankBalances.bankWithdrawn)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
                 <span className="text-sm font-medium text-slate-700">Bank Balance</span>
-                <span className={`text-lg font-bold ${cashBankBalances.bankBalance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                <span className={`text-base sm:text-lg font-bold ${cashBankBalances.bankBalance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                   {cashBankBalances.bankBalance >= 0 ? '+' : ''}{formatCurrency(cashBankBalances.bankBalance)}
                 </span>
               </div>
@@ -492,9 +492,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         {/* Summary Row */}
         {(inflow.other > 0 || outflow.other > 0) && (
           <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
               <span className="text-sm font-medium text-amber-700">Other Payment Methods</span>
-              <div className="flex gap-4 text-sm">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-sm">
                 <span className="text-green-700">Inflow: {formatCurrency(inflow.other)}</span>
                 <span className="text-red-700">Outflow: {formatCurrency(outflow.other)}</span>
                 <span className="font-bold text-amber-800">
