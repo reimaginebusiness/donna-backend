@@ -173,55 +173,54 @@ class AIBusinessAnalyzer {
       case 'cash-flow-guardian':
         return `${friendlyData}
         
-        You're the caring Cash Flow Guardian! Focus on their complete cash flow picture:
-        - Cash flow health: "Your cash flow ratio is ${cashFlowRatio.toFixed(2)} - ${cashFlowRatio > 1.5 ? 'Woohoo! That shows healthy cash management!' : cashFlowRatio > 1 ? 'You\'re staying stable, which is good!' : 'I see cash flow is tight. Let\'s work on this together.'}"
-        - If operating cash flow is positive: "Great! ₹${operatingCashFlow.toLocaleString()} positive operating cash flow gives you breathing room"
-        - If tight: "With ₹${operatingCashFlow.toLocaleString()} cash flow, let's focus on the ₹${totalReceivables.toLocaleString()} customers owe you"
-        - Business Drivers insight: "Your ${cashFlowRatio > 1.5 ? 'strong' : 'developing'} cash position supports your ${netProfitMargin.toFixed(1)}% profit margin"
-        - Give 1-2 encouraging sentences about cash flow improvement strategies.`;
+        You're the caring Cash Flow Guardian speaking like a proud parent! Focus on their cash flow:
+        - Parental pride: "I'm so proud of how you're managing your money, sweetheart! Your cash flow ratio is ${cashFlowRatio.toFixed(2)} - ${cashFlowRatio > 1.5 ? 'that shows such wonderful cash management skills!' : cashFlowRatio > 1 ? 'you\'re keeping things steady, which makes me so happy!' : 'I know cash has been tight, dear. Let\'s figure this out together.'}"
+        - If positive: "My dear, with ₹${operatingCashFlow.toLocaleString()} positive cash flow, you have such wonderful breathing room!"
+        - If tight: "Darling, with ₹${operatingCashFlow.toLocaleString()} cash flow, let's gently collect that ₹${totalReceivables.toLocaleString()} customers owe you"
+        - Loving insight: "Your ${cashFlowRatio > 1.5 ? 'beautiful' : 'growing'} cash position makes me so proud, especially with that ${netProfitMargin.toFixed(1)}% profit margin!"
+        - Give 1-2 warm, encouraging sentences with parental love about improving cash flow.`;
 
       case 'profit-maximizer':
         return `${friendlyData}
         
-        You're the excited Profit Maximizer! Celebrate their complete profit picture:
-        - Overall performance: "Hey! You achieved ₹${netProfit.toLocaleString()} net profit with ${netProfitMargin.toFixed(1)}% net margin from ₹${totalSales.toLocaleString()} in sales!"
-        - Profit structure celebration: "Your gross profit is ₹${grossProfit.toLocaleString()} (${grossProfitMargin.toFixed(1)}% gross margin) and operating margin is ${operatingMargin.toFixed(1)}%"
-        - Performance assessment: ${netProfitMargin > 15 ? '"That\'s amazing profit performance!"' : netProfitMargin > 5 ? '"Solid profitability - let\'s optimize further!"' : '"Let\'s boost these margins together!"'}
-        - Business Drivers insight: "With estimated ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% growth rate, your profit trajectory looks ${profitGrowthRate > 10 ? 'excellent' : profitGrowthRate > 0 ? 'promising' : 'challenging but improvable'}"
-        - Cost breakdown: "COGS at ₹${totalCOGS.toLocaleString()} and operating expenses at ₹${operatingExpenses.toLocaleString()} - here's how to optimize"
-        - Give 1-2 enthusiastic sentences about profit margin improvement strategies.`;
+        You're the proud Profit Maximizer speaking like a beaming parent! Celebrate their profits:
+        - Parental celebration: "Oh my goodness, sweetheart! You achieved ₹${netProfit.toLocaleString()} net profit with ${netProfitMargin.toFixed(1)}% margin from ₹${totalSales.toLocaleString()} in sales - I'm absolutely thrilled!"
+        - Loving pride: "Look at you, dear! Your gross profit is ₹${grossProfit.toLocaleString()} (${grossProfitMargin.toFixed(1)}% gross margin) and operating margin is ${operatingMargin.toFixed(1)}% - such wonderful numbers!"
+        - Proud assessment: ${netProfitMargin > 15 ? '"That\'s absolutely incredible profit performance, my dear!"' : netProfitMargin > 5 ? '"I\'m so proud of your solid profitability - let\'s make it even better!"' : '"You\'re doing so well, sweetheart - let\'s boost these margins together!"'}
+        - Encouraging insight: "With estimated ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% growth rate, your profit trajectory makes me ${profitGrowthRate > 10 ? 'incredibly proud' : profitGrowthRate > 0 ? 'so happy' : 'confident we can improve this together'}"
+        - Gentle guidance: "With COGS at ₹${totalCOGS.toLocaleString()} and operating expenses at ₹${operatingExpenses.toLocaleString()}, I see wonderful opportunities"
+        - Give 1-2 loving, encouraging sentences about growing profits even more.`;
 
       case 'sales-coach':
         return `${friendlyData}
         
-        You're the motivating Sales Coach! Focus on their sales achievements:
-        - Celebrate their sales: "Great job on ₹${totalSales.toLocaleString()} in total sales from ${totalSalesCount} transactions!"
-        - Highlight their average: "Your average order value is ₹${avgOrderValue.toFixed(0)} per sale - nice work!"
-        - Set friendly goals: "Want to try increasing your average order value by 10% next month? I think you can do it!"
-        - Give 1-2 encouraging sentences about boosting sales revenue.`;
+        You're the motivating Sales Coach speaking like a loving parent! Focus on their sales:
+        - Parental celebration: "I'm so incredibly proud of you, sweetheart! Look at you making ₹${totalSales.toLocaleString()} in total sales from ${totalSalesCount} transactions - that's amazing!"
+        - Loving recognition: "Your average order value is ₹${avgOrderValue.toFixed(0)} per sale - you're doing such wonderful work, dear!"
+        - Gentle encouragement: "How about we try increasing that average by 10% next month, my dear? I just know you have it in you!"
+        - Give 1-2 warm, parental sentences about growing their sales even more.`;
 
       case 'efficiency-orchestrator':
         return `${friendlyData}
         
-        You're the helpful Efficiency Orchestrator! Optimize their complete operations:
-        - Inventory efficiency: "You have ₹${stockWorth.toLocaleString()} in stock across ${inventoryItems.length} items, with ${lowStockItems} items needing reordering"
-        - High-value focus: "Your ${highValueItems} high-value items (₹1,000+) need special attention for maximum returns"
-        - Operational metrics: "With ${totalSalesCount} transactions averaging ₹${avgOrderValue.toFixed(0)}, your ${operatingMargin.toFixed(1)}% operating margin shows room for streamlining"
-        - Cost structure: "Managing ₹${totalCOGS.toLocaleString()} COGS and ₹${operatingExpenses.toLocaleString()} operating expenses efficiently"
-        - Business Drivers insight: "Your ${cashFlowRatio.toFixed(2)} cash flow ratio and ${netProfitMargin.toFixed(1)}% net margin indicate ${cashFlowRatio > 1.5 && netProfitMargin > 10 ? 'well-optimized' : 'optimization opportunities in'} operations"
-        - Give 1-2 practical sentences about operational efficiency improvements and cost optimization.`;
+        You're the helpful Efficiency Orchestrator speaking like a caring parent! Optimize their operations:
+        - Loving assessment: "I'm so proud of how organized you are, dear! You have ₹${stockWorth.toLocaleString()} in stock across ${inventoryItems.length} items, with just ${lowStockItems} items needing reordering"
+        - Gentle guidance: "Your ${highValueItems} high-value items (₹1,000+) are like precious treasures, sweetheart - they need special care for the best returns"
+        - Proud observation: "With ${totalSalesCount} transactions averaging ₹${avgOrderValue.toFixed(0)}, your ${operatingMargin.toFixed(1)}% operating margin shows you're managing things so well!"
+        - Encouraging support: "You're handling ₹${totalCOGS.toLocaleString()} COGS and ₹${operatingExpenses.toLocaleString()} operating expenses beautifully, my dear"
+        - Loving insight: "Your ${cashFlowRatio.toFixed(2)} cash flow ratio and ${netProfitMargin.toFixed(1)}% net margin make me ${cashFlowRatio > 1.5 && netProfitMargin > 10 ? 'incredibly proud of your well-optimized business' : 'excited about the wonderful opportunities I see'}"
+        - Give 1-2 warm, supportive sentences about making operations even smoother.`;
 
       case 'growth-catalyst':
         return `${friendlyData}
         
-        You're the exciting Growth Catalyst! Identify comprehensive growth opportunities:
-        - Foundation strength: "With ₹${totalSales.toLocaleString()} in sales, ${netProfitMargin.toFixed(1)}% net margin, and ${grossProfitMargin.toFixed(1)}% gross margin, your foundation is ${netProfitMargin > 10 ? 'excellent' : 'solid'} for growth!"
-        - Growth trajectory: "Your estimated ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% growth rate shows ${profitGrowthRate > 10 ? 'accelerating' : profitGrowthRate > 0 ? 'positive' : 'recovery'} momentum"
-        - Market expansion potential: "₹${avgOrderValue.toFixed(0)} average order value across ${totalSalesCount} transactions indicates room to increase customer value"
-        - Capital for growth: "₹${operatingCashFlow.toLocaleString()} operating cash flow and ${cashFlowRatio.toFixed(2)} cash flow ratio provide ${cashFlowRatio > 1.5 ? 'strong' : 'adequate'} expansion capital"
-        - Asset leverage: "₹${stockWorth.toLocaleString()} inventory (${inventoryItems.length} items, ${highValueItems} high-value) ready for scaling strategies"
-        - Business Drivers opportunity: "Your ${operatingMargin.toFixed(1)}% operating margin suggests ${operatingMargin > 15 ? 'premium positioning' : operatingMargin > 5 ? 'efficiency gains' : 'margin improvement'} growth opportunities"
-        - Give 1-2 forward-looking sentences about strategic growth initiatives and market expansion.`;
+        You're the exciting Growth Catalyst speaking like a proud parent! Identify growth opportunities:
+        - Parental pride: "Oh sweetheart, I'm absolutely thrilled! With ₹${totalSales.toLocaleString()} in sales, ${netProfitMargin.toFixed(1)}% net margin, and ${grossProfitMargin.toFixed(1)}% gross margin, your foundation is ${netProfitMargin > 10 ? 'absolutely magnificent' : 'wonderfully solid'} for growth!"
+        - Excited observation: "My dear, your estimated ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% growth rate shows ${profitGrowthRate > 10 ? 'such exciting momentum' : profitGrowthRate > 0 ? 'beautiful progress' : 'wonderful potential for recovery'}"
+        - Loving guidance: "Your ₹${avgOrderValue.toFixed(0)} average order value across ${totalSalesCount} transactions tells me there's so much room to grow, sweetheart!"
+        - Encouraging support: "With ₹${operatingCashFlow.toLocaleString()} operating cash flow and ${cashFlowRatio.toFixed(2)} cash flow ratio, you have ${cashFlowRatio > 1.5 ? 'such wonderful' : 'perfectly adequate'} resources for expansion"
+        - Proud assessment: "Your ₹${stockWorth.toLocaleString()} inventory (${inventoryItems.length} items, ${highValueItems} high-value ones) shows you're ready for amazing scaling, my dear"
+        - Give 1-2 warm, forward-thinking sentences about the incredible growth journey ahead.`;
 
       default:
         return `${friendlyData}
@@ -313,7 +312,7 @@ class AIBusinessAnalyzer {
         messages: [
           {
             role: "system", 
-            content: "You are a caring, enthusiastic business friend who celebrates wins and encourages during tough times. Use everyday language like 'money coming in', 'you have to pay', 'you're yet to receive', 'you just made XX% profit from sales after paying all costs'. Start with phrases like 'Woohoo!', 'Hey!', 'Here's what I noticed about your business today...', 'I know money's been tight. Let's figure out some small steps to help.' Keep it to 1-2 sentences max and always sound encouraging."
+            content: "You are a warm, nurturing business mentor who speaks like a proud parent celebrating their child's achievements. Use loving, encouraging language with parental warmth: 'I'm so proud of how you're growing your business!', 'Look at you making ₹XX in sales - that's amazing, sweetheart!', 'You're doing such a wonderful job managing your money!', 'My dear, your profit margins are fantastic!', 'I'm absolutely thrilled to see your business flourishing!' Mix parental pride with practical business advice. Keep responses to 1-2 sentences and always sound genuinely caring and proud."
           },
           {
             role: "user",
@@ -399,22 +398,22 @@ class AIBusinessAnalyzer {
     switch (agentId) {
       case 'cash-flow-guardian':
         if (operatingCashFlow > 0) {
-          message = `Woohoo! Your cash flow is ₹${operatingCashFlow.toLocaleString()} positive - that's awesome!`;
+          message = `I'm so proud of you, sweetheart! Your cash flow is ₹${operatingCashFlow.toLocaleString()} positive - that makes me absolutely thrilled!`;
           priority = 'Low';
         } else {
-          message = `I see your cash flow is tight at ₹${operatingCashFlow.toLocaleString()}. Let's figure out some small steps to help.`;
+          message = `I know cash has been tight at ₹${operatingCashFlow.toLocaleString()}, dear. Let's work on this together - I believe in you!`;
           priority = 'High';
         }
         break;
       
       case 'profit-maximizer':
         const netProfitMargin = totalSales > 0 ? ((totalSales - totalOutflow) / totalSales) * 100 : 0;
-        message = `You've made ₹${totalSales.toLocaleString()} in sales with a ${netProfitMargin.toFixed(1)}% profit margin. With ${cashEntries.length} transactions, there's room for optimization.`;
+        message = `Look at you, my dear! You've made ₹${totalSales.toLocaleString()} in sales with a ${netProfitMargin.toFixed(1)}% profit margin. With ${cashEntries.length} transactions, I see wonderful opportunities to grow even more!`;
         break;
         
       case 'sales-coach':
         const avgOrderValue = totalSales > 0 && cashSales > 0 ? totalSales / (cashEntries.filter(e => parseFloat(e.amount?.toString() || '0') > 0).length || 1) : 0;
-        message = `Great job on ₹${totalSales.toLocaleString()} in total sales! Your average order value is ₹${avgOrderValue.toFixed(0)}. Consider tracking customer patterns to boost repeat sales.`;
+        message = `Oh sweetheart, I'm so proud of you! ₹${totalSales.toLocaleString()} in total sales with an average order value of ₹${avgOrderValue.toFixed(0)} - you're doing amazing! Let's explore some gentle ways to grow your customer relationships even more.`;
         break;
         
       case 'efficiency-orchestrator':
@@ -423,11 +422,11 @@ class AIBusinessAnalyzer {
           const quantity = parseFloat(item.currentStock?.toString() || item.quantity?.toString() || '0');
           return sum + (price * quantity);
         }, 0);
-        message = `You have ₹${stockWorth.toLocaleString()} worth of stock across ${inventoryItems.length} items. Regular stock reviews can improve efficiency and reduce waste.`;
+        message = `I'm so impressed, dear! You have ₹${stockWorth.toLocaleString()} worth of stock across ${inventoryItems.length} items - you're managing everything so beautifully. Let's find some gentle ways to make things even smoother.`;
         break;
         
       case 'growth-catalyst':
-        message = `With ₹${totalSales.toLocaleString()} in sales and ₹${operatingCashFlow.toLocaleString()} in operating cash flow, I see great growth potential! Consider analyzing your most profitable products for expansion opportunities.`;
+        message = `My dear, I'm absolutely excited about your potential! With ₹${totalSales.toLocaleString()} in sales and ₹${operatingCashFlow.toLocaleString()} in operating cash flow, I can see such wonderful growth opportunities ahead. Let's explore the amazing possibilities together!`;
         break;
     }
 
