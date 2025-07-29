@@ -224,6 +224,74 @@ class AIBusinessAnalyzer {
 
   async generateInsight(agentId: string, businessData: BusinessData): Promise<AIInsight> {
     try {
+      // Calculate key metrics for priority assessment and data points
+      const { cashEntries, creditEntries, inventoryItems } = businessData;
+      
+      // Calculate financial metrics (same as in generateInsightPrompt)
+      const cashSales = cashEntries
+        .filter(entry => {
+          const amount = parseFloat(entry.amount?.toString() || '0');
+          return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+        })
+        .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+      
+      const creditSales = creditEntries
+        .filter(entry => entry.category === "Sales")
+        .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+      
+      const totalSales = cashSales + creditSales;
+      
+      const totalInflow = cashEntries
+        .filter(entry => parseFloat(entry.amount?.toString() || '0') > 0)
+        .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+      
+      const totalOutflow = cashEntries
+        .filter(entry => parseFloat(entry.amount?.toString() || '0') < 0)
+        .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
+      
+      const operatingCashFlow = totalInflow - totalOutflow;
+      
+      const cashCOGS = cashEntries
+        .filter(entry => {
+          const amount = parseFloat(entry.amount?.toString() || '0');
+          return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+        })
+        .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
+      
+      const creditCOGS = creditEntries
+        .filter(entry => entry.category === "COGS")
+        .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+      
+      const totalCOGS = cashCOGS + creditCOGS;
+      
+      const cashOperatingExpenses = cashEntries
+        .filter(entry => {
+          const amount = parseFloat(entry.amount?.toString() || '0');
+          return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+        })
+        .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
+      
+      const creditOperatingExpenses = creditEntries
+        .filter(entry => ["Operating Expenses", "Assets", "Others"].includes(entry.category))
+        .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+      
+      const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
+      
+      const grossProfit = totalSales - totalCOGS;
+      const netProfit = grossProfit - operatingExpenses;
+      const netProfitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
+      
+      const stockWorth = inventoryItems
+        .reduce((sum, item) => {
+          const price = parseFloat(item.unitPrice?.toString() || item.sellingPrice?.toString() || '0');
+          const quantity = parseFloat(item.currentStock?.toString() || item.quantity?.toString() || '0');
+          return sum + (price * quantity);
+        }, 0);
+      
+      const salesTransactionCount = cashEntries.filter(entry => parseFloat(entry.amount?.toString() || '0') > 0 && (entry.category === 'Sales' || entry.category === 'Revenue')).length;
+      const creditSalesCount = creditEntries.filter(entry => entry.category === 'Sales').length;
+      const totalSalesCount = salesTransactionCount + creditSalesCount;
+      
       const prompt = this.generateInsightPrompt(agentId, businessData);
       
       const completion = await openai.chat.completions.create({
@@ -248,7 +316,7 @@ class AIBusinessAnalyzer {
       const insights = content.split('\n').filter(line => line.trim().length > 0);
       const mainInsight = insights[0] || content;
       
-      // Determine priority based on comprehensive business health using same calculations
+      // Determine priority based on comprehensive business health using calculated values
       let priority: 'Low' | 'Medium' | 'High' | 'Critical' = 'Medium';
       
       // Use operating cash flow and net profit margin for priority assessment
@@ -358,8 +426,9 @@ class AIBusinessAnalyzer {
       confidence: 0.75,
       timestamp: new Date().toISOString(),
       dataPoints: [
-        `Money you made: ₹${netMoney}`,
-        `Total Entries: ${cashEntries.length}`,
+        `Operating Cash Flow: ₹${operatingCashFlow.toLocaleString()}`,
+        `Total Sales: ₹${totalSales.toLocaleString()}`,
+        `Total Cash Entries: ${cashEntries.length}`,
         `Inventory Items: ${inventoryItems.length}`
       ]
     };
