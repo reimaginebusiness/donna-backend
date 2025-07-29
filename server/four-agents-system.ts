@@ -71,7 +71,10 @@ class FourAgentsAnalyzer {
     const now = new Date();
     const periodDescription = this.getPeriodDescription(dateRange);
 
-    // Cash Flow Analysis (for Cash Flow Guardian)
+    console.log(`Four Agents Analysis - Period: ${periodDescription}`);
+    console.log(`Four Agents Analysis - Data received: ${cashEntries.length} cash entries, ${creditEntries.length} credit entries, ${transactions.length} transactions`);
+
+    // Cash Flow Analysis (for Cash Flow Guardian) - Using ONLY filtered data
     const totalInflow = cashEntries
       .filter(entry => parseFloat(entry.amount?.toString() || '0') > 0)
       .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
@@ -82,6 +85,8 @@ class FourAgentsAnalyzer {
     
     const netCashFlow = totalInflow - totalOutflow;
     const cashFlowRatio = totalOutflow > 0 ? totalInflow / totalOutflow : totalInflow > 0 ? 10 : 1;
+
+    console.log(`Four Agents Analysis - Cash Flow: Inflow ₹${totalInflow}, Outflow ₹${totalOutflow}, Net ₹${netCashFlow}`);
 
     // Receivables and Payables
     const totalReceivables = creditEntries

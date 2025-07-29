@@ -591,19 +591,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       // Fetch all business data
-      const [cashEntries, creditEntries, inventoryItems, transactions] = await Promise.all([
+      const [allCashEntries, allCreditEntries, inventoryItems, allTransactions] = await Promise.all([
         storage.getCashEntries(userId),
         storage.getCreditEntries(userId),
         storage.getInventoryItems(userId),
         storage.getTransactions(userId)
       ]);
 
-      // Generate insights using the Four Agents System
+      // Filter data by selected date range for time-period specific insights
+      const filteredCashEntries = allCashEntries.filter(entry => {
+        const entryDate = new Date(entry.date);
+        return entryDate >= dateRange.start && entryDate <= dateRange.end;
+      });
+
+      const filteredCreditEntries = allCreditEntries.filter(entry => {
+        const entryDate = new Date(entry.date);
+        return entryDate >= dateRange.start && entryDate <= dateRange.end;
+      });
+
+      const filteredTransactions = allTransactions.filter(transaction => {
+        const transactionDate = new Date(transaction.date);
+        return transactionDate >= dateRange.start && transactionDate <= dateRange.end;
+      });
+
+      console.log(`Query route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
+      console.log(`Query route - Filtered data: ${filteredCashEntries.length} cash entries, ${filteredCreditEntries.length} credit entries, ${filteredTransactions.length} transactions`);
+
+      // Generate insights using the Four Agents System with filtered data
       const fourAgentsData: FourAgentsBusinessData = {
-        cashEntries: cashEntries,
-        creditEntries: creditEntries,
-        inventoryItems,
-        transactions,
+        cashEntries: filteredCashEntries,
+        creditEntries: filteredCreditEntries,
+        inventoryItems, // Inventory is current state, not time-filtered
+        transactions: filteredTransactions,
         businessDrivers: [],
         dateRange
       };
@@ -633,31 +652,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       // Fetch all business data
-      const [cashEntries, creditEntries, inventoryItems, transactions] = await Promise.all([
+      const [allCashEntries, allCreditEntries, inventoryItems, allTransactions] = await Promise.all([
         storage.getCashEntries(userId),
         storage.getCreditEntries(userId),
         storage.getInventoryItems(userId),
         storage.getTransactions(userId)
       ]);
 
-      // FOR AI INSIGHTS: Use ALL data without date filtering for comprehensive analysis
-      const filteredData = {
-        cashEntries: cashEntries, // No date filter - use all historical data
-        creditEntries: creditEntries, // No date filter - use all historical data
-        inventoryItems, // Inventory doesn't need date filtering
-        transactions: transactions, // No date filter - use all historical data
-        dateRange: { start: new Date(2020, 0, 1), end: new Date() } // Full range for reference
-      };
+      // Filter data by selected date range for time-period specific insights
+      const filteredCashEntries = allCashEntries.filter(entry => {
+        const entryDate = new Date(entry.date);
+        return entryDate >= dateRange.start && entryDate <= dateRange.end;
+      });
 
-      const businessData: BusinessData = filteredData;
+      const filteredCreditEntries = allCreditEntries.filter(entry => {
+        const entryDate = new Date(entry.date);
+        return entryDate >= dateRange.start && entryDate <= dateRange.end;
+      });
 
-      // Generate insights using the Four Agents System
+      const filteredTransactions = allTransactions.filter(transaction => {
+        const transactionDate = new Date(transaction.date);
+        return transactionDate >= dateRange.start && transactionDate <= dateRange.end;
+      });
+
+      console.log(`Path route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
+      console.log(`Path route - Filtered data: ${filteredCashEntries.length} cash entries, ${filteredCreditEntries.length} credit entries, ${filteredTransactions.length} transactions`);
+
+      // Generate insights using the Four Agents System with filtered data
       const fourAgentsData: FourAgentsBusinessData = {
-        cashEntries: cashEntries,
-        creditEntries: creditEntries,
-        inventoryItems,
-        transactions,
-        businessDrivers: [], // TODO: Add business drivers when available
+        cashEntries: filteredCashEntries,
+        creditEntries: filteredCreditEntries,
+        inventoryItems, // Inventory is current state, not time-filtered
+        transactions: filteredTransactions,
+        businessDrivers: [],
         dateRange
       };
       
