@@ -206,7 +206,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                     ) : (
                       cogsEntries.map((entry, index) => (
                         <div key={index} className="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-orange-100">
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0 pr-3">
                             <p className="text-sm font-medium text-slate-900 truncate">
                               {entry.description || 'Stock purchase'}
                             </p>
@@ -214,7 +214,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                               {format(new Date(entry.date), 'MMM dd, yyyy')}
                             </p>
                           </div>
-                          <p className="text-sm font-bold text-orange-900 ml-2">
+                          <p className="text-sm font-bold text-orange-900 flex-shrink-0">
                             {formatCurrency(entry.amount)}
                           </p>
                         </div>
@@ -256,7 +256,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                     ) : (
                       otherExpenses.map((entry, index) => (
                         <div key={index} className="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-red-100">
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0 pr-3">
                             <p className="text-sm font-medium text-slate-900 truncate">
                               {entry.description || entry.category}
                             </p>
@@ -264,7 +264,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                               {format(new Date(entry.date), 'MMM dd, yyyy')}
                             </p>
                           </div>
-                          <p className="text-sm font-bold text-red-900 ml-2">
+                          <p className="text-sm font-bold text-red-900 flex-shrink-0">
                             {formatCurrency(entry.amount)}
                           </p>
                         </div>
@@ -304,7 +304,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                     ) : (
                       salesEntries.map((entry, index) => (
                         <div key={index} className="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-green-100">
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0 pr-3">
                             <p className="text-sm font-medium text-slate-900 truncate">
                               {entry.description || 'Sales transaction'}
                             </p>
@@ -312,7 +312,7 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
                               {format(new Date(entry.date), 'MMM dd, yyyy')}
                             </p>
                           </div>
-                          <p className="text-sm font-bold text-green-900 ml-2">
+                          <p className="text-sm font-bold text-green-900 flex-shrink-0">
                             {formatCurrency(entry.amount)}
                           </p>
                         </div>
