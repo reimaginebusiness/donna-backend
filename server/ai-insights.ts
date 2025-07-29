@@ -29,90 +29,149 @@ class AIBusinessAnalyzer {
   private generateInsightPrompt(agentId: string, businessData: BusinessData): string {
     const { cashEntries, creditEntries, inventoryItems, transactions } = businessData;
     
-    // Calculate key metrics in everyday language
-    const totalMoneyIn = cashEntries
-      .filter(entry => entry.type === 'inflow')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    // EXACT MATCH with Profit Lens calculations
+    const cashSales = cashEntries
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+      })
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
-    const totalMoneyOut = cashEntries
-      .filter(entry => entry.type === 'outflow')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    const creditSales = creditEntries
+      .filter(entry => entry.category === "Sales")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
-    const netMoney = totalMoneyIn - totalMoneyOut;
+    const totalSales = cashSales + creditSales;
     
-    const salesMoney = cashEntries
-      .filter(entry => entry.type === 'inflow' && (entry.category === 'Sales' || entry.category === 'Revenue'))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    // EXACT MATCH with Profit Lens COGS calculation
+    const cashCOGS = cashEntries
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+      })
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
     
-    const moneyYetToReceive = creditEntries
-      .filter(entry => entry.category === 'Collections' && parseFloat(entry.remainingBalance || '0') > 0)
-      .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance || '0'), 0);
+    const creditCOGS = creditEntries
+      .filter(entry => entry.category === "COGS")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
-    const moneyYouHaveToPay = creditEntries
-      .filter(entry => entry.category === 'Bills' && parseFloat(entry.remainingBalance || '0') > 0)
-      .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance || '0'), 0);
+    const totalCOGS = cashCOGS + creditCOGS;
+    
+    // EXACT MATCH with Profit Lens Operating Expenses calculation
+    const cashOperatingExpenses = cashEntries
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+      })
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
+    
+    const creditOperatingExpenses = creditEntries
+      .filter(entry => ["Operating Expenses", "Assets", "Others"].includes(entry.category))
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+    
+    const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
+    
+    // EXACT MATCH with Profit Lens profit calculations
+    const grossProfit = totalSales - totalCOGS;
+    const netProfit = grossProfit - operatingExpenses;
+    const netProfitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
+    
+    // EXACT MATCH with Cash Pulse calculations
+    const totalInflow = cashEntries
+      .filter(entry => parseFloat(entry.amount?.toString() || '0') > 0)
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+    
+    const totalOutflow = cashEntries
+      .filter(entry => parseFloat(entry.amount?.toString() || '0') < 0)
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
+    
+    const operatingCashFlow = totalInflow - totalOutflow;
+    
+    // EXACT MATCH with Cash Pulse receivables/payables
+    const totalReceivables = creditEntries
+      .filter(entry => entry.category === 'Sales' && !entry.isSettled)
+      .reduce((sum, entry) => {
+        const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+        return sum + remainingAmount;
+      }, 0);
+    
+    const totalPayables = creditEntries
+      .filter(entry => ['COGS', 'Operating Expenses', 'Assets', 'Others'].includes(entry.category) && !entry.isSettled)
+      .reduce((sum, entry) => {
+        const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
+        return sum + remainingAmount;
+      }, 0);
 
+    // EXACT MATCH with Stock Tracker inventory valuation
     const stockWorth = inventoryItems
       .reduce((sum, item) => {
-        const price = parseFloat(item.sellingPrice || item.price || '0');
-        const quantity = parseFloat(item.quantity || item.stock || '0');
+        const price = parseFloat(item.unitPrice?.toString() || item.sellingPrice?.toString() || '0');
+        const quantity = parseFloat(item.currentStock?.toString() || item.quantity?.toString() || '0');
         return sum + (price * quantity);
       }, 0);
 
-    const salesCount = transactions.filter(t => t.type === 'out').length;
-    const profitPercent = totalMoneyIn > 0 ? ((netMoney / totalMoneyIn) * 100).toFixed(1) : '0';
+    const salesTransactionCount = cashEntries.filter(entry => parseFloat(entry.amount?.toString() || '0') > 0 && (entry.category === 'Sales' || entry.category === 'Revenue')).length;
+    const creditSalesCount = creditEntries.filter(entry => entry.category === 'Sales').length;
+    const totalSalesCount = salesTransactionCount + creditSalesCount;
+    const avgOrderValue = totalSalesCount > 0 ? totalSales / totalSalesCount : 0;
 
-    const friendlyData = `Your business situation right now:
-    - Money coming in: ₹${totalMoneyIn}
-    - Money going out: ₹${totalMoneyOut}  
-    - What you made: ₹${netMoney} (that's ${profitPercent}% profit from sales after paying all costs)
-    - Sales revenue: ₹${salesMoney}
-    - Customers still owe you: ₹${moneyYetToReceive}
-    - You still have to pay: ₹${moneyYouHaveToPay}
-    - Your stock is worth: ₹${stockWorth}
-    - Sales completed: ${salesCount}`;
+    const friendlyData = `Your business situation right now (using same calculations as Profit Lens & Cash Pulse):
+    - Total Sales: ₹${totalSales.toLocaleString()} (cash sales + credit sales)
+    - Cost of Goods Sold: ₹${totalCOGS.toLocaleString()}
+    - Operating Expenses: ₹${operatingExpenses.toLocaleString()}
+    - Net Profit: ₹${netProfit.toLocaleString()} (that's ${netProfitMargin.toFixed(1)}% profit margin)
+    - Operating Cash Flow: ₹${operatingCashFlow.toLocaleString()} (cash in - cash out)
+    - Customers still owe you: ₹${totalReceivables.toLocaleString()}
+    - You still have to pay: ₹${totalPayables.toLocaleString()}
+    - Your stock is worth: ₹${stockWorth.toLocaleString()}
+    - Average order value: ₹${avgOrderValue.toFixed(0)}
+    - Total sales transactions: ${totalSalesCount}`;
 
     switch (agentId) {
       case 'cash-flow-guardian':
         return `${friendlyData}
         
-        You're the caring Cash Flow Guardian! Focus on their money situation with encouragement:
-        - If money is positive, celebrate! "Woohoo! You've got ₹X left after all expenses!"
-        - If tight, be supportive: "I know money's been tight. Let's figure out some small steps to help."
-        - Mention what customers owe them and what they need to pay
-        - Give 1-2 encouraging sentences about their cash situation.`;
+        You're the caring Cash Flow Guardian! Focus on their cash flow situation with encouragement:
+        - If operating cash flow is positive, celebrate! "Woohoo! Your cash flow is ₹${operatingCashFlow.toLocaleString()} positive - that's awesome!"
+        - If tight, be supportive: "I see your cash flow is tight at ₹${operatingCashFlow.toLocaleString()}. Let's figure out some small steps to help."
+        - Mention specifically: "Customers owe you ₹${totalReceivables.toLocaleString()} and you need to pay ₹${totalPayables.toLocaleString()}"
+        - Give 1-2 encouraging sentences about improving their cash situation.`;
 
       case 'profit-maximizer':
         return `${friendlyData}
         
-        You're the excited Profit Maximizer! Celebrate their profit percentage:
-        - Start with "Hey! You just made ${profitPercent}% profit from your sales after paying all costs!"
-        - If profit is good, say "That's amazing!" If low, say "Let's see how we can boost this!"
-        - Give 1-2 enthusiastic sentences about improving their profit.`;
+        You're the excited Profit Maximizer! Celebrate their profit performance:
+        - Start with "Hey! You just made ₹${netProfit.toLocaleString()} net profit - that's ${netProfitMargin.toFixed(1)}% profit margin from ₹${totalSales.toLocaleString()} in sales!"
+        - If profit margin is above 15%, say "That's amazing!" If below 5%, say "Let's see how we can boost this!"
+        - Mention their COGS is ₹${totalCOGS.toLocaleString()} and operating expenses are ₹${operatingExpenses.toLocaleString()}
+        - Give 1-2 enthusiastic sentences about improving their profit margins.`;
 
       case 'sales-coach':
         return `${friendlyData}
         
         You're the motivating Sales Coach! Focus on their sales achievements:
-        - Celebrate their ${salesCount} sales: "Great job on completing ${salesCount} sales!"
-        - Set friendly goals: "Want to try for 5 more sales next month? I think you can do it!"
-        - Give 1-2 encouraging sentences about boosting sales.`;
+        - Celebrate their sales: "Great job on ₹${totalSales.toLocaleString()} in total sales from ${totalSalesCount} transactions!"
+        - Highlight their average: "Your average order value is ₹${avgOrderValue.toFixed(0)} per sale - nice work!"
+        - Set friendly goals: "Want to try increasing your average order value by 10% next month? I think you can do it!"
+        - Give 1-2 encouraging sentences about boosting sales revenue.`;
 
       case 'efficiency-orchestrator':
         return `${friendlyData}
         
-        You're the helpful Efficiency Orchestrator! Make their work easier:
-        - Notice their daily work: "Here's what I noticed about your business today..."
-        - Suggest simple improvements: "Here are 3 things to focus on today"
-        - Give 1-2 practical sentences about making work smoother.`;
+        You're the helpful Efficiency Orchestrator! Make their operations more efficient:
+        - Notice their inventory: "You have ₹${stockWorth.toLocaleString()} worth of stock across ${inventoryItems.length} items"
+        - Analyze their operations: "With ${totalSalesCount} sales transactions and ₹${avgOrderValue.toFixed(0)} average order value, here's how to streamline"
+        - Suggest improvements: "Focus on managing your ₹${totalCOGS.toLocaleString()} in COGS and ₹${operatingExpenses.toLocaleString()} in operating expenses"
+        - Give 1-2 practical sentences about optimizing operations and reducing costs.`;
 
       case 'growth-catalyst':
         return `${friendlyData}
         
         You're the exciting Growth Catalyst! Show growth opportunities:
-        - Get excited about potential: "I see some great opportunities for your business!"
-        - Mention specific next steps they can take
-        - Give 1-2 forward-looking sentences about business growth.`;
+        - Get excited about their foundation: "With ₹${totalSales.toLocaleString()} in sales and ${netProfitMargin.toFixed(1)}% profit margin, I see great growth potential!"
+        - Identify opportunities: "Your ₹${avgOrderValue.toFixed(0)} average order value and ₹${stockWorth.toLocaleString()} in inventory show room for expansion"
+        - Mention cash position: "With ₹${operatingCashFlow.toLocaleString()} in operating cash flow, you have momentum to grow"
+        - Give 1-2 forward-looking sentences about scaling the business and increasing market share.`;
 
       default:
         return `${friendlyData}
@@ -147,18 +206,14 @@ class AIBusinessAnalyzer {
       const insights = content.split('\n').filter(line => line.trim().length > 0);
       const mainInsight = insights[0] || content;
       
-      // Determine priority based on data patterns
+      // Determine priority based on comprehensive business health using same calculations
       let priority: 'Low' | 'Medium' | 'High' | 'Critical' = 'Medium';
-      const netMoney = businessData.cashEntries
-        .filter(entry => entry.type === 'inflow')
-        .reduce((sum, entry) => sum + parseFloat(entry.amount), 0) -
-        businessData.cashEntries
-        .filter(entry => entry.type === 'outflow')
-        .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
       
-      if (netMoney < 0) priority = 'High';
-      if (netMoney < -5000) priority = 'Critical';
-      if (netMoney > 10000) priority = 'Low';
+      // Use operating cash flow and net profit margin for priority assessment
+      if (operatingCashFlow < -10000 || netProfitMargin < -10) priority = 'Critical';
+      else if (operatingCashFlow < -5000 || netProfitMargin < 0) priority = 'High';
+      else if (operatingCashFlow > 0 && netProfitMargin > 10) priority = 'Low';
+      else priority = 'Medium';
 
       return {
         id: `${agentId}-${Date.now()}`,
@@ -171,9 +226,10 @@ class AIBusinessAnalyzer {
         confidence: 0.85,
         timestamp: new Date().toISOString(),
         dataPoints: [
-          `Money you made: ₹${netMoney}`,
-          `Total transactions: ${businessData.transactions.length}`,
-          `Products in stock: ${businessData.inventoryItems.length}`
+          `Net Profit: ₹${netProfit.toLocaleString()} (${netProfitMargin.toFixed(1)}% margin)`,
+          `Operating Cash Flow: ₹${operatingCashFlow.toLocaleString()}`,
+          `Total Sales: ₹${totalSales.toLocaleString()} from ${totalSalesCount} transactions`,
+          `Stock Value: ₹${stockWorth.toLocaleString()} across ${businessData.inventoryItems.length} items`
         ]
       };
     } catch (error) {
@@ -185,44 +241,67 @@ class AIBusinessAnalyzer {
   }
 
   private generateFallbackInsight(agentId: string, businessData: BusinessData): AIInsight {
-    const { cashEntries, inventoryItems } = businessData;
+    const { cashEntries, creditEntries, inventoryItems } = businessData;
     
-    const netMoney = cashEntries
-      .filter(entry => entry.type === 'inflow')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0) -
-      cashEntries
-      .filter(entry => entry.type === 'outflow')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+    // Calculate same metrics as main insight generation for consistency
+    const cashSales = cashEntries
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+      })
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+    
+    const creditSales = creditEntries
+      .filter(entry => entry.category === "Sales")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+    
+    const totalSales = cashSales + creditSales;
+    
+    const totalInflow = cashEntries
+      .filter(entry => parseFloat(entry.amount?.toString() || '0') > 0)
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
+    
+    const totalOutflow = cashEntries
+      .filter(entry => parseFloat(entry.amount?.toString() || '0') < 0)
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
+    
+    const operatingCashFlow = totalInflow - totalOutflow;
 
     let message = "Your business data is being analyzed for insights.";
     let priority: 'Low' | 'Medium' | 'High' | 'Critical' = 'Medium';
 
     switch (agentId) {
       case 'cash-flow-guardian':
-        if (netMoney > 0) {
-          message = `Woohoo! You've got ₹${netMoney} more money coming in than going out. That's awesome!`;
+        if (operatingCashFlow > 0) {
+          message = `Woohoo! Your cash flow is ₹${operatingCashFlow.toLocaleString()} positive - that's awesome!`;
           priority = 'Low';
         } else {
-          message = `I know money's been tight with ₹${Math.abs(netMoney)} more going out than coming in. Let's figure out some small steps to help.`;
+          message = `I see your cash flow is tight at ₹${operatingCashFlow.toLocaleString()}. Let's figure out some small steps to help.`;
           priority = 'High';
         }
         break;
       
       case 'profit-maximizer':
-        message = `Review your expense categories to identify cost-saving opportunities. With ${cashEntries.length} transactions, there's room for optimization.`;
+        const netProfitMargin = totalSales > 0 ? ((totalSales - totalOutflow) / totalSales) * 100 : 0;
+        message = `You've made ₹${totalSales.toLocaleString()} in sales with a ${netProfitMargin.toFixed(1)}% profit margin. With ${cashEntries.length} transactions, there's room for optimization.`;
         break;
         
       case 'sales-coach':
-        const salesEntries = cashEntries.filter(entry => entry.type === 'inflow');
-        message = `You've recorded ${salesEntries.length} income transactions. Consider tracking customer patterns to boost repeat sales.`;
+        const avgOrderValue = totalSales > 0 && cashSales > 0 ? totalSales / (cashEntries.filter(e => parseFloat(e.amount?.toString() || '0') > 0).length || 1) : 0;
+        message = `Great job on ₹${totalSales.toLocaleString()} in total sales! Your average order value is ₹${avgOrderValue.toFixed(0)}. Consider tracking customer patterns to boost repeat sales.`;
         break;
         
       case 'efficiency-orchestrator':
-        message = `You have ${inventoryItems.length} inventory items to manage. Regular stock reviews can improve efficiency and reduce waste.`;
+        const stockWorth = inventoryItems.reduce((sum, item) => {
+          const price = parseFloat(item.unitPrice?.toString() || item.sellingPrice?.toString() || '0');
+          const quantity = parseFloat(item.currentStock?.toString() || item.quantity?.toString() || '0');
+          return sum + (price * quantity);
+        }, 0);
+        message = `You have ₹${stockWorth.toLocaleString()} worth of stock across ${inventoryItems.length} items. Regular stock reviews can improve efficiency and reduce waste.`;
         break;
         
       case 'growth-catalyst':
-        message = `Your business data shows activity across multiple areas. Consider analyzing your most profitable products for expansion opportunities.`;
+        message = `With ₹${totalSales.toLocaleString()} in sales and ₹${operatingCashFlow.toLocaleString()} in operating cash flow, I see great growth potential! Consider analyzing your most profitable products for expansion opportunities.`;
         break;
     }
 
