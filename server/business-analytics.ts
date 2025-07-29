@@ -95,34 +95,55 @@ class BusinessAnalyticsEngine {
       // Calculate monthly growth (simplified - would need historical data for accurate calculation)
       const monthlyGrowth = profitMargin > 20 ? 15 : profitMargin > 10 ? 8 : profitMargin > 0 ? 3 : -5;
 
-      // Calculate Inventory Metrics
+      // Calculate Inventory Metrics - Fix undefined error
       const totalValue = inventoryItems
-        .reduce((sum, item) => sum + (parseFloat(item.sellingPrice.toString()) * parseFloat(item.quantity.toString())), 0);
+        .reduce((sum, item) => {
+          const sellingPrice = item.sellingPrice ? parseFloat(item.sellingPrice.toString()) : 0;
+          const quantity = item.quantity ? parseFloat(item.quantity.toString()) : 0;
+          return sum + (sellingPrice * quantity);
+        }, 0);
 
-      const lowStockItems = inventoryItems.filter(item => parseFloat(item.quantity.toString()) < 10);
+      const lowStockItems = inventoryItems.filter(item => {
+        const quantity = item.quantity ? parseFloat(item.quantity.toString()) : 0;
+        return quantity < 10;
+      });
       
       // Simulate fast/slow moving analysis based on quantity and transactions
       const fastMovingItems = inventoryItems
-        .filter(item => parseFloat(item.quantity.toString()) < 20)
-        .map(item => item.name)
+        .filter(item => {
+          const quantity = item.quantity ? parseFloat(item.quantity.toString()) : 0;
+          return quantity < 20;
+        })
+        .map(item => item.name || 'Unknown Item')
         .slice(0, 3);
 
       const slowMovingItems = inventoryItems
-        .filter(item => parseFloat(item.quantity.toString()) > 50)
-        .map(item => item.name)
+        .filter(item => {
+          const quantity = item.quantity ? parseFloat(item.quantity.toString()) : 0;
+          return quantity > 50;
+        })
+        .map(item => item.name || 'Unknown Item')
         .slice(0, 3);
 
-      // Calculate Receivables
+      // Calculate Receivables - Fix undefined error
       const totalOutstanding = filteredCreditEntries
         .filter(entry => entry.category === 'Sales')
-        .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance.toString()), 0);
+        .reduce((sum, entry) => {
+          const remainingBalance = entry.remainingBalance ? parseFloat(entry.remainingBalance.toString()) : 0;
+          return sum + remainingBalance;
+        }, 0);
 
       const overdueAmount = filteredCreditEntries
         .filter(entry => {
+          if (!entry.dueDate) return false;
           const dueDate = new Date(entry.dueDate);
-          return dueDate < new Date() && parseFloat(entry.remainingBalance.toString()) > 0;
+          const remainingBalance = entry.remainingBalance ? parseFloat(entry.remainingBalance.toString()) : 0;
+          return dueDate < new Date() && remainingBalance > 0;
         })
-        .reduce((sum, entry) => sum + parseFloat(entry.remainingBalance.toString()), 0);
+        .reduce((sum, entry) => {
+          const remainingBalance = entry.remainingBalance ? parseFloat(entry.remainingBalance.toString()) : 0;
+          return sum + remainingBalance;
+        }, 0);
 
       // Simplified collection metrics
       const avgCollectionDays = 30; // Would calculate from actual payment dates

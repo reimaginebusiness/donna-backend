@@ -155,11 +155,10 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
     { id: "trends", name: "Trends", icon: TrendingUp }
   ];
 
-  // Initialize with current month for date filtering
+  // Initialize with June-July 2025 to match Profit Lens date range
   const [dateRange, setDateRange] = useState<DateRange>(() => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const start = new Date('2025-06-01'); // June 1, 2025
+    const end = new Date('2025-07-31'); // July 31, 2025
     return { start, end };
   });
 
@@ -305,36 +304,45 @@ export function BusinessDrivers({ onDateRangeChange }: BusinessDriversProps) {
       return transactionDate >= currentMonthStart && transactionDate <= currentMonthEnd;
     });
     
-    // Calculate Sales (cash inflows + credit sales) - match ProfitLens logic
+    // Calculate Sales - EXACT MATCH with ProfitLens logic
     const cashSales = currentCashEntries
-      .filter(entry => entry.type === 'inflow' && (entry.category === 'Revenue' || entry.category === 'Sales'))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+      })
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
     const creditSales = currentCreditEntries
-      .filter(entry => entry.category === 'Sales')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+      .filter(entry => entry.category === "Sales")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
     const totalSales = cashSales + creditSales;
     
-    // Calculate COGS from transactions and purchases - match ProfitLens logic
-    const stockPurchases = currentCashEntries
-      .filter(entry => entry.type === 'outflow' && (entry.category === 'COGS' || entry.category === 'COGS/COS'))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    // Calculate COGS - EXACT MATCH with ProfitLens logic  
+    const cashCOGS = currentCashEntries
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+      })
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
     
-    const creditPurchases = currentCreditEntries
-      .filter(entry => entry.category === 'COGS')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+    const creditCOGS = currentCreditEntries
+      .filter(entry => entry.category === "COGS")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
-    const totalCOGS = stockPurchases + creditPurchases;
+    const totalCOGS = cashCOGS + creditCOGS;
     
-    // Calculate Operating Expenses - match ProfitLens logic
+    // Calculate Operating Expenses - EXACT MATCH with ProfitLens logic
     const cashOperatingExpenses = currentCashEntries
-      .filter(entry => entry.type === 'outflow' && entry.category !== 'COGS' && entry.category !== 'COGS/COS')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+      .filter(entry => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+      })
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount?.toString() || '0')), 0);
     
     const creditOperatingExpenses = currentCreditEntries
-      .filter(entry => ['Operating Expenses', 'Assets', 'Others'].includes(entry.category))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount || '0'), 0);
+      .filter(entry => ["Operating Expenses", "Assets", "Others"].includes(entry.category))
+      .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
     const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
     
