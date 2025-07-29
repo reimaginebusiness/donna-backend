@@ -694,16 +694,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       
       {/* Recent Settlements Section */}
       <div className="mt-8 bg-white border rounded-lg p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="mb-6">
           <h3 className="text-lg font-semibold text-slate-900">Settlement History</h3>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm">
-              Filter by Date
-            </Button>
-            <Button variant="outline" size="sm">
-              Export
-            </Button>
-          </div>
+          <p className="text-sm text-slate-600 mt-1">Recent settlement transactions from pending collections, bills, and advances</p>
         </div>
         
         <div className="overflow-x-auto">

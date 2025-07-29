@@ -380,61 +380,114 @@ export class MongoDBAdapter {
       
       console.log(`Found cash entry for deletion: ${cashEntry._id} - ${cashEntry.description}`);
       
-      // Check if this is a settlement entry (has "Settlement for" in description)
+      // Check if this is a settlement entry
       const isSettlement = cashEntry.description && 
         (cashEntry.description.includes('Settlement for') || 
          cashEntry.description.includes('Collection from') || 
-         cashEntry.description.includes('Payment to'));
+         cashEntry.description.includes('Payment to') ||
+         cashEntry.description.includes('Advance settlement') ||
+         cashEntry.tag === 'credit-settlement' ||
+         cashEntry.tag === 'advance-settlement');
       
-      if (isSettlement && cashEntry.customerSupplier) {
-        console.log(`Deleting settlement entry for ${cashEntry.customerSupplier}, reverting credit entry...`);
+      if (isSettlement) {
+        // Handle Credit Settlement Reversion
+        if (cashEntry.tag === 'credit-settlement' && cashEntry.customerSupplier) {
+          console.log(`Deleting credit settlement entry for ${cashEntry.customerSupplier}, reverting credit entry...`);
+          
+          // Find the corresponding credit entry by customer/supplier and category
+          const creditEntries = await this.mongoStorage.getCreditEntries();
+          console.log(`Looking for credit entry with customerSupplier: ${cashEntry.customerSupplier}, category: ${cashEntry.category}`);
+          
+          // Look for credit entries that have settlements to revert
+          const relatedCreditEntry = creditEntries.find(ce => 
+            ce.customerSupplier === cashEntry.customerSupplier &&
+            ce.category === cashEntry.category &&
+            (ce.settlementAmount && ce.settlementAmount > 0)
+          );
+          
+          if (relatedCreditEntry) {
+            console.log(`Found related credit entry ${relatedCreditEntry._id}, reverting settlement...`);
+            
+            // Calculate the reverted settlement amount
+            const currentSettlement = relatedCreditEntry.settlementAmount || 0;
+            const settlementToRemove = Math.abs(cashEntry.amount);
+            const newSettlement = Math.max(0, currentSettlement - settlementToRemove);
+            const newRemainingAmount = relatedCreditEntry.amount - newSettlement;
+            
+            // Update the credit entry to reflect the reversed settlement
+            const updateData = {
+              settlementAmount: newSettlement,
+              remainingAmount: newRemainingAmount,
+              isSettled: newSettlement >= relatedCreditEntry.amount,
+              // If fully unsettled, clear settlement date and payment method
+              ...(newSettlement === 0 && {
+                settlementDate: null,
+                paymentMethod: null
+              })
+            };
+            
+            console.log(`Updating credit entry with:`, updateData);
+            await this.mongoStorage.updateCreditEntry(relatedCreditEntry._id.toString(), updateData);
+            
+            console.log(`Credit entry ${relatedCreditEntry._id} reverted: settlement=${newSettlement}, remaining=${newRemainingAmount}, isSettled=${updateData.isSettled}`);
+          } else {
+            console.log(`No matching credit entry found for customerSupplier: ${cashEntry.customerSupplier}, category: ${cashEntry.category}`);
+          }
+        }
         
-        // Find the corresponding credit entry by customer/supplier and category
-        const creditEntries = await this.mongoStorage.getCreditEntries();
-        console.log(`Looking for credit entry with customerSupplier: ${cashEntry.customerSupplier}, category: ${cashEntry.category}`);
-        console.log('Available credit entries:', creditEntries.map(ce => ({
-          id: ce._id.toString(),
-          customerSupplier: ce.customerSupplier,
-          category: ce.category,
-          isSettled: ce.isSettled,
-          settlementAmount: ce.settlementAmount,
-          amount: ce.amount
-        })));
-        
-        // Look for credit entries that have settlements to revert
-        const relatedCreditEntry = creditEntries.find(ce => 
-          ce.customerSupplier === cashEntry.customerSupplier &&
-          ce.category === cashEntry.category &&
-          (ce.settlementAmount && ce.settlementAmount > 0)
-        );
-        
-        if (relatedCreditEntry) {
-          console.log(`Found related credit entry ${relatedCreditEntry._id}, reverting settlement...`);
+        // Handle Advance Settlement Reversion
+        else if (cashEntry.tag === 'advance-settlement') {
+          console.log(`Deleting advance settlement entry, reverting advance payment...`);
           
-          // Calculate the reverted settlement amount
-          const currentSettlement = relatedCreditEntry.settlementAmount || 0;
-          const settlementToRemove = cashEntry.amount;
-          const newSettlement = Math.max(0, currentSettlement - settlementToRemove);
-          const newRemainingAmount = relatedCreditEntry.amount - newSettlement;
+          // Find the corresponding advance payment by description pattern
+          const advancePayments = await this.mongoStorage.getAdvancePayments();
+          console.log(`Looking for advance payment related to settlement: ${cashEntry.description}`);
           
-          // Update the credit entry to reflect the reversed settlement
-          const updateData = {
-            settlementAmount: newSettlement,
-            remainingAmount: newRemainingAmount,
-            isSettled: newSettlement >= relatedCreditEntry.amount,
-            // If fully unsettled, clear settlement date and payment method
-            ...(newSettlement === 0 && {
-              settlementDate: null,
-              paymentMethod: null
-            })
-          };
+          // Look for advance payments that have settlements to revert
+          // The description should contain information to match the advance payment
+          const relatedAdvancePayment = advancePayments.find(ap => 
+            ap.isSettled && 
+            (ap.settlementAmount && ap.settlementAmount > 0) &&
+            (cashEntry.description?.includes(ap.description || '') || 
+             cashEntry.description?.includes(ap.category || ''))
+          );
           
-          console.log(`Updating credit entry with:`, updateData);
-          await this.mongoStorage.updateCreditEntry(relatedCreditEntry._id.toString(), updateData);
-          
-          console.log(`Credit entry ${relatedCreditEntry._id} reverted: settlement=${newSettlement}, remaining=${newRemainingAmount}, isSettled=${updateData.isSettled}`);
-        } else {
-          console.log(`No matching credit entry found for customerSupplier: ${cashEntry.customerSupplier}, category: ${cashEntry.category}`);
+          if (relatedAdvancePayment) {
+            console.log(`Found related advance payment ${relatedAdvancePayment._id}, reverting settlement...`);
+            
+            // Calculate the reverted settlement amount
+            const currentSettlement = relatedAdvancePayment.settlementAmount || 0;
+            const settlementToRemove = Math.abs(cashEntry.amount);
+            const newSettlement = Math.max(0, currentSettlement - settlementToRemove);
+            const newRemainingAmount = relatedAdvancePayment.amount - newSettlement;
+            
+            // Update the advance payment to reflect the reversed settlement
+            const updateData = {
+              settlementAmount: newSettlement,
+              remainingAmount: newRemainingAmount,
+              isSettled: newSettlement >= relatedAdvancePayment.amount,
+              // If fully unsettled, clear settlement date and payment method
+              ...(newSettlement === 0 && {
+                settlementDate: null,
+                paymentMethod: null
+              })
+            };
+            
+            console.log(`Updating advance payment with:`, updateData);
+            await this.mongoStorage.updateAdvancePayment(relatedAdvancePayment._id.toString(), updateData);
+            
+            console.log(`Advance payment ${relatedAdvancePayment._id} reverted: settlement=${newSettlement}, remaining=${newRemainingAmount}, isSettled=${updateData.isSettled}`);
+          } else {
+            console.log(`No matching advance payment found for settlement: ${cashEntry.description}`);
+            console.log('Available advance payments:', advancePayments.map(ap => ({
+              id: ap._id.toString(),
+              description: ap.description,
+              category: ap.category,
+              isSettled: ap.isSettled,
+              settlementAmount: ap.settlementAmount,
+              amount: ap.amount
+            })));
+          }
         }
       }
       
