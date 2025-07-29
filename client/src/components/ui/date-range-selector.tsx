@@ -37,6 +37,7 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
         const now = new Date();
         // Set time to start of day in UTC to avoid timezone issues
         const start = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0));
+        // Get last day of previous month: day 0 of current month gives last day of previous month
         const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999));
         return { start, end };
       }
@@ -174,10 +175,7 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
         </p>
       )}
       
-      {/* Temporary debug info */}
-      <div className="text-xs text-gray-400 mt-1">
-        Debug: {value.start.toISOString()} to {value.end.toISOString()}
-      </div>
+
     </div>
   );
 }
