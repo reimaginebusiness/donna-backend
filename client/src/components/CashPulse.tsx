@@ -58,8 +58,9 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   });
 
   const filteredCreditEntries = creditEntries.filter(entry => {
-    if (!entry.date) return false;
-    const entryDate = new Date(entry.date);
+    // Use createdAt for credit entries like business analytics does
+    if (!entry.createdAt) return false;
+    const entryDate = new Date(entry.createdAt);
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
