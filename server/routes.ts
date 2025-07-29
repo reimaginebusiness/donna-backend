@@ -591,6 +591,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const entryData = {
         ...req.body,
+        // Convert numeric values to strings for decimal fields
+        amount: req.body.amount.toString(),
+        remainingAmount: req.body.remainingAmount ? req.body.remainingAmount.toString() : req.body.amount.toString(),
+        settlementAmount: req.body.settlementAmount ? req.body.settlementAmount.toString() : "0",
         userId: (req as any).user.id
       };
       console.log("Creating advance payment:", entryData);

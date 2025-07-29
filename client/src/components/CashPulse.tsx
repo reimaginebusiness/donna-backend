@@ -524,7 +524,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         </div>
 
         <div className="bg-white border rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Outstanding Advances</h3>
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Advances</h3>
           <div className="space-y-3">
             {outstandingAdvances.length === 0 ? (
               <p className="text-sm text-slate-500">No outstanding advances</p>

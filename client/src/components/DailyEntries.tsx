@@ -589,12 +589,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
       onCreditSubmit(creditData);
     } else if (entryType === "advance") {
       // Handle advance payment - impacts cash flow immediately but not profit lens until settled
-      // Determine cash flow direction based on category:
-      // Sales = cash inflow increase, COGS/Operating/Assets/Others = cash outflow increase
-      const isSalesCategory = category === "Sales";
-      const cashEntryType = isSalesCategory ? "inflow" : "outflow";
-      
-      // Create advance payment entry
+      // Server will automatically create corresponding cash entry, so we only create the advance payment
       const advanceData: InsertAdvancePayment = {
         amount: parseFloat(data.amount),
         category: data.category,
@@ -606,20 +601,8 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
         remainingAmount: parseFloat(data.amount),
       };
       
-      // Also create immediate cash entry to impact Cash Pulse
-      const cashData: InsertCashEntry = {
-        type: cashEntryType,
-        amount: isSalesCategory ? data.amount : `-${data.amount}`, // Negative for outflow
-        category: `Advance - ${data.category}`,
-        description: `Advance payment: ${data.description || 'No description'}`,
-        paymentMethod: data.paymentMethod,
-        customerSupplier: data.customerSupplier || "",
-        date: data.date,
-      };
-      
-      // Create both entries
+      // Only create advance payment - server handles cash entry creation automatically
       createAdvancePaymentMutation.mutate(advanceData);
-      createCashEntryMutation.mutate(cashData);
     } else {
       onFinancialSubmit(data);
     }
