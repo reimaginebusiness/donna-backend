@@ -1,0 +1,65 @@
+2025-07-29T13:48:42.207086391Z ==> Cloning from https://github.com/Reimagine-Business/the-donna-replit-2025-07-29
+2025-07-29T13:48:44.379538495Z ==> Checking out commit 94098356c5896959ea98d3c52485dd573044e224 in branch main
+2025-07-29T13:48:51.492748209Z ==> Using Node.js version 22.16.0 (default)
+2025-07-29T13:48:51.518132607Z ==> Docs on specifying a Node.js version: https://render.com/docs/node-version
+2025-07-29T13:48:53.677492142Z ==> Using Bun version 1.1.0 (default)
+2025-07-29T13:48:53.677518963Z ==> Docs on specifying a Bun version: https://render.com/docs/bun-version
+2025-07-29T13:48:53.837662983Z ==> Running build command 'npm install; npm run build'...
+2025-07-29T13:49:02.01664647Z 
+2025-07-29T13:49:02.016671511Z added 528 packages, and audited 529 packages in 8s
+2025-07-29T13:49:02.016701661Z 
+2025-07-29T13:49:02.016720012Z 68 packages are looking for funding
+2025-07-29T13:49:02.016727362Z   run `npm fund` for details
+2025-07-29T13:49:02.039506517Z 
+2025-07-29T13:49:02.039530307Z 9 vulnerabilities (1 low, 8 moderate)
+2025-07-29T13:49:02.039534187Z 
+2025-07-29T13:49:02.039538837Z To address issues that do not require attention, run:
+2025-07-29T13:49:02.039542547Z   npm audit fix
+2025-07-29T13:49:02.039545878Z 
+2025-07-29T13:49:02.039549308Z To address all issues (including breaking changes), run:
+2025-07-29T13:49:02.039553298Z   npm audit fix --force
+2025-07-29T13:49:02.039556778Z 
+2025-07-29T13:49:02.039560938Z Run `npm audit` for details.
+2025-07-29T13:49:02.208296447Z 
+2025-07-29T13:49:02.208325678Z > rest-express@1.0.0 build
+2025-07-29T13:49:02.208330718Z > vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+2025-07-29T13:49:02.208335388Z 
+2025-07-29T13:49:02.385853311Z vite v5.4.19 building for production...
+2025-07-29T13:49:02.435783077Z transforming...
+2025-07-29T13:49:02.69543821Z Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+2025-07-29T13:49:02.695458431Z   npx update-browserslist-db@latest
+2025-07-29T13:49:02.695463751Z   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+2025-07-29T13:49:09.862017322Z ✓ 3503 modules transformed.
+2025-07-29T13:49:10.42532361Z rendering chunks...
+2025-07-29T13:49:10.441069184Z computing gzip size...
+2025-07-29T13:49:10.470733496Z ../dist/public/index.html                                   3.04 kB │ gzip:   1.28 kB
+2025-07-29T13:49:10.470825008Z ../dist/public/assets/image_1753347834395-Dm4VdLRb.png     41.76 kB
+2025-07-29T13:49:10.470858789Z ../dist/public/assets/index-B0WUluR-.css                   90.53 kB │ gzip:  15.13 kB
+2025-07-29T13:49:10.470977392Z ../dist/public/assets/index-iyYGGgJ4.js                 1,253.81 kB │ gzip: 343.43 kB
+2025-07-29T13:49:10.471091845Z 
+2025-07-29T13:49:10.471097755Z (!) Some chunks are larger than 500 kB after minification. Consider:
+2025-07-29T13:49:10.471101725Z - Using dynamic import() to code-split the application
+2025-07-29T13:49:10.471105155Z - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+2025-07-29T13:49:10.471108095Z - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2025-07-29T13:49:10.4713295Z ✓ built in 8.06s
+2025-07-29T13:49:10.570574887Z 
+2025-07-29T13:49:10.570601488Z   dist/index.js  309.7kb
+2025-07-29T13:49:10.570606458Z 
+2025-07-29T13:49:10.570611418Z ⚡ Done in 13ms
+2025-07-29T13:49:11.431666527Z ==> Uploading build...
+2025-07-29T13:49:20.895314387Z ==> Uploaded in 6.4s. Compression took 3.1s
+2025-07-29T13:49:20.932682717Z ==> Build successful 🎉
+2025-07-29T13:49:24.75856249Z ==> Deploying...
+2025-07-29T14:05:14.416177292Z ==> Timed Out
+2025-07-29T14:05:14.583084456Z ==> Common ways to troubleshoot your deploy: https://render.com/docs/troubleshooting-deploys
+2025-07-29T14:07:19.813621796Z ==> Running 'npm run start'
+2025-07-29T14:07:20.917961222Z 
+2025-07-29T14:07:20.917995202Z > rest-express@1.0.0 start
+2025-07-29T14:07:20.918000512Z > NODE_ENV=production node dist/index.js
+2025-07-29T14:07:20.918003192Z 
+2025-07-29T14:07:33.717586986Z (node:116) [MONGOOSE] Warning: Duplicate schema index on {"username":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+2025-07-29T14:07:33.717606836Z (Use `node --trace-warnings ...` to show where the warning was created)
+2025-07-29T14:07:33.718029842Z (node:116) [MONGOOSE] Warning: Duplicate schema index on {"email":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+2025-07-29T14:07:33.718042152Z (node:116) [MONGOOSE] Warning: Duplicate schema index on {"businessName":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+2025-07-29T14:07:34.114200632Z 2:07:33 PM [express] serving on port 5000
+2025-07-29T14:07:35.141652057Z ✅ MongoDB connected successfully
