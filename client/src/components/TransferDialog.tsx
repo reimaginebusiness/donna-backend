@@ -31,13 +31,13 @@ export function TransferDialog({ open, onClose }: TransferDialogProps) {
     mutationFn: async (data: typeof formData) => {
       return await apiRequest("/api/cash-entries/transfer", {
         method: "POST",
-        body: JSON.stringify({
+        body: {
           amount: parseFloat(data.amount),
           transferFrom: data.from,
           transferTo: data.to,
           date: data.date,
           notes: data.notes
-        })
+        }
       });
     },
     onSuccess: () => {
