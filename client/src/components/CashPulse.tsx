@@ -120,55 +120,112 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     return { cash, bank, other, total: cash + bank + other };
   };
 
-  // Calculate transfer adjustments for balance calculations - FIXED
-  const calculateTransferAdjustments = (entries: CashEntry[]) => {
+  // Calculate Cash and Bank balances with proper transfer logic
+  const calculateCashBankBalances = (entries: CashEntry[]) => {
+    // Separate financial entries and transfers
+    const financialEntries = entries.filter(entry => entry.type !== "transfer");
     const transfers = entries.filter(entry => entry.type === "transfer");
     
-    console.log("DEBUG: Transfer entries found:", transfers.length);
-    console.log("DEBUG: Transfer details:", transfers.map(t => ({
-      amount: t.amount,
-      from: t.transferFrom,
-      to: t.transferTo,
-      type: t.type
-    })));
+    // Calculate Cash Deposited (inflow entries with Cash payment + Bank→Cash transfers)
+    const cashInflowFromFinancial = financialEntries
+      .filter(entry => parseFloat(entry.amount.toString()) > 0 && entry.paymentMethod === "Cash")
+      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
     
-    let cashAdjustment = 0;
-    let bankAdjustment = 0;
+    const cashInflowFromTransfers = transfers
+      .filter(transfer => transfer.transferFrom === "Bank" && transfer.transferTo === "Cash")
+      .reduce((sum, transfer) => sum + Math.abs(parseFloat(transfer.amount.toString())), 0);
     
-    transfers.forEach(transfer => {
-      const amount = Math.abs(parseFloat(transfer.amount.toString())); // Use absolute value for transfers
-      
-      console.log(`DEBUG: Processing transfer ${amount} from ${transfer.transferFrom} to ${transfer.transferTo}`);
-      
-      if (transfer.transferFrom === "Cash" && transfer.transferTo === "Bank") {
-        // Cash to Bank: subtract from cash balance, add to bank balance
-        cashAdjustment -= amount;
-        bankAdjustment += amount;
-        console.log(`DEBUG: Cash->Bank: cashAdj=${cashAdjustment}, bankAdj=${bankAdjustment}`);
-      } else if (transfer.transferFrom === "Bank" && transfer.transferTo === "Cash") {
-        // Bank to Cash: subtract from bank balance, add to cash balance
-        bankAdjustment -= amount;
-        cashAdjustment += amount;
-        console.log(`DEBUG: Bank->Cash: cashAdj=${cashAdjustment}, bankAdj=${bankAdjustment}`);
-      }
+    const cashDeposited = cashInflowFromFinancial + cashInflowFromTransfers;
+    
+    // Calculate Cash Withdrawn (outflow entries with Cash payment + Cash→Bank transfers)
+    const cashOutflowFromFinancial = financialEntries
+      .filter(entry => parseFloat(entry.amount.toString()) < 0 && entry.paymentMethod === "Cash")
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
+    
+    const cashOutflowFromTransfers = transfers
+      .filter(transfer => transfer.transferFrom === "Cash" && transfer.transferTo === "Bank")
+      .reduce((sum, transfer) => sum + Math.abs(parseFloat(transfer.amount.toString())), 0);
+    
+    const cashWithdrawn = cashOutflowFromFinancial + cashOutflowFromTransfers;
+    
+    // Calculate Bank Deposited (inflow entries with Bank payment + Cash→Bank transfers)
+    const bankInflowFromFinancial = financialEntries
+      .filter(entry => 
+        parseFloat(entry.amount.toString()) > 0 && 
+        (entry.paymentMethod === "Bank Transfer" || 
+         entry.paymentMethod === "Online" || 
+         entry.paymentMethod === "UPI" ||
+         entry.paymentMethod === "UPI/Bank" || 
+         entry.paymentMethod === "Credit Card")
+      )
+      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+    
+    const bankInflowFromTransfers = transfers
+      .filter(transfer => transfer.transferFrom === "Cash" && transfer.transferTo === "Bank")
+      .reduce((sum, transfer) => sum + Math.abs(parseFloat(transfer.amount.toString())), 0);
+    
+    const bankDeposited = bankInflowFromFinancial + bankInflowFromTransfers;
+    
+    // Calculate Bank Withdrawn (outflow entries with Bank payment + Bank→Cash transfers)
+    const bankOutflowFromFinancial = financialEntries
+      .filter(entry => 
+        parseFloat(entry.amount.toString()) < 0 && 
+        (entry.paymentMethod === "Bank Transfer" || 
+         entry.paymentMethod === "Online" || 
+         entry.paymentMethod === "UPI" ||
+         entry.paymentMethod === "UPI/Bank" || 
+         entry.paymentMethod === "Credit Card")
+      )
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
+    
+    const bankOutflowFromTransfers = transfers
+      .filter(transfer => transfer.transferFrom === "Bank" && transfer.transferTo === "Cash")
+      .reduce((sum, transfer) => sum + Math.abs(parseFloat(transfer.amount.toString())), 0);
+    
+    const bankWithdrawn = bankOutflowFromFinancial + bankOutflowFromTransfers;
+    
+    // Calculate final balances
+    const cashBalance = cashDeposited - cashWithdrawn;
+    const bankBalance = bankDeposited - bankWithdrawn;
+    
+    console.log("DEBUG: Cash calculations:", {
+      cashDeposited,
+      cashWithdrawn,
+      cashBalance,
+      financialInflow: cashInflowFromFinancial,
+      transferInflow: cashInflowFromTransfers,
+      financialOutflow: cashOutflowFromFinancial,
+      transferOutflow: cashOutflowFromTransfers
     });
     
-    console.log("DEBUG: Final adjustments:", { cashAdjustment, bankAdjustment });
-    return { cashAdjustment, bankAdjustment };
+    console.log("DEBUG: Bank calculations:", {
+      bankDeposited,
+      bankWithdrawn,
+      bankBalance,
+      financialInflow: bankInflowFromFinancial,
+      transferInflow: bankInflowFromTransfers,
+      financialOutflow: bankOutflowFromFinancial,
+      transferOutflow: bankOutflowFromTransfers
+    });
+    
+    return {
+      cashDeposited,
+      cashWithdrawn,
+      cashBalance,
+      bankDeposited,
+      bankWithdrawn,
+      bankBalance
+    };
   };
 
   const inflow = calculateFlowByMethod(filteredEntries, "inflow");
   const outflow = calculateFlowByMethod(filteredEntries, "outflow");
-  const transferAdjustments = calculateTransferAdjustments(filteredEntries);
+  const cashBankBalances = calculateCashBankBalances(filteredEntries);
   
   // Legacy calculations for backward compatibility
   const cashInflow = inflow.total;
   const cashOutflow = outflow.total;
   const netCashFlow = cashInflow - cashOutflow;
-  
-  // New calculations by payment method with transfer adjustments
-  const netCashFlowCash = inflow.cash - outflow.cash + transferAdjustments.cashAdjustment;
-  const netCashFlowBank = inflow.bank - outflow.bank + transferAdjustments.bankAdjustment;
 
   // Calculate receivables and payables from credit entries
   // Receivables: Sales category entries (money owed to us)
@@ -390,16 +447,16 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                 <span className="text-sm font-medium text-green-700">Cash Deposited</span>
-                <span className="text-lg font-bold text-green-900">{formatCurrency(inflow.cash)}</span>
+                <span className="text-lg font-bold text-green-900">{formatCurrency(cashBankBalances.cashDeposited)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
                 <span className="text-sm font-medium text-red-700">Cash Withdrawn</span>
-                <span className="text-lg font-bold text-red-900">{formatCurrency(outflow.cash)}</span>
+                <span className="text-lg font-bold text-red-900">{formatCurrency(cashBankBalances.cashWithdrawn)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
                 <span className="text-sm font-medium text-slate-700">Cash Balance</span>
-                <span className={`text-lg font-bold ${netCashFlowCash >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-                  {netCashFlowCash >= 0 ? '+' : ''}{formatCurrency(netCashFlowCash)}
+                <span className={`text-lg font-bold ${cashBankBalances.cashBalance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                  {cashBankBalances.cashBalance >= 0 ? '+' : ''}{formatCurrency(cashBankBalances.cashBalance)}
                 </span>
               </div>
             </div>
@@ -422,16 +479,16 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                 <span className="text-sm font-medium text-green-700">Bank Deposited</span>
-                <span className="text-lg font-bold text-green-900">{formatCurrency(inflow.bank)}</span>
+                <span className="text-lg font-bold text-green-900">{formatCurrency(cashBankBalances.bankDeposited)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
                 <span className="text-sm font-medium text-red-700">Bank Withdrawn</span>
-                <span className="text-lg font-bold text-red-900">{formatCurrency(outflow.bank)}</span>
+                <span className="text-lg font-bold text-red-900">{formatCurrency(cashBankBalances.bankWithdrawn)}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 border-t rounded-lg">
                 <span className="text-sm font-medium text-slate-700">Bank Balance</span>
-                <span className={`text-lg font-bold ${netCashFlowBank >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-                  {netCashFlowBank >= 0 ? '+' : ''}{formatCurrency(netCashFlowBank)}
+                <span className={`text-lg font-bold ${cashBankBalances.bankBalance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                  {cashBankBalances.bankBalance >= 0 ? '+' : ''}{formatCurrency(cashBankBalances.bankBalance)}
                 </span>
               </div>
             </div>
