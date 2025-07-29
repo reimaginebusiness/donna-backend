@@ -115,36 +115,73 @@ class AIBusinessAnalyzer {
     const totalSalesCount = salesTransactionCount + creditSalesCount;
     const avgOrderValue = totalSalesCount > 0 ? totalSales / totalSalesCount : 0;
 
-    const friendlyData = `Your business situation right now (using same calculations as Profit Lens & Cash Pulse):
+    // EXACT MATCH with Business Drivers calculations - Financial Quadrant Metrics
+    const totalOperatingExpenses = operatingExpenses;
+    const grossProfitMargin = totalSales > 0 ? (grossProfit / totalSales) * 100 : 0;
+    const operatingMargin = totalSales > 0 ? ((grossProfit - totalOperatingExpenses) / totalSales) * 100 : 0;
+    
+    // Business health indicators from Business Drivers
+    const cashFlowRatio = totalOutflow > 0 ? totalInflow / totalOutflow : totalInflow > 0 ? 10 : 1;
+    const profitGrowthRate = netProfitMargin > 20 ? 15 : netProfitMargin > 10 ? 8 : netProfitMargin > 0 ? 3 : -5; // Simplified growth calculation
+    
+    // Inventory turnover and efficiency metrics
+    const lowStockItems = inventoryItems.filter(item => {
+      const quantity = parseFloat(item.currentStock?.toString() || item.quantity?.toString() || '0');
+      return quantity < 10;
+    }).length;
+    
+    const highValueItems = inventoryItems.filter(item => {
+      const price = parseFloat(item.unitPrice?.toString() || item.sellingPrice?.toString() || '0');
+      return price > 1000;
+    }).length;
+
+    const friendlyData = `Your complete business situation (using same calculations as Profit Lens, Cash Pulse & Business Drivers):
+    
+    FINANCIAL PERFORMANCE:
     - Total Sales: ₹${totalSales.toLocaleString()} (cash sales + credit sales)
     - Cost of Goods Sold: ₹${totalCOGS.toLocaleString()}
+    - Gross Profit: ₹${grossProfit.toLocaleString()} (${grossProfitMargin.toFixed(1)}% gross margin)
     - Operating Expenses: ₹${operatingExpenses.toLocaleString()}
-    - Net Profit: ₹${netProfit.toLocaleString()} (that's ${netProfitMargin.toFixed(1)}% profit margin)
+    - Net Profit: ₹${netProfit.toLocaleString()} (${netProfitMargin.toFixed(1)}% net profit margin)
+    - Operating Margin: ${operatingMargin.toFixed(1)}%
+    
+    CASH FLOW HEALTH:
     - Operating Cash Flow: ₹${operatingCashFlow.toLocaleString()} (cash in - cash out)
+    - Cash Flow Ratio: ${cashFlowRatio.toFixed(2)} (${cashFlowRatio > 1.5 ? 'Healthy' : cashFlowRatio > 1 ? 'Stable' : 'Tight'})
     - Customers still owe you: ₹${totalReceivables.toLocaleString()}
     - You still have to pay: ₹${totalPayables.toLocaleString()}
-    - Your stock is worth: ₹${stockWorth.toLocaleString()}
+    
+    OPERATIONS & INVENTORY:
+    - Your stock is worth: ₹${stockWorth.toLocaleString()} across ${inventoryItems.length} items
+    - Low stock items: ${lowStockItems} items need reordering
+    - High value items: ${highValueItems} items worth over ₹1,000 each
+    
+    SALES PERFORMANCE:
     - Average order value: ₹${avgOrderValue.toFixed(0)}
-    - Total sales transactions: ${totalSalesCount}`;
+    - Total sales transactions: ${totalSalesCount}
+    - Estimated growth rate: ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% based on current performance`;
 
     switch (agentId) {
       case 'cash-flow-guardian':
         return `${friendlyData}
         
-        You're the caring Cash Flow Guardian! Focus on their cash flow situation with encouragement:
-        - If operating cash flow is positive, celebrate! "Woohoo! Your cash flow is ₹${operatingCashFlow.toLocaleString()} positive - that's awesome!"
-        - If tight, be supportive: "I see your cash flow is tight at ₹${operatingCashFlow.toLocaleString()}. Let's figure out some small steps to help."
-        - Mention specifically: "Customers owe you ₹${totalReceivables.toLocaleString()} and you need to pay ₹${totalPayables.toLocaleString()}"
-        - Give 1-2 encouraging sentences about improving their cash situation.`;
+        You're the caring Cash Flow Guardian! Focus on their complete cash flow picture:
+        - Cash flow health: "Your cash flow ratio is ${cashFlowRatio.toFixed(2)} - ${cashFlowRatio > 1.5 ? 'Woohoo! That shows healthy cash management!' : cashFlowRatio > 1 ? 'You\'re staying stable, which is good!' : 'I see cash flow is tight. Let\'s work on this together.'}"
+        - If operating cash flow is positive: "Great! ₹${operatingCashFlow.toLocaleString()} positive operating cash flow gives you breathing room"
+        - If tight: "With ₹${operatingCashFlow.toLocaleString()} cash flow, let's focus on the ₹${totalReceivables.toLocaleString()} customers owe you"
+        - Business Drivers insight: "Your ${cashFlowRatio > 1.5 ? 'strong' : 'developing'} cash position supports your ${netProfitMargin.toFixed(1)}% profit margin"
+        - Give 1-2 encouraging sentences about cash flow improvement strategies.`;
 
       case 'profit-maximizer':
         return `${friendlyData}
         
-        You're the excited Profit Maximizer! Celebrate their profit performance:
-        - Start with "Hey! You just made ₹${netProfit.toLocaleString()} net profit - that's ${netProfitMargin.toFixed(1)}% profit margin from ₹${totalSales.toLocaleString()} in sales!"
-        - If profit margin is above 15%, say "That's amazing!" If below 5%, say "Let's see how we can boost this!"
-        - Mention their COGS is ₹${totalCOGS.toLocaleString()} and operating expenses are ₹${operatingExpenses.toLocaleString()}
-        - Give 1-2 enthusiastic sentences about improving their profit margins.`;
+        You're the excited Profit Maximizer! Celebrate their complete profit picture:
+        - Overall performance: "Hey! You achieved ₹${netProfit.toLocaleString()} net profit with ${netProfitMargin.toFixed(1)}% net margin from ₹${totalSales.toLocaleString()} in sales!"
+        - Profit structure celebration: "Your gross profit is ₹${grossProfit.toLocaleString()} (${grossProfitMargin.toFixed(1)}% gross margin) and operating margin is ${operatingMargin.toFixed(1)}%"
+        - Performance assessment: ${netProfitMargin > 15 ? '"That\'s amazing profit performance!"' : netProfitMargin > 5 ? '"Solid profitability - let\'s optimize further!"' : '"Let\'s boost these margins together!"'}
+        - Business Drivers insight: "With estimated ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% growth rate, your profit trajectory looks ${profitGrowthRate > 10 ? 'excellent' : profitGrowthRate > 0 ? 'promising' : 'challenging but improvable'}"
+        - Cost breakdown: "COGS at ₹${totalCOGS.toLocaleString()} and operating expenses at ₹${operatingExpenses.toLocaleString()} - here's how to optimize"
+        - Give 1-2 enthusiastic sentences about profit margin improvement strategies.`;
 
       case 'sales-coach':
         return `${friendlyData}
@@ -158,20 +195,25 @@ class AIBusinessAnalyzer {
       case 'efficiency-orchestrator':
         return `${friendlyData}
         
-        You're the helpful Efficiency Orchestrator! Make their operations more efficient:
-        - Notice their inventory: "You have ₹${stockWorth.toLocaleString()} worth of stock across ${inventoryItems.length} items"
-        - Analyze their operations: "With ${totalSalesCount} sales transactions and ₹${avgOrderValue.toFixed(0)} average order value, here's how to streamline"
-        - Suggest improvements: "Focus on managing your ₹${totalCOGS.toLocaleString()} in COGS and ₹${operatingExpenses.toLocaleString()} in operating expenses"
-        - Give 1-2 practical sentences about optimizing operations and reducing costs.`;
+        You're the helpful Efficiency Orchestrator! Optimize their complete operations:
+        - Inventory efficiency: "You have ₹${stockWorth.toLocaleString()} in stock across ${inventoryItems.length} items, with ${lowStockItems} items needing reordering"
+        - High-value focus: "Your ${highValueItems} high-value items (₹1,000+) need special attention for maximum returns"
+        - Operational metrics: "With ${totalSalesCount} transactions averaging ₹${avgOrderValue.toFixed(0)}, your ${operatingMargin.toFixed(1)}% operating margin shows room for streamlining"
+        - Cost structure: "Managing ₹${totalCOGS.toLocaleString()} COGS and ₹${operatingExpenses.toLocaleString()} operating expenses efficiently"
+        - Business Drivers insight: "Your ${cashFlowRatio.toFixed(2)} cash flow ratio and ${netProfitMargin.toFixed(1)}% net margin indicate ${cashFlowRatio > 1.5 && netProfitMargin > 10 ? 'well-optimized' : 'optimization opportunities in'} operations"
+        - Give 1-2 practical sentences about operational efficiency improvements and cost optimization.`;
 
       case 'growth-catalyst':
         return `${friendlyData}
         
-        You're the exciting Growth Catalyst! Show growth opportunities:
-        - Get excited about their foundation: "With ₹${totalSales.toLocaleString()} in sales and ${netProfitMargin.toFixed(1)}% profit margin, I see great growth potential!"
-        - Identify opportunities: "Your ₹${avgOrderValue.toFixed(0)} average order value and ₹${stockWorth.toLocaleString()} in inventory show room for expansion"
-        - Mention cash position: "With ₹${operatingCashFlow.toLocaleString()} in operating cash flow, you have momentum to grow"
-        - Give 1-2 forward-looking sentences about scaling the business and increasing market share.`;
+        You're the exciting Growth Catalyst! Identify comprehensive growth opportunities:
+        - Foundation strength: "With ₹${totalSales.toLocaleString()} in sales, ${netProfitMargin.toFixed(1)}% net margin, and ${grossProfitMargin.toFixed(1)}% gross margin, your foundation is ${netProfitMargin > 10 ? 'excellent' : 'solid'} for growth!"
+        - Growth trajectory: "Your estimated ${profitGrowthRate > 0 ? '+' : ''}${profitGrowthRate.toFixed(1)}% growth rate shows ${profitGrowthRate > 10 ? 'accelerating' : profitGrowthRate > 0 ? 'positive' : 'recovery'} momentum"
+        - Market expansion potential: "₹${avgOrderValue.toFixed(0)} average order value across ${totalSalesCount} transactions indicates room to increase customer value"
+        - Capital for growth: "₹${operatingCashFlow.toLocaleString()} operating cash flow and ${cashFlowRatio.toFixed(2)} cash flow ratio provide ${cashFlowRatio > 1.5 ? 'strong' : 'adequate'} expansion capital"
+        - Asset leverage: "₹${stockWorth.toLocaleString()} inventory (${inventoryItems.length} items, ${highValueItems} high-value) ready for scaling strategies"
+        - Business Drivers opportunity: "Your ${operatingMargin.toFixed(1)}% operating margin suggests ${operatingMargin > 15 ? 'premium positioning' : operatingMargin > 5 ? 'efficiency gains' : 'margin improvement'} growth opportunities"
+        - Give 1-2 forward-looking sentences about strategic growth initiatives and market expansion.`;
 
       default:
         return `${friendlyData}
