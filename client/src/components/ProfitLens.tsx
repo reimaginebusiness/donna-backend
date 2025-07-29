@@ -33,9 +33,12 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   }, [dateRange, onDateRangeChange]);
 
   // Filter entries based on selected date range
+  // IMPORTANT: Exclude advance-payment entries (they affect Cash Pulse but NOT Profit Lens until settled)
   const filteredEntries = cashEntries.filter(entry => {
     const entryDate = new Date(entry.date);
-    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+    const isInDateRange = entryDate >= dateRange.start && entryDate <= dateRange.end;
+    const isAdvancePayment = entry.tag === 'advance-payment';
+    return isInDateRange && !isAdvancePayment; // Exclude advance payments, include advance settlements
   });
 
   const filteredCreditEntries = creditEntries.filter(entry => {
