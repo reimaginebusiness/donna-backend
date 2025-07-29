@@ -613,8 +613,14 @@ export class MongoDBStorage {
   }
 
   async createAdvancePayment(advanceData: any): Promise<IAdvancePayment> {
+    console.log("MongoDB createAdvancePayment - Input data:", advanceData);
+    
     // Handle userId - store as string to maintain consistency with legacy numeric IDs
     let userIdValue;
+    if (!advanceData.userId) {
+      throw new Error('userId is required for advance payment creation');
+    }
+    
     if (typeof advanceData.userId === 'number') {
       userIdValue = advanceData.userId.toString();
     } else if (Types.ObjectId.isValid(advanceData.userId)) {
@@ -622,6 +628,8 @@ export class MongoDBStorage {
     } else {
       userIdValue = advanceData.userId;
     }
+
+    console.log("MongoDB createAdvancePayment - Processed userId:", userIdValue);
 
     const advance = new AdvancePayment({
       ...advanceData,
@@ -633,6 +641,8 @@ export class MongoDBStorage {
       date: new Date(advanceData.date),
       settlementDate: advanceData.settlementDate ? new Date(advanceData.settlementDate) : undefined
     });
+    
+    console.log("MongoDB createAdvancePayment - Saving advance with userId:", advance.userId);
     return advance.save();
   }
 

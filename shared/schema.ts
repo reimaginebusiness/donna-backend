@@ -500,6 +500,7 @@ export const insertCreditEntrySchema = z.object({
 });
 
 export const insertAdvancePaymentSchema = z.object({
+  userId: z.string().min(1, "User ID is required"),
   amount: z.string().transform(val => parseFloat(val) || 0),
   category: z.string().min(1, "Category is required"),
   description: z.string().optional(),
