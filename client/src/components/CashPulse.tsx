@@ -54,7 +54,22 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const filteredCashEntries = cashEntries.filter(entry => {
     if (!entry.date) return false;
     const entryDate = new Date(entry.date);
-    return entryDate >= dateRange.start && entryDate <= dateRange.end;
+    const isInRange = entryDate >= dateRange.start && entryDate <= dateRange.end;
+    
+    // Debug logging for troubleshooting
+    if (entry.date.includes('2025-06')) {
+      console.log('Cash Pulse filtering June entry:', {
+        date: entry.date,
+        entryDate: entryDate.toISOString(),
+        rangeStart: dateRange.start.toISOString(),
+        rangeEnd: dateRange.end.toISOString(),
+        isInRange,
+        amount: entry.amount,
+        type: entry.type
+      });
+    }
+    
+    return isInRange;
   });
 
   const filteredCreditEntries = creditEntries.filter(entry => {
@@ -230,6 +245,22 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0); // outflow amounts are negative
   
   const netCashFlow = netCashFlowCalculation;
+  
+  // Debug logging for troubleshooting calculations
+  console.log('Cash Pulse calculations:', {
+    totalEntries: cashEntries.length,
+    filteredEntries: filteredCashEntries.length,
+    nonTransferEntries: nonTransferEntries.length,
+    dateRange: {
+      start: dateRange.start.toISOString(),
+      end: dateRange.end.toISOString()
+    },
+    cashInflow,
+    cashOutflow,
+    netCashFlow,
+    inflowBreakdown: inflow,
+    outflowBreakdown: outflow
+  });
 
   // Calculate receivables and payables from filtered credit entries
   // Receivables: Sales category entries (money owed to us)
