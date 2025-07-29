@@ -72,23 +72,24 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   const cashCOGS = filteredEntries
     .filter(entry => {
       const amount = parseFloat(entry.amount.toString());
-      return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+      return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS" || entry.category === "Cost of Goods Sold");
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
   const creditCOGS = filteredCreditEntries
-    .filter(entry => entry.category === "COGS")
+    .filter(entry => entry.category === "COGS" || entry.category === "Cost of Goods Sold")
     .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
 
   const cogs = cashCOGS + creditCOGS;
   
   const grossProfit = sales - cogs;
   
-  // Calculate operating expenses from both cash and credit entries (excluding COGS)
+  // Calculate operating expenses from both cash and credit entries (excluding COGS and Sales)
   const cashOperatingExpenses = filteredEntries
     .filter(entry => {
       const amount = parseFloat(entry.amount.toString());
-      return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+      const isExpenseCategory = !["COGS", "COGS/COS", "Cost of Goods Sold", "Revenue", "Sales"].includes(entry.category);
+      return amount < 0 && isExpenseCategory;
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 

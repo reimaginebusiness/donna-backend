@@ -35,7 +35,7 @@ export const cashEntries = pgTable("cash_entries", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   userId: text("user_id").references(() => users.id),
   businessProfileId: integer("business_profile_id").references(() => businessProfiles.id),
-  type: text("type").notNull(), // 'inflow', 'outflow', or 'transfer'
+  type: text("type").notNull(), // 'inflow', 'outflow', 'transfer', or 'profit-impact-only'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   category: text("category").notNull(),
   description: text("description"),

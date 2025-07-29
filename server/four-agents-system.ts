@@ -271,16 +271,25 @@ class FourAgentsAnalyzer {
       priority = 'Medium';
     }
 
+    // FIXED: Use REAL margin data directly from Profit Lens calculations
+    const realGrossMargin = metrics.grossProfitMargin || grossProfitMargin;
+    const realNetMargin = metrics.netProfitMargin || netProfitMargin;
+    const realGrossProfit = metrics.grossProfit || (totalSales - totalCOGS);
+    const realNetProfit = metrics.netProfit || (totalSales - totalCOGS - (metrics.operatingExpenses || 0));
+
     const prompt = this.createParentalPrompt(
       'Profit Maximizer',
       'supportive business coach always looking for ways to boost earnings',
-      `Profitability Analysis for ${periodDescription}:
+      `REAL Profitability Analysis for ${periodDescription} (from Profit Lens):
 - Total Sales: ₹${totalSales.toLocaleString()}
-- Gross Profit Margin: ${grossProfitMargin.toFixed(1)}% (${grossProfitMargin > 50 ? 'Excellent' : grossProfitMargin > 30 ? 'Good' : 'Needs Improvement'})
-- Net Profit Margin: ${netProfitMargin.toFixed(1)}% (${netProfitMargin > 20 ? 'Excellent' : netProfitMargin > 10 ? 'Good' : 'Needs Improvement'})
-- Cost of Goods Sold: ₹${totalCOGS.toLocaleString()}`,
+- Gross Profit: ₹${realGrossProfit.toLocaleString()}
+- Net Profit: ₹${realNetProfit.toLocaleString()}
+- Gross Profit Margin: ${realGrossMargin.toFixed(1)}% (${realGrossMargin > 50 ? 'Excellent' : realGrossMargin > 30 ? 'Good' : 'Needs Improvement'})
+- Net Profit Margin: ${realNetMargin.toFixed(1)}% (${realNetMargin > 20 ? 'Excellent' : realNetMargin > 10 ? 'Good' : 'Needs Improvement'})
+- Cost of Goods Sold: ₹${totalCOGS.toLocaleString()}
+- Operating Expenses: ₹${(metrics.operatingExpenses || 0).toLocaleString()}`,
       type,
-      'Profit Lens and Business Drivers data'
+      'Real Profit Lens calculations with accurate P&L data'
     );
 
     const message = await this.getAIResponse(prompt) || this.getFallbackMessage('Profit Maximizer', type, metrics);

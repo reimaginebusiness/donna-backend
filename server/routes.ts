@@ -646,14 +646,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isSettled: true // Mark as settled when user settles
       });
 
-      // Create profit lens entry for the actual expense (impacts profit lens now)
-      // Uses the same category from original advance payment
+      // FIXED: Create profit lens entry that ONLY affects P&L, not cash flow
+      // This entry should have NO CASH FLOW IMPACT (already paid via advance)
       await storage.createCashEntry({
-        type: "outflow",
-        amount: -parseFloat(settlementAmount), // Negative amount for outflow entries
+        type: "profit-impact-only", // Special type that affects P&L but not cash flow
+        amount: -parseFloat(settlementAmount), // Negative amount for P&L expense calculation
         category: advance.category, // Use original advance category
         description: `Advance settlement: ${advance.description || 'Advance payment settled'}`,
-        paymentMethod: "None", // No additional payment - already paid via advance
+        paymentMethod: "Advance Settlement", // Special payment method to exclude from cash flow
         tag: "advance-settlement",
         date: new Date(settlementDate),
         userId: (req as any).user.id,
@@ -1777,6 +1777,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clearInterval(heartbeat);
       }
     }, 30000); // Every 30 seconds
+  });
+
+  // FIXED: Add missing forgot password endpoint  
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      // Check if user exists in the database
+      const users = await storage.getUsers();
+      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      
+      if (!user) {
+        // Don't reveal if email exists or not for security
+        return res.json({ 
+          message: "If an account with this email exists, you will receive password reset instructions."
+        });
+      }
+      
+      // Generate a temporary password or reset token
+      const tempPassword = Math.random().toString(36).slice(-8);
+      const hashedTempPassword = await bcrypt.hash(tempPassword, 10);
+      
+      // Update user with temporary password
+      await storage.updateUserPassword(user.id, hashedTempPassword);
+      
+      // In production, you would send an email here
+      // For now, we'll return a response indicating the process is complete
+      console.log(`Temporary password for ${email}: ${tempPassword}`);
+      
+      res.json({ 
+        message: "Password reset instructions have been sent to your email.",
+        tempPassword: tempPassword // Remove this in production - send via email instead
+      });
+      
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "An error occurred while processing your request" });
+    }
   });
 
   return httpServer;

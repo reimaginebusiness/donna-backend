@@ -152,8 +152,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     }
   });
 
-  // Use the filtered entries for all calculations
-  const filteredEntries = filteredCashEntries;
+  // FIXED: Use filtered entries but exclude advance settlements from cash flow calculations
+  // Advance settlements should NOT affect cash flow (they only affect P&L)
+  const filteredEntries = filteredCashEntries.filter(entry => 
+    !(entry.tag === 'advance-settlement' && entry.paymentMethod === 'Advance Settlement')
+  );
 
   // Calculate cash flow metrics by payment method (using type field like business analytics)
   const calculateFlowByMethod = (entries: CashEntry[], type: "inflow" | "outflow") => {
@@ -272,11 +275,12 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const cashOutflow = outflow.total;
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Calculate receivables and payables from filtered credit entries
-  // Receivables: Sales category entries (money owed to us)
-  const receivables = filteredCreditEntries.filter(entry => 
-    entry.category === "Sales" && !entry.isSettled
-  ).map(entry => {
+  // FIXED: Calculate receivables and payables from filtered credit entries with proper remaining balance check
+  // Receivables: Sales category entries (money owed to us) with remaining balance > 0
+  const receivables = filteredCreditEntries.filter(entry => {
+    const remainingAmount = parseFloat(entry.remainingAmount || entry.amount || "0");
+    return entry.category === "Sales" && !entry.isSettled && remainingAmount > 0;
+  }).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
     
     // Use entry.date as the due date (simplified approach)
@@ -303,10 +307,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     };
   });
 
-  // Payables: COGS, Operating Expenses, Assets, Others category entries (money we owe)
-  const payables = filteredCreditEntries.filter(entry => 
-    ["COGS", "Operating Expenses", "Assets", "Others"].includes(entry.category) && !entry.isSettled
-  ).map(entry => {
+  // FIXED: Payables: COGS, Operating Expenses, Assets, Others category entries (money we owe) with remaining balance > 0
+  const payables = filteredCreditEntries.filter(entry => {
+    const remainingAmount = parseFloat(entry.remainingAmount || entry.amount || "0");
+    return ["COGS", "Operating Expenses", "Assets", "Others"].includes(entry.category) && !entry.isSettled && remainingAmount > 0;
+  }).map(entry => {
     const remainingAmount = parseFloat(entry.remainingAmount || entry.amount);
     
     // Use entry.date as the due date (simplified approach)
@@ -694,9 +699,53 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       
       {/* Recent Settlements Section */}
       <div className="mt-8 bg-white border rounded-lg p-6">
-        <div className="mb-6">
-          <h3 className="text-lg font-semibold text-slate-900">Settlement History</h3>
-          <p className="text-sm text-slate-600 mt-1">Recent settlement transactions from pending collections, bills, and advances</p>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-semibold text-slate-900">Settlement History</h3>
+            <p className="text-sm text-slate-600 mt-1">Recent settlement transactions from pending collections, bills, and advances</p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                // Export settlement data as CSV
+                const settlementData = [
+                  ...filteredCashEntries.filter(entry => entry.tag === 'credit-settlement'),
+                  ...filteredCashEntries.filter(entry => entry.tag === 'advance-settlement')
+                ]
+                .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                .map(entry => ({
+                  Date: format(new Date(entry.date), "yyyy-MM-dd"),
+                  Type: entry.tag === 'credit-settlement' ? 'Credit Settlement' : 'Advance Settlement',
+                  Description: entry.description || 'Settlement',
+                  Amount: parseFloat(entry.amount.toString()),
+                  PaymentMethod: entry.paymentMethod || 'N/A'
+                }));
+                
+                const csv = [
+                  Object.keys(settlementData[0] || {}).join(','),
+                  ...settlementData.map(row => Object.values(row).join(','))
+                ].join('\n');
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `settlement-history-${format(new Date(), 'yyyy-MM-dd')}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                toast({
+                  title: "Export Complete",
+                  description: "Settlement history has been exported as CSV."
+                });
+              }}
+              className="text-xs"
+            >
+              📊 Export CSV
+            </Button>
+          </div>
         </div>
         
         <div className="overflow-x-auto">
