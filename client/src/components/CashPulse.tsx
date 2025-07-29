@@ -31,9 +31,8 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   // Initialize with current month to match DateRangeSelector "This Month"
   const [dateRange, setDateRange] = useState<DateRange>(() => {
     const now = new Date();
-    // Set time to start of day in UTC to avoid timezone issues
-    const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0));
-    const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999));
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
 
@@ -54,17 +53,12 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const filteredCashEntries = cashEntries.filter(entry => {
     if (!entry.date) return false;
     const entryDate = new Date(entry.date);
-    const isInRange = entryDate >= dateRange.start && entryDate <= dateRange.end;
-    
-    // Debug logging removed after fixing the issue
-    
-    return isInRange;
+    return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
   const filteredCreditEntries = creditEntries.filter(entry => {
-    // Use createdAt for credit entries like business analytics does
-    if (!entry.createdAt) return false;
-    const entryDate = new Date(entry.createdAt);
+    if (!entry.date) return false;
+    const entryDate = new Date(entry.date);
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
   });
 
@@ -115,7 +109,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     
     const cash = filtered
       .filter(entry => entry.paymentMethod === "Cash")
-      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
+      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
     
     const bank = filtered
       .filter(entry => 
@@ -125,11 +119,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         entry.paymentMethod === "UPI/Bank" || // Handle legacy entries
         entry.paymentMethod === "Credit Card"
       )
-      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
+      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
     
     const other = filtered
       .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI", "UPI/Bank", "Credit Card"].includes(entry.paymentMethod))
-      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
+      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
     
     return { cash, bank, other, total: cash + bank + other };
   };
@@ -221,22 +215,10 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const outflow = calculateFlowByMethod(nonTransferEntries, "outflow");
   const cashBankBalances = calculateCashBankBalances(filteredEntries);
   
-  // Overall business cash flow calculations (excludes internal transfers)  
+  // Overall business cash flow calculations (excludes internal transfers)
   const cashInflow = inflow.total;
-  const cashOutflow = outflow.total; // This is already absolute values for display
-  
-  // For net calculation, need to use the same logic as business analytics
-  const netCashFlowCalculation = nonTransferEntries
-    .filter(entry => entry.type === 'inflow')
-    .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0) +
-    nonTransferEntries
-    .filter(entry => entry.type === 'outflow')
-    .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0); // outflow amounts are negative
-  
-  const netCashFlow = netCashFlowCalculation;
-  
-  // Remove debug logging after fixing the issue
-  // console.log('Cash Pulse calculations:', { ... });
+  const cashOutflow = outflow.total;
+  const netCashFlow = cashInflow - cashOutflow;
 
   // Calculate receivables and payables from filtered credit entries
   // Receivables: Sales category entries (money owed to us)

@@ -25,16 +25,8 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       label: "This Month",
       getValue: () => {
         const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth();
-        
-        // July 1st, 2025 00:00:00 UTC
-        const start = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
-        
-        // July 31st, 2025 23:59:59 UTC (get last day of July)
-        const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-        const end = new Date(Date.UTC(year, month, lastDayOfMonth, 23, 59, 59, 999));
-        
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
         return { start, end };
       }
     },
@@ -42,16 +34,8 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       label: "Last Month",
       getValue: () => {
         const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth();
-        
-        // June 1st, 2025 00:00:00 UTC
-        const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
-        
-        // June 30th, 2025 23:59:59 UTC (get last day of June)
-        const lastDayOfPrevMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-        const end = new Date(Date.UTC(year, month - 1, lastDayOfPrevMonth, 23, 59, 59, 999));
-        
+        const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const end = new Date(now.getFullYear(), now.getMonth(), 0);
         return { start, end };
       }
     },
@@ -59,9 +43,8 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       label: "This Year",
       getValue: () => {
         const now = new Date();
-        // Set time to start of day in UTC to avoid timezone issues
-        const start = new Date(Date.UTC(now.getFullYear(), 0, 1, 0, 0, 0, 0));
-        const end = new Date(Date.UTC(now.getFullYear(), 11, 31, 23, 59, 59, 999));
+        const start = new Date(now.getFullYear(), 0, 1);
+        const end = new Date(now.getFullYear(), 11, 31);
         return { start, end };
       }
     },
@@ -69,9 +52,8 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       label: "Last Year",
       getValue: () => {
         const now = new Date();
-        // Set time to start of day in UTC to avoid timezone issues
-        const start = new Date(Date.UTC(now.getFullYear() - 1, 0, 1, 0, 0, 0, 0));
-        const end = new Date(Date.UTC(now.getFullYear() - 1, 11, 31, 23, 59, 59, 999));
+        const start = new Date(now.getFullYear() - 1, 0, 1);
+        const end = new Date(now.getFullYear() - 1, 11, 31);
         return { start, end };
       }
     },
@@ -103,15 +85,7 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
     
     const preset = presets.find(p => p.label === presetLabel);
     if (preset) {
-      const newRange = preset.getValue();
-      console.log('DateRangeSelector - Setting new range:', {
-        preset: presetLabel,
-        start: newRange.start.toISOString(),
-        end: newRange.end.toISOString(),
-        startFormatted: format(newRange.start, "MMM dd, yyyy"),
-        endFormatted: format(newRange.end, "MMM dd, yyyy")
-      });
-      onChange(newRange);
+      onChange(preset.getValue());
       setShowCustom(false);
     }
   };
@@ -191,14 +165,10 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       </div>
 
       {!showCustom && (
-        <div className="space-y-1">
-          <p className="text-sm text-slate-600">
-            {format(value.start, "MMM dd, yyyy")} - {format(value.end, "MMM dd, yyyy")}
-          </p>
-        </div>
+        <p className="text-sm text-slate-600">
+          {format(value.start, "MMM dd, yyyy")} - {format(value.end, "MMM dd, yyyy")}
+        </p>
       )}
-      
-
     </div>
   );
 }

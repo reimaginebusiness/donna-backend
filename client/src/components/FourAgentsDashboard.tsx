@@ -206,9 +206,8 @@ export function FourAgentsDashboard({ onDateRangeChange }: FourAgentsDashboardPr
   // Initialize with current month (July 2025) to match DateRangeSelector "This Month"
   const [dateRange, setDateRange] = useState<DateRange>(() => {
     const now = new Date();
-    // Set time to start of day in UTC to avoid timezone issues
-    const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0));
-    const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999));
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return { start, end };
   });
 
