@@ -124,23 +124,36 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const calculateTransferAdjustments = (entries: CashEntry[]) => {
     const transfers = entries.filter(entry => entry.type === "transfer");
     
+    console.log("DEBUG: Transfer entries found:", transfers.length);
+    console.log("DEBUG: Transfer details:", transfers.map(t => ({
+      amount: t.amount,
+      from: t.transferFrom,
+      to: t.transferTo,
+      type: t.type
+    })));
+    
     let cashAdjustment = 0;
     let bankAdjustment = 0;
     
     transfers.forEach(transfer => {
-      const amount = Math.abs(parseFloat(transfer.amount)); // Use absolute value for transfers
+      const amount = Math.abs(parseFloat(transfer.amount.toString())); // Use absolute value for transfers
+      
+      console.log(`DEBUG: Processing transfer ${amount} from ${transfer.transferFrom} to ${transfer.transferTo}`);
       
       if (transfer.transferFrom === "Cash" && transfer.transferTo === "Bank") {
         // Cash to Bank: subtract from cash balance, add to bank balance
         cashAdjustment -= amount;
         bankAdjustment += amount;
+        console.log(`DEBUG: Cash->Bank: cashAdj=${cashAdjustment}, bankAdj=${bankAdjustment}`);
       } else if (transfer.transferFrom === "Bank" && transfer.transferTo === "Cash") {
         // Bank to Cash: subtract from bank balance, add to cash balance
         bankAdjustment -= amount;
         cashAdjustment += amount;
+        console.log(`DEBUG: Bank->Cash: cashAdj=${cashAdjustment}, bankAdj=${bankAdjustment}`);
       }
     });
     
+    console.log("DEBUG: Final adjustments:", { cashAdjustment, bankAdjustment });
     return { cashAdjustment, bankAdjustment };
   };
 
@@ -372,7 +385,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
           {/* Cash Transactions */}
           <div className="bg-white border rounded-lg p-6">
             <h4 className="font-medium text-slate-900 mb-4 flex items-center gap-2">
-              💵 Cash Transactions
+              💵 Cash in Hand
             </h4>
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
@@ -404,7 +417,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
           {/* Bank Transactions */}
           <div className="bg-white border rounded-lg p-6">
             <h4 className="font-medium text-slate-900 mb-4 flex items-center gap-2">
-              🏦 Bank Transactions
+              🏦 Cash at Bank
             </h4>
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
