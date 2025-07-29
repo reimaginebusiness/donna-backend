@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, CheckCircle, Lightbulb, TrendingUp, DollarSign, Users, Zap, RefreshCw, Calendar, Filter, Star } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
@@ -207,7 +206,7 @@ export function FourAgentsDashboard() {
     return { start, end };
   });
 
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeFilter, setActiveFilter] = useState<'all' | 'new-insights' | 'tasks-done' | 'needs-attention'>('all');
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -234,7 +233,7 @@ export function FourAgentsDashboard() {
 
   // Summary metrics
   const summaryMetrics = useMemo(() => ({
-    newTips: categorizedInsights.actionableInsights.length + categorizedInsights.notifications.length,
+    newInsights: categorizedInsights.actionableInsights.length + categorizedInsights.notifications.length,
     tasksDone: categorizedInsights.notifications.length,
     needsAttention: categorizedInsights.concerns.length
   }), [categorizedInsights]);
@@ -248,10 +247,53 @@ export function FourAgentsDashboard() {
     setTimeout(() => setIsRefreshing(false), 1000);
   };
 
-  // Filter insights by selected agent
-  const getFilteredInsights = (insights: AgentInsight[]) => {
-    if (!selectedAgent) return insights;
-    return insights.filter(insight => insight.agentId === selectedAgent);
+  // Filter insights by selected agent and active filter
+  const getFilteredInsights = () => {
+    let baseInsights: AgentInsight[] = [];
+    
+    // Apply primary filter based on active card
+    switch (activeFilter) {
+      case 'needs-attention':
+        baseInsights = categorizedInsights.concerns;
+        break;
+      case 'tasks-done':
+        baseInsights = categorizedInsights.notifications;
+        break;
+      case 'new-insights':
+        baseInsights = [...categorizedInsights.actionableInsights, ...categorizedInsights.notifications];
+        break;
+      default:
+        baseInsights = [...categorizedInsights.concerns, ...categorizedInsights.notifications, ...categorizedInsights.actionableInsights];
+    }
+    
+    // Apply secondary filter by agent
+    if (selectedAgent) {
+      return baseInsights.filter(insight => insight.agentId === selectedAgent);
+    }
+    
+    return baseInsights;
+  };
+
+  // Get dynamic heading based on active filters
+  const getDynamicHeading = () => {
+    const agentName = selectedAgent 
+      ? FOUR_AGENTS.find(a => a.id === selectedAgent)?.name 
+      : null;
+    
+    const filterName = {
+      'needs-attention': 'Insights Needing Your Attention',
+      'tasks-done': 'Your Recent Achievements',
+      'new-insights': 'New Strategic Insights',
+      'all': 'Strategic Recommendations'
+    }[activeFilter];
+    
+    if (agentName && activeFilter !== 'all') {
+      return `${agentName} ${filterName}`;
+    } else if (agentName) {
+      return `${agentName} Insights`;
+    } else {
+      return filterName;
+    }
   };
 
   if (isLoading) {
@@ -295,23 +337,37 @@ export function FourAgentsDashboard() {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Clickable Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-blue-50 border-blue-200">
+        <Card 
+          className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+            activeFilter === 'new-insights' 
+              ? 'bg-blue-100 border-blue-300 ring-2 ring-blue-200' 
+              : 'bg-blue-50 border-blue-200 hover:bg-blue-100'
+          }`}
+          onClick={() => setActiveFilter(activeFilter === 'new-insights' ? 'all' : 'new-insights')}
+        >
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-100 rounded-lg">
                 <Lightbulb className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-blue-900">{summaryMetrics.newTips}</p>
-                <p className="text-sm text-blue-700">New Tips</p>
+                <p className="text-2xl font-bold text-blue-900">{summaryMetrics.newInsights}</p>
+                <p className="text-sm text-blue-700">New Insights</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-green-50 border-green-200">
+        <Card 
+          className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+            activeFilter === 'tasks-done' 
+              ? 'bg-green-100 border-green-300 ring-2 ring-green-200' 
+              : 'bg-green-50 border-green-200 hover:bg-green-100'
+          }`}
+          onClick={() => setActiveFilter(activeFilter === 'tasks-done' ? 'all' : 'tasks-done')}
+        >
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-100 rounded-lg">
@@ -325,7 +381,14 @@ export function FourAgentsDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-amber-50 border-amber-200">
+        <Card 
+          className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+            activeFilter === 'needs-attention' 
+              ? 'bg-amber-100 border-amber-300 ring-2 ring-amber-200' 
+              : 'bg-amber-50 border-amber-200 hover:bg-amber-100'
+          }`}
+          onClick={() => setActiveFilter(activeFilter === 'needs-attention' ? 'all' : 'needs-attention')}
+        >
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-amber-100 rounded-lg">
@@ -368,126 +431,55 @@ export function FourAgentsDashboard() {
         })}
       </div>
 
-      {/* Main Content Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="concerns">
-            Needs Attention ({summaryMetrics.needsAttention})
-          </TabsTrigger>
-          <TabsTrigger value="notifications">
-            Great News ({summaryMetrics.tasksDone})
-          </TabsTrigger>
-          <TabsTrigger value="insights">
-            Smart Tips ({categorizedInsights.actionableInsights.length})
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="overview" className="space-y-6">
-          <div className="grid gap-6">
-            {/* Priority Items */}
-            {categorizedInsights.concerns.length > 0 && (
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <AlertTriangle className="h-5 w-5 text-amber-500" />
-                  Priority Items
-                </h3>
-                <div className="space-y-4">
-                  {getFilteredInsights(categorizedInsights.concerns).slice(0, 2).map((insight) => (
-                    <InsightCard key={insight.id} insight={insight} />
-                  ))}
-                </div>
-              </div>
+      {/* Main Content Area */}
+      <div className="space-y-6">
+        {/* Dynamic Strategic Recommendations Section */}
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-gray-900">{getDynamicHeading()}</h3>
+          <div className="flex items-center gap-2">
+            {activeFilter !== 'all' && (
+              <Button
+                onClick={() => setActiveFilter('all')}
+                size="sm"
+                variant="outline"
+                className="text-xs"
+              >
+                Show All
+              </Button>
             )}
-
-            {/* Recent Wins */}
-            {categorizedInsights.notifications.length > 0 && (
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-500" />
-                  Recent Wins
-                </h3>
-                <div className="space-y-4">
-                  {getFilteredInsights(categorizedInsights.notifications).slice(0, 2).map((insight) => (
-                    <InsightCard key={insight.id} insight={insight} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Top Recommendations */}
-            {categorizedInsights.actionableInsights.length > 0 && (
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Lightbulb className="h-5 w-5 text-blue-500" />
-                  Top Recommendations
-                </h3>
-                <div className="space-y-4">
-                  {getFilteredInsights(categorizedInsights.actionableInsights).slice(0, 2).map((insight) => (
-                    <InsightCard key={insight.id} insight={insight} />
-                  ))}
-                </div>
-              </div>
-            )}
+            <Badge className="bg-gray-100 text-gray-800">
+              {getFilteredInsights().length} insights
+            </Badge>
           </div>
-        </TabsContent>
+        </div>
 
-        <TabsContent value="concerns" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Items That Need Your Attention</h3>
-            <Badge className="bg-amber-100 text-amber-800">{summaryMetrics.needsAttention} items</Badge>
-          </div>
-          {getFilteredInsights(categorizedInsights.concerns).length === 0 ? (
-            <Card className="bg-green-50 border-green-200">
-              <CardContent className="p-8 text-center">
-                <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-                <h4 className="text-lg font-semibold text-green-900 mb-2">All Good!</h4>
-                <p className="text-green-700">No concerns detected. Your business is running smoothly!</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {getFilteredInsights(categorizedInsights.concerns).map((insight) => (
-                <InsightCard key={insight.id} insight={insight} />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="notifications" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Celebrate Your Success</h3>
-            <Badge className="bg-green-100 text-green-800">{summaryMetrics.tasksDone} achievements</Badge>
-          </div>
-          {getFilteredInsights(categorizedInsights.notifications).length === 0 ? (
-            <Card className="bg-blue-50 border-blue-200">
-              <CardContent className="p-8 text-center">
-                <Star className="h-12 w-12 text-blue-500 mx-auto mb-4" />
-                <h4 className="text-lg font-semibold text-blue-900 mb-2">Keep Going!</h4>
-                <p className="text-blue-700">Great achievements are on the way. Keep up the good work!</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {getFilteredInsights(categorizedInsights.notifications).map((insight) => (
-                <InsightCard key={insight.id} insight={insight} />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="insights" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Strategic Recommendations</h3>
-            <Badge className="bg-blue-100 text-blue-800">{categorizedInsights.actionableInsights.length} tips</Badge>
-          </div>
+        {/* Insights Display */}
+        {getFilteredInsights().length === 0 ? (
+          <Card className="bg-gray-50 border-gray-200">
+            <CardContent className="p-8 text-center">
+              <Star className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                {activeFilter === 'needs-attention' ? 'All Good!' : 
+                 activeFilter === 'tasks-done' ? 'Keep Going!' : 
+                 activeFilter === 'new-insights' ? 'Stay Tuned!' : 'No Insights Yet'}
+              </h4>
+              <p className="text-gray-600">
+                {activeFilter === 'needs-attention' ? 'No concerns detected. Your business is running smoothly!' :
+                 activeFilter === 'tasks-done' ? 'Great achievements are on the way. Keep up the good work!' :
+                 activeFilter === 'new-insights' ? 'New insights will appear here as your business grows.' :
+                 selectedAgent ? `${FOUR_AGENTS.find(a => a.id === selectedAgent)?.name} will provide insights based on your business data.` :
+                 'Your AI agents will provide insights based on your business data.'}
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
           <div className="space-y-4">
-            {getFilteredInsights(categorizedInsights.actionableInsights).map((insight) => (
+            {getFilteredInsights().map((insight) => (
               <InsightCard key={insight.id} insight={insight} />
             ))}
           </div>
-        </TabsContent>
-      </Tabs>
+        )}
+      </div>
     </div>
   );
 }

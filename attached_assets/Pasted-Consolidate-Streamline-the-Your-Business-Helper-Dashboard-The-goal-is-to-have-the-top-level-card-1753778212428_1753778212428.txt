@@ -1,0 +1,50 @@
+Consolidate & Streamline the "Your Business Helper" Dashboard
+The goal is to have the top-level cards clearly indicate the status of insights, and the agent tags below act as filters for those insights.
+
+Keep the Prominent Summary Cards at the Top:
+
+Retain the three large, clear cards:
+
+New Insights (Renamed from "New Tips" for clarity and consistency with "Smart Tips")
+
+Tasks Done
+
+Needs Attention
+
+These cards should serve as direct filters. When a user clicks on "Needs Attention," the content displayed below should only show insights categorized as needing attention. Clicking "New Insights" would show only new/unread insights.
+
+Remove Redundant Tabs Below:
+
+Eliminate the tabs: "Overview," "Needs Attention (X)," "Great News (X)," and "Smart Tips (X)". These are redundant if the top cards act as filters.
+
+The "All Agents" and individual agent tags (Cash Flow Guardian, Profit Maximizer, etc.) should remain as secondary filters.
+
+Refine the Agent Filtering:
+
+When a user clicks on an agent tag (e.g., "Cash Flow Guardian"), the "Strategic Recommendations" section should then filter the content based on that specific agent's insights, while still respecting the primary filter set by the top cards (e.g., "Needs Attention from Cash Flow Guardian").
+
+Populate "Strategic Recommendations" Clearly:
+
+This section (currently "Strategic Recommendations" at the bottom) is where the actual insights should appear.
+
+The heading for this section should dynamically change to reflect the active filters. For example:
+
+If "Needs Attention" card is clicked: "Insights Needing Your Attention"
+
+If "Cash Flow Guardian" tag is selected: "Cash Flow Guardian Insights"
+
+If both: "Cash Flow Guardian Insights Needing Your Attention"
+
+Each insight here should be presented as a clear, actionable card with its specific message (including the parental tone) and quick action buttons, as we discussed.
+
+Visual Idea Summary:
+
+Top Row: Your refined time period selector and "Get New Tips" button.
+
+Second Row: Large, clear cards: "New Insights," "Tasks Done," "Needs Attention" (clickable filters).
+
+Third Row: Agent tags: "All Agents," "Cash Flow Guardian," "Profit Maximizer," etc. (secondary filters).
+
+Main Content Area: Dynamic heading reflecting filters, followed by individual insight cards (Strategic Recommendations).
+
+This approach will make the dashboard much cleaner, more intuitive, and highly effective for users to quickly grasp key information and dive into specific agent guidance.
