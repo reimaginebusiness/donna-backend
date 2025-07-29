@@ -52,12 +52,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const settleCreditMutation = useMutation({
     mutationFn: async (data: { creditId: number; settlementDate: Date; settlementAmount: number; paymentMethod: string }) => {
       const response = await apiRequest(
-        "POST",
         `/api/credit-entries/${data.creditId}/settle`,
         {
-          settlementDate: data.settlementDate.toISOString(),
-          settlementAmount: data.settlementAmount,
-          paymentMethod: data.paymentMethod
+          method: "POST",
+          body: {
+            settlementDate: data.settlementDate.toISOString(),
+            settlementAmount: data.settlementAmount,
+            paymentMethod: data.paymentMethod
+          }
         }
       );
       

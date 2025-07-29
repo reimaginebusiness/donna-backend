@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
 import { Package, TrendingDown, TrendingUp } from "lucide-react";
+import { format } from "date-fns";
 import type { CashEntry, CreditEntry } from "@shared/schema";
 
 interface ProfitLensProps {
