@@ -1,0 +1,67 @@
+Project Instructions: AI Agent Data Integration & Accuracy
+
+Objective: Ensure the AI Agents (Cash Flow Guardian, Profit Maximizer, Sales Coach, Efficiency Orchestrator) accurately collect and utilize real-time transactional data from the specified Donna modules, based on the user's selected time period.
+
+Key Requirements for Data Connectivity:
+
+Time Period Synchronization:
+
+The "Time Period" selector (e.g., "This Month," "Jul 01, 2025 - Jul 31, 2025") in the "Your Business Helper" dashboard must act as the master filter for all agent data collection and analysis.
+
+All data queries initiated by any AI Agent for generating notifications or insights must strictly adhere to the dates within this selected time period.
+
+Comprehensive Data Collection:
+
+Agents must collect all necessary data from the specified Donna tabs: Stock Tracker, Cash Pulse, Profit Lens, and Business Drivers.
+
+Data collection should specifically target transaction dates within the active time period. This ensures that notifications, insights, and recommendations are based on relevant and up-to-date business activity for the chosen period.
+
+Clear API Connection (Finance Agent to Data Modules):
+
+Establish and utilize a clear, well-defined API connection between the core "Finance Agent" module (which orchestrates all individual agents) and the data services/APIs for:
+
+Stock Tracker
+
+Cash Pulse
+
+Profit Lens
+
+Business Drivers
+
+This API layer should ensure secure, efficient, and reliable data exchange.
+
+Agent-Specific Data Mapping:
+Implement logic for each agent to retrieve and process specific, relevant data points:
+
+Cash Flow Guardian:
+
+Must explicitly take data inputs for analysis from:
+
+Cash Inflow
+
+Cash Outflow
+
+Net Cash Flow
+
+Cash in Hand (or current cash balance)
+
+Cash at Bank (or current bank balance)
+
+These data points should be sourced from the Cash Pulse module.
+
+Profit Maximizer:
+
+Must explicitly take data inputs for analysis from the Profit Lens module. This includes data points related to revenue, Cost of Goods Sold (COGS), gross profit, operating expenses, and net profit.
+
+Sales Coach:
+
+Must explicitly take data inputs for analysis from the Business Drivers module. This includes key sales performance indicators (KPIs) such as sales volume, conversion rates, customer acquisition metrics, and customer retention data.
+
+Efficiency Orchestrator:
+
+Must explicitly take data inputs for analysis from the Stock Tracker module for inventory levels, turnover rates, and related costs.
+
+Additionally, it should integrate with relevant operational expense data, likely also found within Profit Lens or associated Business Drivers for cost-efficiency analysis.
+
+Overall Impact:
+Accurate and timely data collection, filtered by the user-selected time period, is paramount for the AI Agents to deliver reliable, relevant, and actionable insights and notifications, truly fulfilling their role as the business owner's virtual CFO.

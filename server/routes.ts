@@ -576,124 +576,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI-powered insights endpoints - support both query params and path params
+  // Enhanced AI Agent Insights with Comprehensive Data Integration System
   app.get("/api/ai-agent-insights", requireAuth, async (req, res) => {
     try {
       const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
       
-      // Parse date range from query parameters
+      // Parse date range from query parameters - REQUIRED for time-period synchronization
       const { start, end } = req.query;
       const dateRange = start && end ? {
         start: new Date(start as string),
         end: new Date(end as string)
       } : {
-        start: new Date(2020, 0, 1),
-        end: new Date()
+        // Default to current month for better accuracy
+        start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
       };
+
+      console.log(`Enhanced Agent Route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
+
+      // Use Enhanced Agent Data Integration System for comprehensive data collection
+      const { enhancedAgentDataIntegrator } = await import('./enhanced-agent-data-integration');
       
-      // Fetch all business data
-      const [allCashEntries, allCreditEntries, inventoryItems, allTransactions] = await Promise.all([
-        storage.getCashEntries(userId),
-        storage.getCreditEntries(userId),
-        storage.getInventoryItems(userId),
-        storage.getTransactions(userId)
-      ]);
-
-      // Filter data by selected date range for time-period specific insights
-      const filteredCashEntries = allCashEntries.filter(entry => {
-        const entryDate = new Date(entry.date);
-        return entryDate >= dateRange.start && entryDate <= dateRange.end;
-      });
-
-      const filteredCreditEntries = allCreditEntries.filter(entry => {
-        const entryDate = new Date(entry.date);
-        return entryDate >= dateRange.start && entryDate <= dateRange.end;
-      });
-
-      const filteredTransactions = allTransactions.filter(transaction => {
-        const transactionDate = new Date(transaction.date);
-        return transactionDate >= dateRange.start && transactionDate <= dateRange.end;
-      });
-
-      console.log(`Query route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
-      console.log(`Query route - Filtered data: ${filteredCashEntries.length} cash entries, ${filteredCreditEntries.length} credit entries, ${filteredTransactions.length} transactions`);
-
-      // Generate insights using the Four Agents System with filtered data
-      const fourAgentsData: FourAgentsBusinessData = {
-        cashEntries: filteredCashEntries,
-        creditEntries: filteredCreditEntries,
-        inventoryItems, // Inventory is current state, not time-filtered
-        transactions: filteredTransactions,
-        businessDrivers: [],
-        dateRange
-      };
+      // Generate insights with explicit module data mapping:
+      // Cash Flow Guardian → Cash Pulse data
+      // Profit Maximizer → Profit Lens data  
+      // Sales Coach → Business Drivers data
+      // Efficiency Orchestrator → Stock Tracker data
+      const insights = await enhancedAgentDataIntegrator.generateAgentInsights(userId, dateRange);
       
-      const insights = await fourAgentsAnalyzer.generateAllFourAgentsInsights(fourAgentsData);
-      
+      console.log(`Enhanced Agent Route - Generated ${insights.length} insights with accurate data integration`);
       res.json(insights);
     } catch (error) {
-      console.error("AI agent insights error:", error);
-      res.status(500).json({ message: "Failed to generate AI insights" });
+      console.error("Enhanced AI Agent Insights error:", error);
+      res.status(500).json({ 
+        message: "Failed to generate enhanced AI insights",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
+  // Enhanced AI Agent Insights with Path Parameters (for backward compatibility)
   app.get("/api/ai-agent-insights/:startDate/:endDate", requireAuth, async (req, res) => {
     try {
       const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
       
       // Parse date range from path parameters
       const { startDate, endDate } = req.params;
-      const dateRange = startDate && endDate ? {
+      const dateRange = {
         start: new Date(startDate as string),
         end: new Date(endDate as string)
-      } : {
-        // FIXED: Use broader date range to capture ALL business data for AI analysis
-        start: new Date(2020, 0, 1), // January 1, 2020 - captures all historical data
-        end: new Date()
       };
+
+      console.log(`Enhanced Agent Path Route - Date range: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
+
+      // Use Enhanced Agent Data Integration System
+      const { enhancedAgentDataIntegrator } = await import('./enhanced-agent-data-integration');
+      const insights = await enhancedAgentDataIntegrator.generateAgentInsights(userId, dateRange);
       
-      // Fetch all business data
-      const [allCashEntries, allCreditEntries, inventoryItems, allTransactions] = await Promise.all([
-        storage.getCashEntries(userId),
-        storage.getCreditEntries(userId),
-        storage.getInventoryItems(userId),
-        storage.getTransactions(userId)
-      ]);
-
-      // Filter data by selected date range for time-period specific insights
-      const filteredCashEntries = allCashEntries.filter(entry => {
-        const entryDate = new Date(entry.date);
-        return entryDate >= dateRange.start && entryDate <= dateRange.end;
-      });
-
-      const filteredCreditEntries = allCreditEntries.filter(entry => {
-        const entryDate = new Date(entry.date);
-        return entryDate >= dateRange.start && entryDate <= dateRange.end;
-      });
-
-      const filteredTransactions = allTransactions.filter(transaction => {
-        const transactionDate = new Date(transaction.date);
-        return transactionDate >= dateRange.start && transactionDate <= dateRange.end;
-      });
-
-      console.log(`Path route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
-      console.log(`Path route - Filtered data: ${filteredCashEntries.length} cash entries, ${filteredCreditEntries.length} credit entries, ${filteredTransactions.length} transactions`);
-
-      // Generate insights using the Four Agents System with filtered data
-      const fourAgentsData: FourAgentsBusinessData = {
-        cashEntries: filteredCashEntries,
-        creditEntries: filteredCreditEntries,
-        inventoryItems, // Inventory is current state, not time-filtered
-        transactions: filteredTransactions,
-        businessDrivers: [],
-        dateRange
-      };
-      
-      const insights = await fourAgentsAnalyzer.generateAllFourAgentsInsights(fourAgentsData);
-      
+      console.log(`Enhanced Agent Path Route - Generated ${insights.length} insights with comprehensive data mapping`);
       res.json(insights);
     } catch (error) {
-      console.error("AI agent insights error:", error);
-      res.status(500).json({ message: "Failed to generate AI insights" });
+      console.error("Enhanced AI Agent Insights path error:", error);
+      res.status(500).json({ 
+        message: "Failed to generate enhanced AI insights",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
