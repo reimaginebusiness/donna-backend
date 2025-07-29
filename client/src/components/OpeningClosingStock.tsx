@@ -1,11 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CalendarIcon, Download, TrendingUp, TrendingDown, Package } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Download, TrendingUp, TrendingDown, Package } from "lucide-react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
@@ -39,8 +37,6 @@ export function OpeningClosingStock() {
     return date;
   });
 
-  const [startDateOpen, setStartDateOpen] = useState(false);
-  const [endDateOpen, setEndDateOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
   const { data: items = [] } = useQuery<InventoryItem[]>({
@@ -251,48 +247,36 @@ export function OpeningClosingStock() {
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
             <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">Start Date</label>
-              <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full sm:w-[200px] justify-start text-left font-normal">
-                    {startDate ? format(startDate, "MMM dd, yyyy") : <span>Pick start date</span>}
-                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={startDate}
-                    onSelect={(date) => {
-                      if (date) setStartDate(date);
-                      setStartDateOpen(false);
-                    }}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+              <div className="relative">
+                <input
+                  type="date"
+                  value={startDate.toISOString().split('T')[0]}
+                  onChange={(e) => {
+                    const newDate = new Date(e.target.value + 'T00:00:00');
+                    if (!isNaN(newDate.getTime())) {
+                      setStartDate(newDate);
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
             </div>
 
             <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">End Date</label>
-              <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full sm:w-[200px] justify-start text-left font-normal">
-                    {endDate ? format(endDate, "MMM dd, yyyy") : <span>Pick end date</span>}
-                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={endDate}
-                    onSelect={(date) => {
-                      if (date) setEndDate(date);
-                      setEndDateOpen(false);
-                    }}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+              <div className="relative">
+                <input
+                  type="date"
+                  value={endDate.toISOString().split('T')[0]}
+                  onChange={(e) => {
+                    const newDate = new Date(e.target.value + 'T00:00:00');
+                    if (!isNaN(newDate.getTime())) {
+                      setEndDate(newDate);
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
             </div>
           </div>
         </CardContent>
