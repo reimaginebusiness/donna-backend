@@ -11,8 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Form,
@@ -25,7 +24,7 @@ import {
 import { format } from "date-fns";
 import { DatePicker } from "@/components/ui/date-picker";
 import { formatCurrency } from "@/lib/utils";
-import { CalendarIcon, Download, Trash2, Filter, FileText, Edit3 } from "lucide-react";
+import { Download, Trash2, Filter, FileText, Edit3 } from "lucide-react";
 
 interface DailyEntriesProps {
   onDateRangeChange?: (dateRange: { start: Date; end: Date }) => void;
@@ -1134,49 +1133,23 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     From Date
                   </label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start text-left font-normal"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {filterStartDate ? format(filterStartDate, "PPP") : "Select start date"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start" side="bottom" sideOffset={4}>
-                      <Calendar
-                        mode="single"
-                        selected={filterStartDate}
-                        onSelect={setFilterStartDate}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <input
+                    type="date"
+                    value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
+                    onChange={(e) => e.target.value ? setFilterStartDate(new Date(e.target.value)) : setFilterStartDate(undefined)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     To Date
                   </label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start text-left font-normal"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {filterEndDate ? format(filterEndDate, "PPP") : "Select end date"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start" side="bottom" sideOffset={4}>
-                      <Calendar
-                        mode="single"
-                        selected={filterEndDate}
-                        onSelect={setFilterEndDate}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <input
+                    type="date"
+                    value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
+                    onChange={(e) => e.target.value ? setFilterEndDate(new Date(e.target.value)) : setFilterEndDate(undefined)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
                 </div>
               </div>
             </div>
