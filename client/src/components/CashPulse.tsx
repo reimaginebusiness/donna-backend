@@ -110,7 +110,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     
     const cash = filtered
       .filter(entry => entry.paymentMethod === "Cash")
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     const bank = filtered
       .filter(entry => 
@@ -120,11 +120,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         entry.paymentMethod === "UPI/Bank" || // Handle legacy entries
         entry.paymentMethod === "Credit Card"
       )
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     const other = filtered
       .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI", "UPI/Bank", "Credit Card"].includes(entry.paymentMethod))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     return { cash, bank, other, total: cash + bank + other };
   };
@@ -216,10 +216,19 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const outflow = calculateFlowByMethod(nonTransferEntries, "outflow");
   const cashBankBalances = calculateCashBankBalances(filteredEntries);
   
-  // Overall business cash flow calculations (excludes internal transfers)
+  // Overall business cash flow calculations (excludes internal transfers)  
   const cashInflow = inflow.total;
-  const cashOutflow = outflow.total;
-  const netCashFlow = cashInflow - cashOutflow;
+  const cashOutflow = outflow.total; // This is already absolute values for display
+  
+  // For net calculation, need to use the same logic as business analytics
+  const netCashFlowCalculation = nonTransferEntries
+    .filter(entry => entry.type === 'inflow')
+    .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0) +
+    nonTransferEntries
+    .filter(entry => entry.type === 'outflow')
+    .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0); // outflow amounts are negative
+  
+  const netCashFlow = netCashFlowCalculation;
 
   // Calculate receivables and payables from filtered credit entries
   // Receivables: Sales category entries (money owed to us)
