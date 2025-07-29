@@ -121,45 +121,25 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
 
         {showCustom && (
           <div className="flex flex-col sm:flex-row gap-2">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="w-full sm:w-auto justify-start text-left font-normal"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {format(value.start, "MMM dd, yyyy")}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={value.start}
-                  onSelect={(date) => date && onChange({ ...value, start: date })}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-slate-600">From Date</label>
+              <input
+                type="date"
+                value={format(value.start, "yyyy-MM-dd")}
+                onChange={(e) => e.target.value && onChange({ ...value, start: new Date(e.target.value) })}
+                className="w-full sm:w-40 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
 
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="w-full sm:w-auto justify-start text-left font-normal"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {format(value.end, "MMM dd, yyyy")}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={value.end}
-                  onSelect={(date) => date && onChange({ ...value, end: date })}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-slate-600">To Date</label>
+              <input
+                type="date"
+                value={format(value.end, "yyyy-MM-dd")}
+                onChange={(e) => e.target.value && onChange({ ...value, end: new Date(e.target.value) })}
+                className="w-full sm:w-40 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
           </div>
         )}
       </div>
