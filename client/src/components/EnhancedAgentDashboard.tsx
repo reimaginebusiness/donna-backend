@@ -153,31 +153,45 @@ export function EnhancedAgentDashboard() {
     queryKey: ["/api/inventory"],
   });
 
-  // Categorize insights into three types
+  // Use real-time categorized insights with enhanced intelligence
   const categorizedInsights = useMemo(() => {
     const insightsArray = Array.isArray(insights) ? insights : [];
     const inventoryArray = Array.isArray(inventoryItems) ? inventoryItems : [];
     
+    // Use the category field from real-time AI insights for intelligent categorization
     const reminders = insightsArray.filter((insight: any) => 
-      insight.message?.toLowerCase().includes('alert') ||
-      insight.message?.toLowerCase().includes('concern') ||
-      insight.message?.toLowerCase().includes('warning') ||
-      insight.message?.toLowerCase().includes('reminder') ||
-      insight.message?.toLowerCase().includes('focus') ||
-      insight.priority === 'Critical' || insight.priority === 'High'
+      insight.category === 'reminder' || 
+      insight.priority === 'Critical' || 
+      insight.priority === 'High' ||
+      // Fallback to content analysis if category is missing
+      (!insight.category && (
+        insight.message?.toLowerCase().includes('alert') ||
+        insight.message?.toLowerCase().includes('concern') ||
+        insight.message?.toLowerCase().includes('warning') ||
+        insight.message?.toLowerCase().includes('reminder') ||
+        insight.message?.toLowerCase().includes('focus')
+      ))
     );
 
     const notifications = insightsArray.filter((insight: any) => 
-      insight.message?.toLowerCase().includes('celebration') ||
-      insight.message?.toLowerCase().includes('achievement') ||
-      insight.message?.toLowerCase().includes('success') ||
-      insight.message?.toLowerCase().includes('excellent') ||
-      insight.message?.toLowerCase().includes('wonderful') ||
-      insight.message?.toLowerCase().includes('fantastic')
+      insight.category === 'notification' ||
+      // Fallback to content analysis if category is missing
+      (!insight.category && (
+        insight.message?.toLowerCase().includes('celebration') ||
+        insight.message?.toLowerCase().includes('achievement') ||
+        insight.message?.toLowerCase().includes('success') ||
+        insight.message?.toLowerCase().includes('excellent') ||
+        insight.message?.toLowerCase().includes('wonderful') ||
+        insight.message?.toLowerCase().includes('fantastic') ||
+        insight.message?.toLowerCase().includes('thrilled') ||
+        insight.message?.toLowerCase().includes('proud') ||
+        insight.message?.toLowerCase().includes('amazing')
+      ))
     );
 
     const actionable = insightsArray.filter((insight: any) => 
-      !reminders.includes(insight) && !notifications.includes(insight)
+      insight.category === 'actionable' ||
+      (!insight.category && !reminders.includes(insight) && !notifications.includes(insight))
     );
 
     // Add low stock alerts to reminders

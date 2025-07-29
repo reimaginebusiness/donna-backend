@@ -5,6 +5,7 @@ import { setupAuth, requireAuth, requireBusinessUser, requireAdmin } from "./aut
 import { storage } from "./mongodb-adapter";
 import { generateBusinessInsights, generateInventoryRecommendations, generateCashFlowAnalysis, generateChatResponse } from "./ai";
 import { aiBusinessAnalyzer, type BusinessData } from "./ai-insights";
+import { realTimeAIAnalyzer, type RealTimeBusinessData } from "./real-time-ai-insights";
 import { businessAnalytics } from "./business-analytics";
 import { generateAllGenerativeInsights, generatePatternInsights, generatePredictiveScenarios, generateStrategicHypotheses, generateCrossFunctionalSynthesis, generateOpportunityInsights, type GenerativeInsight } from "./generative-insights";
 import { generateIntelligentKPIs, generateDynamicDashboard, type GeneratedKPI, type GeneratedDashboard } from "./generative-dashboards";
@@ -608,8 +609,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const businessData: BusinessData = filteredData;
 
-      // Generate AI insights based on filtered data
-      const insights = await aiBusinessAnalyzer.generateAllInsights(businessData);
+      // Generate real-time categorized AI insights with date context
+      const realTimeData: RealTimeBusinessData = {
+        cashEntries: cashEntries,
+        creditEntries: creditEntries,
+        inventoryItems,
+        transactions,
+        dateRange
+      };
+      
+      const insights = await realTimeAIAnalyzer.generateAllCategorizedInsights(realTimeData);
       
       res.json(insights);
     } catch (error) {

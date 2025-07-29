@@ -27,7 +27,14 @@ export interface AIInsight {
 
 class AIBusinessAnalyzer {
   private generateInsightPrompt(agentId: string, businessData: BusinessData): string {
-    const { cashEntries, creditEntries, inventoryItems, transactions } = businessData;
+    const { cashEntries, creditEntries, inventoryItems, transactions, dateRange } = businessData;
+    
+    // Get current date context
+    const now = new Date();
+    const today = now.toDateString();
+    const currentMonth = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+    const daysInPeriod = Math.ceil((dateRange.end.getTime() - dateRange.start.getTime()) / (1000 * 60 * 60 * 24));
+    const periodDescription = daysInPeriod <= 7 ? 'this week' : daysInPeriod <= 31 ? 'this month' : `the last ${daysInPeriod} days`;
     
     // CORRECTED LOGIC - Cash Sales (only Sales category, not Revenue)
     const cashSales = cashEntries
@@ -59,6 +66,27 @@ class AIBusinessAnalyzer {
     
     const totalCOGS = cashCOGS + creditCOGS;
     
+    // Real-time business health analysis
+    const currentCashFlow = cashEntries
+      .reduce((sum, entry) => {
+        const amount = parseFloat(entry.amount?.toString() || '0');
+        return entry.type === 'inflow' ? sum + amount : sum - Math.abs(amount);
+      }, 0);
+    
+    // Stock alerts for items that need immediate attention
+    const lowStockItems = inventoryItems.filter(item => {
+      const quantity = parseFloat(item.quantity?.toString() || '0');
+      const minStock = parseFloat(item.minStockLevel?.toString() || '5');
+      return quantity <= minStock;
+    });
+    
+    // Recent transaction velocity (last 7 days vs previous period)
+    const last7Days = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const recentTransactions = transactions.filter(t => new Date(t.date) >= last7Days);
+    const recentSalesValue = recentTransactions
+      .filter(t => t.type === 'outbound')
+      .reduce((sum, t) => sum + (parseFloat(t.quantity?.toString() || '0') * parseFloat(t.unitPrice?.toString() || '0')), 0);
+    
     // CORRECTED LOGIC - Cash Operating Expenses (outflows that are not COGS or Sales)
     const cashOperatingExpenses = cashEntries
       .filter(entry => {
@@ -72,6 +100,19 @@ class AIBusinessAnalyzer {
       .reduce((sum, entry) => sum + parseFloat(entry.amount?.toString() || '0'), 0);
     
     const operatingExpenses = cashOperatingExpenses + creditOperatingExpenses;
+    
+    // Calculate business health indicators for real-time insights
+    const profitMargin = totalSales > 0 ? ((totalSales - totalCOGS - operatingExpenses) / totalSales) * 100 : 0;
+    const cashFlowHealth = currentCashFlow >= 10000 ? 'excellent' : currentCashFlow >= 5000 ? 'good' : currentCashFlow >= 1000 ? 'fair' : 'concerning';
+    const marginHealth = profitMargin >= 20 ? 'excellent' : profitMargin >= 15 ? 'good' : profitMargin >= 10 ? 'fair' : 'low';
+    
+    // Determine insight type based on real-time conditions
+    let insightType = 'actionable'; // default
+    if (currentCashFlow < 5000 || profitMargin < 15 || lowStockItems.length > 3) {
+      insightType = 'reminder'; // needs attention
+    } else if (currentCashFlow > 10000 || profitMargin > 20 || recentSalesValue > totalSales * 0.3) {
+      insightType = 'notification'; // celebration
+    }
     
     // EXACT MATCH with Profit Lens profit calculations
     const grossProfit = totalSales - totalCOGS;
