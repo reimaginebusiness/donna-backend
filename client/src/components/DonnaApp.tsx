@@ -4,7 +4,7 @@ import { usePermissions, useFeatureAccess, useBusinessPermissions } from "@/hook
 import { useSessionTimeout } from "@/hooks/use-session-timeout";
 import { PermissionGuard, ReadOnlyNotice, LimitedAccessNotice } from "./PermissionGuard";
 import { RealTimeSync } from "./RealTimeSync";
-import { AgentDashboard } from "./AgentDashboard";
+import { EnhancedAgentDashboard } from "./EnhancedAgentDashboard";
 import { DailyEntries } from "./DailyEntries";
 import { StockTracker } from "./StockTracker";
 import { CashPulse } from "./CashPulse";
@@ -347,7 +347,7 @@ export function DonnaApp() {
         <div className={activeTab === "generative-insights" || activeTab === "ai-dashboards" ? "" : "bg-white rounded-xl shadow-sm border"}>
           {activeTab === "agent" && (
             <PermissionGuard feature="agent-dashboard" allowStaff>
-              <AgentDashboard onDateRangeChange={handleDateRangeChange} />
+              <EnhancedAgentDashboard />
             </PermissionGuard>
           )}
           {activeTab === "daily-entries" && (
