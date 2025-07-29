@@ -575,7 +575,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI-powered insights endpoints
+  // AI-powered insights endpoints - support both query params and path params
   app.get("/api/ai-agent-insights", requireAuth, async (req, res) => {
     try {
       const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
@@ -585,6 +585,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const dateRange = start && end ? {
         start: new Date(start as string),
         end: new Date(end as string)
+      } : {
+        start: new Date(2020, 0, 1),
+        end: new Date()
+      };
+      
+      // Fetch all business data
+      const [cashEntries, creditEntries, inventoryItems, transactions] = await Promise.all([
+        storage.getCashEntries(userId),
+        storage.getCreditEntries(userId),
+        storage.getInventoryItems(userId),
+        storage.getTransactions(userId)
+      ]);
+
+      // Generate insights using the Four Agents System
+      const fourAgentsData: FourAgentsBusinessData = {
+        cashEntries: cashEntries,
+        creditEntries: creditEntries,
+        inventoryItems,
+        transactions,
+        businessDrivers: [],
+        dateRange
+      };
+      
+      const insights = await fourAgentsAnalyzer.generateAllFourAgentsInsights(fourAgentsData);
+      
+      res.json(insights);
+    } catch (error) {
+      console.error("AI agent insights error:", error);
+      res.status(500).json({ message: "Failed to generate AI insights" });
+    }
+  });
+
+  app.get("/api/ai-agent-insights/:startDate/:endDate", requireAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
+      
+      // Parse date range from path parameters
+      const { startDate, endDate } = req.params;
+      const dateRange = startDate && endDate ? {
+        start: new Date(startDate as string),
+        end: new Date(endDate as string)
       } : {
         // FIXED: Use broader date range to capture ALL business data for AI analysis
         start: new Date(2020, 0, 1), // January 1, 2020 - captures all historical data

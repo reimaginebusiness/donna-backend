@@ -213,6 +213,15 @@ export function FourAgentsDashboard() {
   // Fetch AI insights based on current date range
   const { data: insights = [], isLoading, error } = useQuery({
     queryKey: ['/api/ai-agent-insights', dateRange.start.toISOString(), dateRange.end.toISOString()],
+    queryFn: async () => {
+      const start = dateRange.start.toISOString();
+      const end = dateRange.end.toISOString();
+      const response = await fetch(`/api/ai-agent-insights?start=${start}&end=${end}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch insights');
+      }
+      return response.json();
+    },
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
