@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
 import { DateRangeSelector, type DateRange } from "@/components/ui/date-range-selector";
+import { Package, TrendingDown, TrendingUp } from "lucide-react";
 import type { CashEntry, CreditEntry } from "@shared/schema";
 
 interface ProfitLensProps {
@@ -167,12 +168,127 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
         ))}
       </div>
 
+      {/* Expense Breakdown by Category */}
+      <div className="mt-6 mb-6">
+        <div className="bg-white border rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Expense Breakdown by Category</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* COGS Breakdown */}
+            {(() => {
+              const cogsEntries = [...filteredEntries.filter(entry => {
+                const amount = parseFloat(entry.amount.toString());
+                return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS");
+              }), ...filteredCreditEntries.filter(entry => entry.category === "COGS")];
+              
+              const cogsTotal = cogsEntries.reduce((sum, entry) => {
+                if ('creditType' in entry) {
+                  // Credit entry
+                  return sum + parseFloat(entry.amount.toString());
+                } else {
+                  // Cash entry
+                  return sum + Math.abs(parseFloat(entry.amount.toString()));
+                }
+              }, 0);
+              
+              return (
+                <div className="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-medium text-orange-800">Cost of Goods Sold (COGS)</h4>
+                    <Package className="h-4 w-4 text-orange-600" />
+                  </div>
+                  <p className="text-2xl font-bold text-orange-900">{formatCurrency(cogsTotal)}</p>
+                  <p className="text-xs text-orange-600">{cogsEntries.length} stock purchases</p>
+                  <div className="mt-2 space-y-1">
+                    {cogsEntries.slice(0, 3).map((entry, index) => (
+                      <p key={index} className="text-xs text-orange-700">
+                        • {entry.description || 'Stock purchase'} - {formatCurrency('creditType' in entry ? parseFloat(entry.amount.toString()) : Math.abs(parseFloat(entry.amount.toString())))}
+                      </p>
+                    ))}
+                    {cogsEntries.length > 3 && (
+                      <p className="text-xs text-orange-600">+{cogsEntries.length - 3} more items</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Other Expenses */}
+            {(() => {
+              const otherExpenses = [...filteredEntries.filter(entry => {
+                const amount = parseFloat(entry.amount.toString());
+                return amount < 0 && entry.category !== "COGS" && entry.category !== "COGS/COS";
+              }), ...filteredCreditEntries.filter(entry => ["Operating Expenses", "Assets", "Others"].includes(entry.category))];
+              
+              const otherTotal = otherExpenses.reduce((sum, entry) => {
+                if ('creditType' in entry) {
+                  // Credit entry
+                  return sum + parseFloat(entry.amount.toString());
+                } else {
+                  // Cash entry
+                  return sum + Math.abs(parseFloat(entry.amount.toString()));
+                }
+              }, 0);
+              
+              return (
+                <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-medium text-red-800">Other Expenses</h4>
+                    <TrendingDown className="h-4 w-4 text-red-600" />
+                  </div>
+                  <p className="text-2xl font-bold text-red-900">{formatCurrency(otherTotal)}</p>
+                  <p className="text-xs text-red-600">{otherExpenses.length} transactions</p>
+                  <div className="mt-2 space-y-1">
+                    {otherExpenses.slice(0, 3).map((entry, index) => (
+                      <p key={index} className="text-xs text-red-700">
+                        • {entry.description || entry.category} - {formatCurrency('creditType' in entry ? parseFloat(entry.amount.toString()) : Math.abs(parseFloat(entry.amount.toString())))}
+                      </p>
+                    ))}
+                    {otherExpenses.length > 3 && (
+                      <p className="text-xs text-red-600">+{otherExpenses.length - 3} more items</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Total Sales */}
+            {(() => {
+              const salesEntries = [...filteredEntries.filter(entry => {
+                const amount = parseFloat(entry.amount.toString());
+                return amount > 0 && (entry.category === "Revenue" || entry.category === "Sales");
+              }), ...filteredCreditEntries.filter(entry => entry.category === "Sales")];
+              
+              return (
+                <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-medium text-green-800">Total Sales</h4>
+                    <TrendingUp className="h-4 w-4 text-green-600" />
+                  </div>
+                  <p className="text-2xl font-bold text-green-900">{formatCurrency(sales)}</p>
+                  <p className="text-xs text-green-600">{salesEntries.length} sales transactions</p>
+                  <div className="mt-2 space-y-1">
+                    {salesEntries.slice(0, 3).map((entry, index) => (
+                      <p key={index} className="text-xs text-green-700">
+                        • {entry.description || 'Sales transaction'} - {formatCurrency('creditType' in entry ? parseFloat(entry.amount.toString()) : parseFloat(entry.amount.toString()))}
+                      </p>
+                    ))}
+                    {salesEntries.length > 3 && (
+                      <p className="text-xs text-green-600">+{salesEntries.length - 3} more items</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      </div>
+
       {/* Analysis Note */}
       <div className="mt-6 p-4 bg-slate-50 rounded-lg">
         <p className="text-sm text-slate-600">
-          <strong>Note:</strong> P&L calculations are based on cash entries recorded in the system. 
-          COGS is calculated from actual entries categorized as "COGS/COS". 
-          Operating expenses include all outflow entries except COGS.
+          <strong>Note:</strong> P&L calculations are based on cash and credit entries recorded in the system. 
+          COGS includes both cash outflows and credit purchases categorized as "COGS". 
+          Operating expenses include all other business expenses for the selected period.
         </p>
       </div>
     </div>
