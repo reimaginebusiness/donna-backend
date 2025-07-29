@@ -188,25 +188,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     const cashBalance = cashDeposited - cashWithdrawn;
     const bankBalance = bankDeposited - bankWithdrawn;
     
-    console.log("DEBUG: Cash calculations:", {
-      cashDeposited,
-      cashWithdrawn,
-      cashBalance,
-      financialInflow: cashInflowFromFinancial,
-      transferInflow: cashInflowFromTransfers,
-      financialOutflow: cashOutflowFromFinancial,
-      transferOutflow: cashOutflowFromTransfers
-    });
-    
-    console.log("DEBUG: Bank calculations:", {
-      bankDeposited,
-      bankWithdrawn,
-      bankBalance,
-      financialInflow: bankInflowFromFinancial,
-      transferInflow: bankInflowFromTransfers,
-      financialOutflow: bankOutflowFromFinancial,
-      transferOutflow: bankOutflowFromTransfers
-    });
+
     
     return {
       cashDeposited,
@@ -218,11 +200,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     };
   };
 
-  const inflow = calculateFlowByMethod(filteredEntries, "inflow");
-  const outflow = calculateFlowByMethod(filteredEntries, "outflow");
+  // Exclude transfers from overall cash flow calculations (transfers don't affect business cash flow)
+  const nonTransferEntries = filteredEntries.filter(entry => entry.type !== "transfer");
+  
+  const inflow = calculateFlowByMethod(nonTransferEntries, "inflow");
+  const outflow = calculateFlowByMethod(nonTransferEntries, "outflow");
   const cashBankBalances = calculateCashBankBalances(filteredEntries);
   
-  // Legacy calculations for backward compatibility
+  // Overall business cash flow calculations (excludes internal transfers)
   const cashInflow = inflow.total;
   const cashOutflow = outflow.total;
   const netCashFlow = cashInflow - cashOutflow;
