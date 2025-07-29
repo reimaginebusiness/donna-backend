@@ -173,6 +173,11 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
           {format(value.start, "MMM dd, yyyy")} - {format(value.end, "MMM dd, yyyy")}
         </p>
       )}
+      
+      {/* Temporary debug info */}
+      <div className="text-xs text-gray-400 mt-1">
+        Debug: {value.start.toISOString()} to {value.end.toISOString()}
+      </div>
     </div>
   );
 }
