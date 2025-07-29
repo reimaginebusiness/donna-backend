@@ -93,7 +93,15 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
     
     const preset = presets.find(p => p.label === presetLabel);
     if (preset) {
-      onChange(preset.getValue());
+      const newRange = preset.getValue();
+      console.log('DateRangeSelector - Setting new range:', {
+        preset: presetLabel,
+        start: newRange.start.toISOString(),
+        end: newRange.end.toISOString(),
+        startFormatted: format(newRange.start, "MMM dd, yyyy"),
+        endFormatted: format(newRange.end, "MMM dd, yyyy")
+      });
+      onChange(newRange);
       setShowCustom(false);
     }
   };
