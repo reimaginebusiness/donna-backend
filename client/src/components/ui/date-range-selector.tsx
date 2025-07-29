@@ -25,11 +25,16 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       label: "This Month",
       getValue: () => {
         const now = new Date();
-        // Set time to start of day in UTC to avoid timezone issues
-        const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0));
-        // Get last day of current month: use new Date(year, month+1, 0) to get last day
-        const lastDay = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0)).getUTCDate();
-        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), lastDay, 23, 59, 59, 999));
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        
+        // July 1st, 2025 00:00:00 UTC
+        const start = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
+        
+        // July 31st, 2025 23:59:59 UTC (get last day of July)
+        const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        const end = new Date(Date.UTC(year, month, lastDayOfMonth, 23, 59, 59, 999));
+        
         return { start, end };
       }
     },
@@ -37,11 +42,16 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       label: "Last Month",
       getValue: () => {
         const now = new Date();
-        // Set time to start of day in UTC to avoid timezone issues
-        const start = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0));
-        // Get last day of previous month: use new Date(year, month, 0) to get last day of previous month
-        const lastDay = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 0)).getUTCDate();
-        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, lastDay, 23, 59, 59, 999));
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        
+        // June 1st, 2025 00:00:00 UTC
+        const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
+        
+        // June 30th, 2025 23:59:59 UTC (get last day of June)
+        const lastDayOfPrevMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const end = new Date(Date.UTC(year, month - 1, lastDayOfPrevMonth, 23, 59, 59, 999));
+        
         return { start, end };
       }
     },
@@ -181,9 +191,14 @@ export function DateRangeSelector({ value, onChange, className = "" }: DateRange
       </div>
 
       {!showCustom && (
-        <p className="text-sm text-slate-600">
-          {format(value.start, "MMM dd, yyyy")} - {format(value.end, "MMM dd, yyyy")}
-        </p>
+        <div className="space-y-1">
+          <p className="text-sm text-slate-600">
+            {format(value.start, "MMM dd, yyyy")} - {format(value.end, "MMM dd, yyyy")}
+          </p>
+          <p className="text-xs text-gray-400">
+            Debug: {value.start.toISOString()} to {value.end.toISOString()}
+          </p>
+        </div>
       )}
       
 
