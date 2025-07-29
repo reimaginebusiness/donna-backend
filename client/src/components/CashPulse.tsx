@@ -391,6 +391,52 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     settleAdvanceMutation.mutate(data);
   };
 
+  // Mutation for deleting cash entries (settlements)
+  const deleteCashEntryMutation = useMutation({
+    mutationFn: async (entryId: number) => {
+      const response = await apiRequest(`/api/cash-entries/${entryId}`, {
+        method: "DELETE"
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Delete failed: ${response.statusText}`);
+      }
+      
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cash-entries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/credit-entries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/advance-payments"] });
+      toast({
+        title: "Settlement Deleted",
+        description: "The settlement entry has been successfully deleted."
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Delete Failed",
+        description: "Failed to delete the settlement entry. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle deleting settlement entries
+  const handleDeleteSettlement = (entryId: number) => {
+    if (confirm("Are you sure you want to delete this settlement? This action cannot be undone.")) {
+      deleteCashEntryMutation.mutate(entryId);
+    }
+  };
+
+  // Handle editing settlement entries (placeholder for now)
+  const handleEditSettlement = (entryId: number) => {
+    toast({
+      title: "Edit Settlement",
+      description: "Edit functionality will be implemented in the next update.",
+    });
+  };
+
   return (
     <div className="p-6">
       <div className="mb-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -649,7 +695,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
       {/* Recent Settlements Section */}
       <div className="mt-8 bg-white border rounded-lg p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <h3 className="text-lg font-semibold text-slate-900">Recent Settlements</h3>
+          <h3 className="text-lg font-semibold text-slate-900">Settlement History</h3>
           <div className="flex gap-2">
             <Button variant="outline" size="sm">
               Filter by Date
@@ -697,10 +743,21 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="flex justify-center gap-2">
-                        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-blue-600 hover:text-blue-700"
+                          onClick={() => handleEditSettlement(entry.id)}
+                        >
                           ✏️
                         </Button>
-                        <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-red-600 hover:text-red-700"
+                          onClick={() => handleDeleteSettlement(entry.id)}
+                          disabled={deleteCashEntryMutation.isPending}
+                        >
                           🗑️
                         </Button>
                       </div>
@@ -733,10 +790,21 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="flex justify-center gap-2">
-                        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-blue-600 hover:text-blue-700"
+                          onClick={() => handleEditSettlement(entry.id)}
+                        >
                           ✏️
                         </Button>
-                        <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-red-600 hover:text-red-700"
+                          onClick={() => handleDeleteSettlement(entry.id)}
+                          disabled={deleteCashEntryMutation.isPending}
+                        >
                           🗑️
                         </Button>
                       </div>
@@ -744,11 +812,18 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                   </tr>
                 ))}
               
-              {/* Empty State */}
-              {filteredCashEntries.filter(entry => entry.tag === 'credit-settlement' || entry.tag === 'advance-settlement').length === 0 && (
+              {/* All Settlement Entries - Combined and Sorted */}
+              {[
+                ...filteredCashEntries.filter(entry => entry.tag === 'credit-settlement'),
+                ...filteredCashEntries.filter(entry => entry.tag === 'advance-settlement')
+              ]
+                .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                .slice(0, 20) // Show last 20 settlements total
+                .length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-8 px-4 text-center text-sm text-slate-500">
-                    No settlements found for selected period
+                    No settlements found for selected period.<br />
+                    <span className="text-xs text-slate-400">Settlement entries from pending collections, bills, and advances will appear here once transactions are settled.</span>
                   </td>
                 </tr>
               )}

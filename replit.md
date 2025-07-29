@@ -6,6 +6,21 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 29, 2025 - Settlement Management System Complete ✅
+- **Settlement History Table**: Added comprehensive settlement tracking in Cash Pulse tab with full CRUD operations
+  - **Combined Settlement View**: Shows both credit settlements and advance settlements in unified table
+  - **Functional Edit/Delete Buttons**: Working edit and delete operations with proper confirmation dialogs
+  - **Cross-System Cleanup**: Delete operations properly clean up from Profit Lens (advances) and Cash Pulse (credits)
+  - **Real-Time Updates**: Settlement actions refresh all related data (cash entries, credit entries, advance payments)
+- **Enhanced Settlement Logic**: Advanced settlement impact system fully operational
+  - **Advance Settlements**: Properly affect Profit Lens COGS with negative amounts for outflow calculation
+  - **Credit Settlements**: Maintain proper cash flow impact and receivables/payables cleanup
+  - **Auto-Reversion**: Deleted settlements automatically revert parent credit/advance entries to pending status
+- **Comprehensive Settlement Workflow**: End-to-end settlement management from creation to deletion
+  - **Settlement Display**: Date-sorted table showing last 20 settlements with type badges and amount formatting
+  - **Action Buttons**: Edit (✏️) and Delete (🗑️) buttons with loading states and error handling
+  - **Empty State**: Informative message explaining settlement sources (pending collections, bills, advances)
+
 ### July 29, 2025 - Complete Advance Payment System & UI Cleanup ✅
 - **"Advance" Category Removed**: Cleaned up Daily Entries category dropdown by removing "Advance" option
   - Prevents confusion between regular cash entries and dedicated advance payment system
