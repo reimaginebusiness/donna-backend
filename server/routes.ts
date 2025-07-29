@@ -650,7 +650,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Uses the same category from original advance payment
       await storage.createCashEntry({
         type: "outflow",
-        amount: parseFloat(settlementAmount),
+        amount: -parseFloat(settlementAmount), // Negative amount for outflow entries
         category: advance.category, // Use original advance category
         description: `Advance settlement: ${advance.description || 'Advance payment settled'}`,
         paymentMethod: "None", // No additional payment - already paid via advance
