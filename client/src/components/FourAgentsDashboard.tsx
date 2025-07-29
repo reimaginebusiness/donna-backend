@@ -250,10 +250,19 @@ export function FourAgentsDashboard() {
   // Refresh insights manually
   const refreshInsights = async () => {
     setIsRefreshing(true);
+    // Invalidate the specific query with current date range parameters
     await queryClient.invalidateQueries({ 
-      queryKey: ['/api/ai-agent-insights'] 
+      queryKey: ['/api/ai-agent-insights', dateRange.start.toISOString(), dateRange.end.toISOString()] 
     });
-    setTimeout(() => setIsRefreshing(false), 1000);
+    // Also invalidate all ai-agent-insights queries to be safe
+    await queryClient.invalidateQueries({ 
+      predicate: (query) => query.queryKey[0] === '/api/ai-agent-insights'
+    });
+    // Force refetch with updated cache
+    await queryClient.refetchQueries({
+      queryKey: ['/api/ai-agent-insights', dateRange.start.toISOString(), dateRange.end.toISOString()]
+    });
+    setTimeout(() => setIsRefreshing(false), 1500);
   };
 
   // Filter insights by selected agent and active filter
