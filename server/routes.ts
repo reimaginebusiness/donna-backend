@@ -629,29 +629,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/advance-payments/:id/settle", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const { settlementDate, settlementAmount, category } = req.body;
+      const { settlementDate, settlementAmount } = req.body;
+      
+      // Get the original advance payment to use its category
+      const originalAdvance = await storage.getAdvancePayments((req as any).user.id);
+      const advance = originalAdvance.find(a => a.id === id);
+      
+      if (!advance) {
+        return res.status(404).json({ error: "Advance payment not found" });
+      }
       
       // Update advance payment with settlement info
-      const advance = await storage.settleAdvancePayment(id, {
+      const settledAdvance = await storage.settleAdvancePayment(id, {
         settlementDate: new Date(settlementDate),
         settlementAmount: parseFloat(settlementAmount),
         isSettled: true // Mark as settled when user settles
       });
 
       // Create profit lens entry for the actual expense (impacts profit lens now)
+      // Uses the same category from original advance payment
       await storage.createCashEntry({
         type: "outflow",
         amount: parseFloat(settlementAmount),
-        category: category || "Operating Expenses",
-        description: `Advance settlement: ${advance?.description || 'Advance payment settled'}`,
-        paymentMethod: "None", // Already paid via advance
+        category: advance.category, // Use original advance category
+        description: `Advance settlement: ${advance.description || 'Advance payment settled'}`,
+        paymentMethod: "None", // No additional payment - already paid via advance
         tag: "advance-settlement",
         date: new Date(settlementDate),
         userId: (req as any).user.id,
         businessProfileId: null
       });
 
-      res.json(advance);
+      res.json(settledAdvance);
     } catch (error) {
       console.error("Error settling advance payment:", error);
       res.status(500).json({ error: "Failed to settle advance payment" });

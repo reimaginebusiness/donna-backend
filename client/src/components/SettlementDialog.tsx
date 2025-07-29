@@ -18,7 +18,7 @@ import type { CreditEntry, AdvancePayment } from "@shared/schema";
 const settlementSchema = z.object({
   settlementDate: z.date(),
   settlementAmount: z.string().min(1, "Settlement amount is required"),
-  paymentMethod: z.string().min(1, "Payment method is required"),
+  paymentMethod: z.string().optional(), // Optional for advance payments
 });
 
 type SettlementData = z.infer<typeof settlementSchema>;
@@ -90,7 +90,7 @@ export function SettlementDialog({
         advanceId: advancePayment.id,
         settlementDate: data.settlementDate,
         settlementAmount,
-        paymentMethod: data.paymentMethod,
+        paymentMethod: "None", // No payment method for advances - already paid
       });
     }
     
@@ -206,27 +206,30 @@ export function SettlementDialog({
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="paymentMethod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Payment Method</FormLabel>
-                    <FormControl>
-                      <select 
-                        className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                        value={field.value}
-                        onChange={(e) => field.onChange(e.target.value)}
-                      >
-                        <option value="" disabled>Select payment method</option>
-                        <option value="Cash">Cash</option>
-                        <option value="UPI/Bank">UPI/Bank</option>
-                      </select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {/* Only show payment method for credit entries, not advance payments */}
+              {type === 'credit' && (
+                <FormField
+                  control={form.control}
+                  name="paymentMethod"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Payment Method</FormLabel>
+                      <FormControl>
+                        <select 
+                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          value={field.value}
+                          onChange={(e) => field.onChange(e.target.value)}
+                        >
+                          <option value="" disabled>Select payment method</option>
+                          <option value="Cash">Cash</option>
+                          <option value="UPI/Bank">UPI/Bank</option>
+                        </select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               <DialogFooter>
                 <Button 

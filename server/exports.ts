@@ -1,4 +1,4 @@
-import { storage } from "./storage";
+import { storage } from "./mongodb-adapter";
 import { format } from "date-fns";
 
 export interface ExportOptions {
