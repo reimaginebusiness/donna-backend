@@ -250,7 +250,7 @@ export interface ICashEntry extends Document {
 const CashEntrySchema = new Schema<ICashEntry>({
   userId: { type: Schema.Types.Mixed, required: true }, // Changed to Mixed to handle legacy numeric IDs
   businessProfileId: { type: Schema.Types.ObjectId, ref: 'BusinessProfile' },
-  type: { type: String, enum: ['inflow', 'outflow', 'transfer'], required: true },
+  type: { type: String, enum: ['inflow', 'outflow', 'transfer', 'profit-impact-only'], required: true },
   amount: { type: Number, required: true },
   category: { type: String, required: true },
   description: String,

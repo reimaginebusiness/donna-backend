@@ -508,7 +508,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const entryData = {
         ...req.body,
-        userId: (req as any).user.id
+        userId: (req as any).user.id,
+        // FIXED: Ensure customerSupplier is not empty for MongoDB validation
+        customerSupplier: req.body.customerSupplier || "N/A"
       };
       console.log("Creating credit entry:", entryData);
       const entry = insertCreditEntrySchema.parse(entryData);

@@ -476,9 +476,11 @@ export const insertCashEntrySchema = createInsertSchema(cashEntries).omit({
 });
 
 export const insertCreditEntrySchema = z.object({
+  // FIXED: Add userId field for MongoDB validation
+  userId: z.union([z.string(), z.number()]).optional(),
   creditType: z.enum(["sale", "purchase"]),
   amount: z.string(),
-  customerSupplier: z.string(),
+  customerSupplier: z.string().default("N/A"), // FIXED: Provide default to prevent empty string validation errors
   category: z.string(),
   date: z.union([
     z.date(),

@@ -68,11 +68,13 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     .filter(entry => parseFloat(entry.amount.toString()) < 0)
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
-  // Calculate actual COGS from both cash and credit entries
+  // FIXED: Calculate actual COGS from cash entries (including profit-impact-only settlements), credit entries
   const cashCOGS = filteredEntries
     .filter(entry => {
       const amount = parseFloat(entry.amount.toString());
-      return amount < 0 && (entry.category === "COGS" || entry.category === "COGS/COS" || entry.category === "Cost of Goods Sold");
+      const isCogsCategory = entry.category === "COGS" || entry.category === "COGS/COS" || entry.category === "Cost of Goods Sold";
+      // Include regular outflow COGS and profit-impact-only advance settlements
+      return (amount < 0 && isCogsCategory) || (entry.type === "profit-impact-only" && isCogsCategory);
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
@@ -84,12 +86,15 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   
   const grossProfit = sales - cogs;
   
-  // Calculate operating expenses from both cash and credit entries (excluding COGS and Sales)
+  // FIXED: Calculate operating expenses from cash entries (including profit-impact-only settlements), credit entries
   const cashOperatingExpenses = filteredEntries
     .filter(entry => {
       const amount = parseFloat(entry.amount.toString());
-      const isExpenseCategory = !["COGS", "COGS/COS", "Cost of Goods Sold", "Revenue", "Sales"].includes(entry.category);
-      return amount < 0 && isExpenseCategory;
+      const isOperatingExpenseCategory = ["Operating Expenses", "Assets", "Others"].includes(entry.category);
+      const isGeneralExpenseCategory = !["COGS", "COGS/COS", "Cost of Goods Sold", "Revenue", "Sales"].includes(entry.category);
+      // Include regular outflow expenses and profit-impact-only advance settlements
+      return (amount < 0 && (isOperatingExpenseCategory || isGeneralExpenseCategory)) || 
+             (entry.type === "profit-impact-only" && (isOperatingExpenseCategory || isGeneralExpenseCategory));
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 

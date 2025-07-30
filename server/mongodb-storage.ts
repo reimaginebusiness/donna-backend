@@ -509,17 +509,17 @@ export class MongoDBStorage {
   }
 
   async createCreditEntry(entryData: any): Promise<ICreditEntry> {
-    // Handle userId - store as string to maintain consistency with legacy numeric IDs
+    // FIXED: Handle userId properly - convert ObjectId string to ObjectId for MongoDB validation
     let userIdValue;
-    if (typeof entryData.userId === 'number') {
-      userIdValue = entryData.userId.toString();
-    } else if (Types.ObjectId.isValid(entryData.userId)) {
+    if (typeof entryData.userId === 'string' && Types.ObjectId.isValid(entryData.userId)) {
       userIdValue = new Types.ObjectId(entryData.userId);
+    } else if (typeof entryData.userId === 'number') {
+      userIdValue = entryData.userId.toString();
     } else {
       userIdValue = entryData.userId;
     }
 
-    const entry = new CreditEntry({
+    const entryPayload = {
       ...entryData,
       userId: userIdValue,
       businessProfileId: entryData.businessProfileId ? new Types.ObjectId(entryData.businessProfileId) : undefined,
@@ -530,7 +530,9 @@ export class MongoDBStorage {
       quantity: entryData.quantity ? parseFloat(entryData.quantity) : undefined,
       date: new Date(entryData.date),
       settlementDate: entryData.settlementDate ? new Date(entryData.settlementDate) : undefined
-    });
+    };
+    
+    const entry = new CreditEntry(entryPayload);
     return entry.save();
   }
 
