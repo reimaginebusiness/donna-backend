@@ -6,6 +6,21 @@ The Donna is a comprehensive business management application built with modern f
 
 ## Recent Changes
 
+### July 30, 2025 - Asset Category Cash Flow Integration Complete ✅
+- **Asset Entries Cash Flow Impact**: Fixed Asset category entries to properly affect cash flow calculations
+  - **Cash Flow Inclusion**: Asset purchases (outflow) and sales (inflow) now correctly impact cash flow metrics
+  - **Profit Exclusion**: Asset entries correctly excluded from profit/loss calculations (assets are investments, not expenses)
+  - **MongoDB Schema Fix**: Resolved paymentMethod validation error by ensuring required field is never empty
+  - **Dual Calculation Logic**: Cash flow includes ALL entries, Profit Lens excludes Asset category entries
+- **Enhanced Business Analytics**: Updated both business-analytics.ts and enhanced-agent-data-integration.ts
+  - **Cash Flow Calculations**: Include all entry types for accurate cash position tracking
+  - **Profit Calculations**: Exclude Assets from expense calculations for accurate P&L statements
+  - **AI Agent Accuracy**: Cash Flow Guardian and Profit Maximizer now use corrected calculation logic
+- **Real-Time Data Verification**: Confirmed AI agents use identical database queries as Cash Pulse and Profit Lens
+  - **No Caching**: Removed all caching logic for immediate real-time updates
+  - **Direct Database Access**: AI agents query MongoDB Atlas directly through storage.getCashEntries()
+  - **Timestamp-Based Cache Busting**: Added no-cache headers and unique request timestamps
+
 ### July 29, 2025 - Settlement Management System Complete & Live in Production ✅
 - **Settlement History Table**: Added comprehensive settlement tracking in Cash Pulse tab with full CRUD operations
   - **Combined Settlement View**: Shows both credit settlements and advance settlements in unified table

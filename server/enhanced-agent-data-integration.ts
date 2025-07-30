@@ -202,7 +202,8 @@ class EnhancedAgentDataIntegrator {
 
     const totalRevenue = cashSales + creditSales;
 
-    // Cost of Goods Sold - calculated from transactions and purchases
+    // Cost of Goods Sold - calculated from transactions and purchases (EXCLUDING Assets)
+    // Assets don't affect COGS or profit calculations
     const costOfGoodsSold = transactions
       .filter(transaction => transaction.type === 'out')
       .reduce((sum, transaction) => {
@@ -215,10 +216,11 @@ class EnhancedAgentDataIntegrator {
 
     const grossProfit = totalRevenue - costOfGoodsSold;
 
-    // Operating Expenses - outflow entries excluding COGS
+    // Operating Expenses - outflow entries excluding COGS and Assets
+    // Assets are not expenses - they're investments that don't affect profit
     const operatingExpenses = cashEntries
-      .filter(entry => entry.type === 'outflow' && entry.category !== 'COGS')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .filter(entry => entry.type === 'outflow' && entry.category !== 'COGS' && entry.category !== 'Assets')
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
     const netProfit = grossProfit - operatingExpenses;
     const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;

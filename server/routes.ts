@@ -447,7 +447,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const entryData = {
         ...req.body,
-        userId: (req as any).user.id
+        userId: (req as any).user.id,
+        // Ensure paymentMethod is not empty to fix MongoDB validation error
+        paymentMethod: req.body.paymentMethod || 'Cash'
       };
       console.log("Creating cash entry:", entryData);
       const entry = insertCashEntrySchema.parse(entryData);

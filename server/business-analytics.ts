@@ -61,14 +61,14 @@ class BusinessAnalyticsEngine {
           return entryDate >= dateRange.start && entryDate <= dateRange.end;
         }) : creditEntries;
 
-      // Calculate Cash Flow Health
+      // Calculate Cash Flow Health - INCLUDING Assets (all entries affect cash flow)
       const totalInflow = filteredCashEntries
         .filter(entry => entry.type === 'inflow')
         .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
 
       const totalOutflow = filteredCashEntries
         .filter(entry => entry.type === 'outflow')
-        .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+        .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
       const netCashFlow = totalInflow - totalOutflow;
       const cashFlowRatio = totalOutflow > 0 ? totalInflow / totalOutflow : totalInflow > 0 ? 10 : 1;
@@ -80,14 +80,15 @@ class BusinessAnalyticsEngine {
       else if (netCashFlow < 10000) healthStatus = 'Good';
       else healthStatus = 'Excellent';
 
-      // Calculate Profitability
+      // Calculate Profitability - EXCLUDING Assets (Assets don't affect profit/loss)
       const totalRevenue = filteredCashEntries
         .filter(entry => entry.type === 'inflow' && (entry.category === 'Sales' || entry.category === 'Revenue'))
         .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
 
+      // Exclude Assets from profit calculations - Assets are investments, not expenses
       const totalExpenses = filteredCashEntries
-        .filter(entry => entry.type === 'outflow')
-        .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+        .filter(entry => entry.type === 'outflow' && entry.category !== 'Assets')
+        .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
       const grossProfit = totalRevenue - totalExpenses;
       const profitMargin = totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0;
