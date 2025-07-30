@@ -247,7 +247,7 @@ export function OpeningClosingStock() {
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
             <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">Start Date</label>
-              <div className="relative">
+              <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
                 <input
                   type="date"
                   value={startDate.toISOString().split('T')[0]}
@@ -263,14 +263,13 @@ export function OpeningClosingStock() {
                     minHeight: '44px',
                     backgroundColor: 'white'
                   }}
-                  onClick={(e) => e.currentTarget.showPicker()}
                 />
               </div>
             </div>
 
             <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">End Date</label>
-              <div className="relative">
+              <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
                 <input
                   type="date"
                   value={endDate.toISOString().split('T')[0]}
@@ -286,7 +285,6 @@ export function OpeningClosingStock() {
                     minHeight: '44px',
                     backgroundColor: 'white'
                   }}
-                  onClick={(e) => e.currentTarget.showPicker()}
                 />
               </div>
             </div>

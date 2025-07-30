@@ -60,14 +60,19 @@ input[type="date"] {
   }
 }
 
-/* Make the entire input clickable by expanding the clickable area */
-input[type="date"]::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+/* Ensure the date input is fully interactive */
+input[type="date"]::-webkit-inner-spin-button,
+input[type="date"]::-webkit-outer-spin-button {
+  opacity: 1 !important;
+}
+
+/* Enhanced clickable area styling */
+.date-input-container {
+  position: relative;
   cursor: pointer;
-  z-index: 1;
+}
+
+.date-input-container:hover input[type="date"] {
+  border-color: #3b82f6 !important;
+  background-color: #f8fafc !important;
 }

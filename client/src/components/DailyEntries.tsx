@@ -1133,7 +1133,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     From Date
                   </label>
-                  <div className="relative">
+                  <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
                     <input
                       type="date"
                       value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
@@ -1144,7 +1144,6 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                         minHeight: '44px',
                         backgroundColor: 'white'
                       }}
-                      onClick={(e) => e.currentTarget.showPicker()}
                     />
                   </div>
                 </div>
@@ -1152,7 +1151,7 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     To Date
                   </label>
-                  <div className="relative">
+                  <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
                     <input
                       type="date"
                       value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
@@ -1163,7 +1162,6 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                         minHeight: '44px',
                         backgroundColor: 'white'
                       }}
-                      onClick={(e) => e.currentTarget.showPicker()}
                     />
                   </div>
                 </div>
