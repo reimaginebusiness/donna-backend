@@ -178,9 +178,12 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
   const calculateFlowByMethod = (entries: CashEntry[], type: "inflow" | "outflow") => {
     const filtered = entries.filter(entry => entry.type === type);
     
+    // FIXED: Use Math.abs() for outflow amounts to handle negative values properly
+    const getAmount = (entry: CashEntry) => type === "outflow" ? Math.abs(parseFloat(entry.amount.toString())) : parseFloat(entry.amount.toString());
+    
     const cash = filtered
       .filter(entry => entry.paymentMethod === "Cash")
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + getAmount(entry), 0);
     
     const bank = filtered
       .filter(entry => 
@@ -190,11 +193,11 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
         entry.paymentMethod === "UPI/Bank" || // Handle legacy entries
         entry.paymentMethod === "Credit Card"
       )
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + getAmount(entry), 0);
     
     const other = filtered
       .filter(entry => !["Cash", "Bank Transfer", "Online", "UPI", "UPI/Bank", "Credit Card"].includes(entry.paymentMethod))
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + getAmount(entry), 0);
     
     return { cash, bank, other, total: cash + bank + other };
   };
