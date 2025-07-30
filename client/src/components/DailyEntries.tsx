@@ -1138,8 +1138,13 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                       type="date"
                       value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
                       onChange={(e) => e.target.value ? setFilterStartDate(new Date(e.target.value)) : setFilterStartDate(undefined)}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-300 transition-colors"
-                      style={{ colorScheme: 'light' }}
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
+                      style={{ 
+                        colorScheme: 'light',
+                        minHeight: '44px',
+                        backgroundColor: 'white'
+                      }}
+                      onClick={(e) => e.currentTarget.showPicker()}
                     />
                   </div>
                 </div>
@@ -1152,8 +1157,13 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                       type="date"
                       value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
                       onChange={(e) => e.target.value ? setFilterEndDate(new Date(e.target.value)) : setFilterEndDate(undefined)}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-300 transition-colors"
-                      style={{ colorScheme: 'light' }}
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
+                      style={{ 
+                        colorScheme: 'light',
+                        minHeight: '44px',
+                        backgroundColor: 'white'
+                      }}
+                      onClick={(e) => e.currentTarget.showPicker()}
                     />
                   </div>
                 </div>

@@ -1,9 +1,8 @@
+@import './styles/date-inputs.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Enhanced Date Input Styling */
-@import './styles/date-inputs.css';
 
 /* Hide scrollbar for webkit browsers */
 .scrollbar-hide {

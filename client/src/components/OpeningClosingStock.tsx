@@ -257,8 +257,13 @@ export function OpeningClosingStock() {
                       setStartDate(newDate);
                     }
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 transition-colors"
-                  style={{ colorScheme: 'light' }}
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
+                  style={{ 
+                    colorScheme: 'light',
+                    minHeight: '44px',
+                    backgroundColor: 'white'
+                  }}
+                  onClick={(e) => e.currentTarget.showPicker()}
                 />
               </div>
             </div>
@@ -275,8 +280,13 @@ export function OpeningClosingStock() {
                       setEndDate(newDate);
                     }
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 transition-colors"
-                  style={{ colorScheme: 'light' }}
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
+                  style={{ 
+                    colorScheme: 'light',
+                    minHeight: '44px',
+                    backgroundColor: 'white'
+                  }}
+                  onClick={(e) => e.currentTarget.showPicker()}
                 />
               </div>
             </div>
