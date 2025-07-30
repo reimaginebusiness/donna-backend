@@ -1,0 +1,125 @@
+Here’s a detailed draft for each agent — what they should pull, calculate, and display based on the logic and business use cases you're building inside Donna.
+
+💰 Cash Flow Guardian
+Purpose: Monitor cash pulse (inflow/outflow), liquidity risk, and help plan for dues and upcoming needs.
+
+📊 Data to Pull:
+Cash inflow and outflow (including date-wise entries)
+
+Advance payments received
+
+Settlements of credit entries
+
+Pending bills and pending collections
+
+Bank/cash balance (daily and projected)
+
+🧠 AI Insights to Show:
+“You received ₹8,500 today, mostly from settling 2 old dues.”
+
+“Your balance is low, but you have ₹12,000 in pending collections.”
+
+“You have to pay ₹4,300 next week — ensure you collect before that.”
+
+“This week’s cash outflow increased 32% compared to last week.”
+
+📌 Key Metrics to Display:
+Daily/weekly/monthly net cash position
+
+Pending collections vs dues (side-by-side)
+
+Upcoming payments due in 7 days
+
+Ratio: Cash Inflow : Cash Outflow
+
+📈 Profit Maximizer
+Purpose: Track profitability and suggest ways to increase margins.
+
+📊 Data to Pull:
+Sales entries with item/service breakdown
+
+COGS (pulled from stock tracker or manual entry)
+
+Credit sales and their settlements
+
+Expense breakdown by type (recurring, one-time)
+
+🧠 AI Insights to Show:
+“Your most profitable item this week was ‘Coffee A’ with a 42% margin.”
+
+“Selling item X at this price gives only 3% margin. Consider adjusting.”
+
+“This customer returns often — you earn ₹800 per visit from them.”
+
+“You’re spending ₹1,200 on packaging – consider negotiating better rates.”
+
+📌 Key Metrics to Display:
+Net profit (daily, weekly, monthly)
+
+Profit by product/service
+
+Cost vs Revenue trend
+
+Gross profit margin %
+
+🚀 Sales Coach
+Purpose: Monitor sales performance, conversion trends, and customer behavior.
+
+📊 Data to Pull:
+Orders (item, quantity, value, date)
+
+Sales by channel/customer
+
+New vs returning customer count
+
+Inquiries/leads (if added)
+
+Abandoned leads (if applicable)
+
+🧠 AI Insights to Show:
+“Your returning customers bought 40% more this week.”
+
+“Most sales on Wednesdays — run a midweek campaign?”
+
+“Product A hasn’t sold in 10 days – do a flash offer?”
+
+“Customer X always buys when item Y is in stock.”
+
+📌 Key Metrics to Display:
+Sales by day/week/month
+
+Top products/services
+
+Conversion rate (if inquiries tracked)
+
+Repeat customer rate
+
+⚡ Efficiency Orchestrator
+Purpose: Improve operational efficiency and reduce waste/spend.
+
+📊 Data to Pull:
+Inventory movement (fast vs slow-moving)
+
+Waste/loss/returns (if recorded)
+
+Expenses by type (supplies, delivery, packaging, etc.)
+
+Manual process flags (multiple steps, repeated errors)
+
+🧠 AI Insights to Show:
+“You’re overstocked on Product X — 45 days with no sale.”
+
+“Supplier Y’s price increased – shift to Z and save ₹3/item.”
+
+“You’re making more trips for fewer deliveries — combine orders?”
+
+“Inventory write-offs this month: ₹800. Can be reduced?”
+
+📌 Key Metrics to Display:
+Inventory turnover ratio
+
+Fast-moving vs slow-moving items
+
+Monthly operational cost trend
+
+Waste or inefficiency reports
