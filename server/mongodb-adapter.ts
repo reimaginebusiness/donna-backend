@@ -963,8 +963,9 @@ export class MongoDBAdapter {
 
       console.log(`Creating ${cashEntryType} cash entry for ${creditEntry.category} settlement`);
       
-      // Create cash entry with proper amount sign (positive for inflow, negative for outflow)
-      const cashAmount = isReceivable ? settlementData.settlementAmount : -settlementData.settlementAmount;
+      // Create cash entry with proper amount sign 
+      // FIXED: Both inflow and outflow entries need positive amounts (type determines the direction)
+      const cashAmount = settlementData.settlementAmount;
       
       const cashEntryData = {
         userId: creditEntry.userId.toString(),
