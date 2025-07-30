@@ -1,0 +1,93 @@
+Basic Functionality Testing Instructions for The Donna App
+The following are the core transaction types that must work reliably in The Donna app. Each entry should correctly update Cash Pulse and Profit Lens, based on its nature. Please test each scenario carefully and confirm the correct behavior.
+
+🔹 1. Cash Inflow (e.g. Sales)
+Description: Direct cash received from product or service sales.
+Expected Impact:
+
+Cash Pulse: Should increase immediately.
+
+Profit Lens: Should reflect as Revenue, unless it’s an inflow related to Assets (e.g., loan, capital).
+Test Scenarios:
+
+Record a sale entry paid in full (non-credit).
+
+Confirm increase in Cash Pulse.
+
+Confirm increase in Revenue (Profit Lens).
+
+🔹 2. Cash Outflow (e.g. COGS, Operating Expense, etc.)
+Description: Direct cash paid for business expenses or purchases.
+Expected Impact:
+
+Cash Pulse: Should decrease immediately.
+
+Profit Lens: Should reflect as an Expense or COGS, depending on the nature of the expense.
+Test Scenarios:
+
+Record an expense (e.g., rent, materials purchase) paid in full.
+
+Confirm decrease in Cash Pulse.
+
+Confirm correct category in Profit Lens (COGS or Operating Expense).
+
+🔹 3. Credit Entries (Unpaid Sales or Expenses)
+Description: Transactions made on credit terms — sales where payment is yet to be received, or purchases where payment is pending.
+Expected Impact:
+
+Profit Lens: Should reflect immediately (Revenue or Expense).
+
+Cash Pulse: No immediate impact.
+
+Settlement List:
+
+Unpaid Sales ➝ Should show under Pending Collections
+
+Unpaid Purchases ➝ Should show under Pending Bills
+
+Once settled (payment received or made):
+
+Cash Pulse: Should update accordingly (inflow for sales, outflow for expenses)
+Test Scenarios:
+
+Record a credit sale and check Profit Lens reflects the revenue.
+
+Confirm entry appears in Pending Collections.
+
+Record a credit purchase and confirm entry appears in Pending Bills.
+
+Settle either entry and confirm appropriate change in Cash Pulse.
+
+🔹 4. Advance Entries (e.g. Advance Payments or Receipts)
+Description: Payments made or received in advance before the actual transaction is recorded.
+Expected Impact:
+
+Cash Pulse: Should reflect immediately (inflow or outflow).
+
+Profit Lens: No impact yet.
+
+Settlement List: Should appear in the Advance section (under Cash Pulse).
+
+Once actual transaction is recorded and linked:
+
+Profit Lens: Should then reflect the correct Revenue or Expense.
+Test Scenarios:
+
+Record an advance payment made (e.g., deposit for future raw materials).
+
+Confirm immediate outflow in Cash Pulse.
+
+Confirm it appears under Advance (Outflow).
+
+Settle against a proper entry (e.g., actual COGS) and check Profit Lens reflects it.
+
+🛠️ Summary for Developer & QA
+These four transaction types form the foundation of all business finance tracking in Donna. Please make sure that:
+
+Each entry type flows through the system as expected.
+
+All views (Cash Pulse, Profit Lens, Pending Lists) are updated accurately.
+
+Settlements are working properly, clearing the pending list and updating the relevant view.
+
+Let us prioritize fixing any issues in these core flows first before adding additional features or enhancements.
