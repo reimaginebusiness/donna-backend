@@ -68,13 +68,14 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
     .filter(entry => parseFloat(entry.amount.toString()) < 0)
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
-  // FIXED: Calculate actual COGS from cash entries (including profit-impact-only settlements), credit entries
+  // FIXED: Calculate actual COGS from cash entries (excluding settlements) + credit entries + profit-impact-only settlements
   const cashCOGS = filteredEntries
     .filter(entry => {
       const amount = parseFloat(entry.amount.toString());
       const isCogsCategory = entry.category === "COGS" || entry.category === "COGS/COS" || entry.category === "Cost of Goods Sold";
-      // Include regular outflow COGS and profit-impact-only advance settlements
-      return (amount < 0 && isCogsCategory) || (entry.type === "profit-impact-only" && isCogsCategory);
+      const isSettlement = entry.tag === "credit-settlement";
+      // Include regular outflow COGS but EXCLUDE settlement entries, include profit-impact-only advance settlements
+      return ((amount < 0 && isCogsCategory && !isSettlement) || (entry.type === "profit-impact-only" && isCogsCategory));
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
@@ -86,15 +87,16 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
   
   const grossProfit = sales - cogs;
   
-  // FIXED: Calculate operating expenses from cash entries (including profit-impact-only settlements), credit entries
+  // FIXED: Calculate operating expenses from cash entries (excluding settlements) + credit entries + profit-impact-only settlements
   const cashOperatingExpenses = filteredEntries
     .filter(entry => {
       const amount = parseFloat(entry.amount.toString());
       const isOperatingExpenseCategory = ["Operating Expenses", "Assets", "Others"].includes(entry.category);
-      const isGeneralExpenseCategory = !["COGS", "COGS/COS", "Cost of Goods Sold", "Revenue", "Sales"].includes(entry.category);
-      // Include regular outflow expenses and profit-impact-only advance settlements
-      return (amount < 0 && (isOperatingExpenseCategory || isGeneralExpenseCategory)) || 
-             (entry.type === "profit-impact-only" && (isOperatingExpenseCategory || isGeneralExpenseCategory));
+      const isGeneralExpenseCategory = !["COGS", "COGS/COS", "Cost of Goods Sold", "Revenue", "Sales", "Settlement"].includes(entry.category);
+      const isSettlement = entry.tag === "credit-settlement";
+      // Include regular outflow expenses but EXCLUDE settlement entries, include profit-impact-only advance settlements
+      return ((amount < 0 && (isOperatingExpenseCategory || isGeneralExpenseCategory) && !isSettlement) || 
+             (entry.type === "profit-impact-only" && (isOperatingExpenseCategory || isGeneralExpenseCategory)));
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 

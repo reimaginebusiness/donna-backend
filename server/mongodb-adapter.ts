@@ -970,10 +970,11 @@ export class MongoDBAdapter {
         userId: creditEntry.userId.toString(),
         type: cashEntryType, // Required by MongoDB schema
         amount: cashAmount,
-        category: creditEntry.category, // Keep original category for tracking
+        category: "Settlement", // FIXED: Use "Settlement" category to avoid affecting Profit Lens
         description: cashEntryDescription,
         paymentMethod: settlementData.paymentMethod,
         customerSupplier: creditEntry.customerSupplier,
+        tag: "credit-settlement", // Add tag to identify settlement entries
         date: settlementData.settlementDate
       };
       
