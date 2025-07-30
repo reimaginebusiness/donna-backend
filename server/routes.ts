@@ -684,6 +684,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI-powered insights endpoints - support both query params and path params
   // Enhanced AI Agent Insights with Comprehensive Data Integration System
+  // REAL-TIME DATA: No caching, fresh insights generated from live database every request
   app.get("/api/ai-agent-insights", requireAuth, async (req, res) => {
     try {
       const userId = (req as any).user?.role === 'admin' ? undefined : (req as any).user.id;
@@ -700,18 +701,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       console.log(`Enhanced Agent Route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
+      console.log(`Enhanced Agent Route - REAL-TIME REQUEST for user: ${userId} at ${new Date().toISOString()}`);
 
       // Use Enhanced Agent Data Integration System for comprehensive data collection
+      // NO CACHING: Fresh data fetched from database every single request
       const { enhancedAgentDataIntegrator } = await import('./enhanced-agent-data-integration');
       
       // Generate insights with explicit module data mapping:
-      // Cash Flow Guardian → Cash Pulse data
-      // Profit Maximizer → Profit Lens data  
-      // Sales Coach → Business Drivers data
-      // Efficiency Orchestrator → Stock Tracker data
+      // Cash Flow Guardian → IDENTICAL Cash Pulse calculations
+      // Profit Maximizer → IDENTICAL Profit Lens calculations  
+      // Sales Coach → IDENTICAL Business Drivers calculations
+      // Efficiency Orchestrator → IDENTICAL Stock Tracker calculations
       const insights = await enhancedAgentDataIntegrator.generateAgentInsights(userId, dateRange);
       
-      console.log(`Enhanced Agent Route - Generated ${insights.length} insights with accurate data integration`);
+      console.log(`Enhanced Agent Route - Generated ${insights.length} fresh insights with live database data integration`);
+      
+      // Add no-cache headers to prevent any client-side caching
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      
       res.json(insights);
     } catch (error) {
       console.error("Enhanced AI Agent Insights error:", error);

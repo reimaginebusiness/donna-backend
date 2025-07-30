@@ -83,17 +83,32 @@ export interface EnhancedAgentInsight {
 class EnhancedAgentDataIntegrator {
   
   // Master data collection method - filters all data by time period
+  // REAL-TIME DATA: No caching, fresh database queries every time
   async collectTimeFilteredData(userId: string, dateRange: { start: Date; end: Date }): Promise<TimeFilteredBusinessData> {
     console.log(`Enhanced Agent Data Collection - Period: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
+    console.log(`Enhanced Agent Data Collection - Fetching fresh data for user: ${userId}`);
     
-    // Fetch all raw data
+    // Fetch all raw data DIRECTLY from database (same as Cash Pulse, Profit Lens, Stock Tracker)
     const [cashEntries, creditEntries, inventoryItems, transactions, businessDrivers] = await Promise.all([
-      storage.getCashEntries(userId),
-      storage.getCreditEntries(userId),
-      storage.getInventoryItems(userId),
-      storage.getTransactions(userId),
-      storage.getBusinessDrivers(userId)
+      storage.getCashEntries(userId),        // IDENTICAL to Cash Pulse data source
+      storage.getCreditEntries(userId),      // IDENTICAL to Profit Lens data source  
+      storage.getInventoryItems(userId),     // IDENTICAL to Stock Tracker data source
+      storage.getTransactions(userId),       // IDENTICAL to Stock Tracker data source
+      storage.getBusinessDrivers(userId)     // IDENTICAL to Business Drivers data source
     ]);
+    
+    console.log(`Enhanced Agent Data Collection - Retrieved: ${cashEntries.length} cash entries, ${creditEntries.length} credit entries, ${inventoryItems.length} inventory items, ${transactions.length} transactions`);
+    
+    // DEBUG: Show latest cash entries to prove fresh data integration
+    const latestCashEntries = cashEntries
+      .sort((a, b) => new Date(b.date || b.createdAt).getTime() - new Date(a.date || a.createdAt).getTime())
+      .slice(0, 3);
+    console.log(`Enhanced Agent Data Collection - Latest cash entries:`, latestCashEntries.map(e => ({
+      amount: e.amount,
+      category: e.category,
+      date: e.date,
+      type: e.type
+    })));
 
     // Filter data by time period
     const filteredCashEntries = cashEntries.filter(entry => {
@@ -125,15 +140,15 @@ class EnhancedAgentDataIntegrator {
 
   // Cash Flow Guardian - Explicit Cash Pulse data mapping
   private async buildCashPulseMetrics(cashEntries: any[], creditEntries: any[]): Promise<CashPulseMetrics> {
-    // Cash Inflow - all inflow type entries
+    // Cash Inflow - all inflow type entries (IDENTICAL to business-analytics.ts line 65-67)
     const cashInflow = cashEntries
       .filter(entry => entry.type === 'inflow')
       .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
 
-    // Cash Outflow - all outflow type entries  
+    // Cash Outflow - all outflow type entries (IDENTICAL to business-analytics.ts line 69-71)
     const cashOutflow = cashEntries
       .filter(entry => entry.type === 'outflow')
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
     const netCashFlow = cashInflow - cashOutflow;
 
