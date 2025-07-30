@@ -1133,37 +1133,31 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     From Date
                   </label>
-                  <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
-                    <input
-                      type="date"
-                      value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
-                      onChange={(e) => e.target.value ? setFilterStartDate(new Date(e.target.value)) : setFilterStartDate(undefined)}
-                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
-                      style={{ 
-                        colorScheme: 'light',
-                        minHeight: '44px',
-                        backgroundColor: 'white'
-                      }}
-                    />
-                  </div>
+                  <input
+                    type="date"
+                    value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
+                    onChange={(e) => e.target.value ? setFilterStartDate(new Date(e.target.value)) : setFilterStartDate(undefined)}
+                    className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-800 bg-white"
+                    style={{ 
+                      colorScheme: 'light',
+                      minHeight: '48px'
+                    }}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     To Date
                   </label>
-                  <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
-                    <input
-                      type="date"
-                      value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
-                      onChange={(e) => e.target.value ? setFilterEndDate(new Date(e.target.value)) : setFilterEndDate(undefined)}
-                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
-                      style={{ 
-                        colorScheme: 'light',
-                        minHeight: '44px',
-                        backgroundColor: 'white'
-                      }}
-                    />
-                  </div>
+                  <input
+                    type="date"
+                    value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
+                    onChange={(e) => e.target.value ? setFilterEndDate(new Date(e.target.value)) : setFilterEndDate(undefined)}
+                    className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-800 bg-white"
+                    style={{ 
+                      colorScheme: 'light',
+                      minHeight: '48px'
+                    }}
+                  />
                 </div>
               </div>
             </div>

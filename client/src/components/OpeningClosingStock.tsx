@@ -247,46 +247,40 @@ export function OpeningClosingStock() {
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
             <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">Start Date</label>
-              <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
-                <input
-                  type="date"
-                  value={startDate.toISOString().split('T')[0]}
-                  onChange={(e) => {
-                    const newDate = new Date(e.target.value + 'T00:00:00');
-                    if (!isNaN(newDate.getTime())) {
-                      setStartDate(newDate);
-                    }
-                  }}
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
-                  style={{ 
-                    colorScheme: 'light',
-                    minHeight: '44px',
-                    backgroundColor: 'white'
-                  }}
-                />
-              </div>
+              <input
+                type="date"
+                value={startDate.toISOString().split('T')[0]}
+                onChange={(e) => {
+                  const newDate = new Date(e.target.value + 'T00:00:00');
+                  if (!isNaN(newDate.getTime())) {
+                    setStartDate(newDate);
+                  }
+                }}
+                className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-800 bg-white"
+                style={{ 
+                  colorScheme: 'light',
+                  minHeight: '48px'
+                }}
+              />
             </div>
 
             <div className="space-y-2 flex-1">
               <label className="text-sm font-medium">End Date</label>
-              <div className="relative cursor-pointer" onClick={(e) => { const input = e.currentTarget.querySelector('input'); input?.focus(); }}>
-                <input
-                  type="date"
-                  value={endDate.toISOString().split('T')[0]}
-                  onChange={(e) => {
-                    const newDate = new Date(e.target.value + 'T00:00:00');
-                    if (!isNaN(newDate.getTime())) {
-                      setEndDate(newDate);
-                    }
-                  }}
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all text-gray-700"
-                  style={{ 
-                    colorScheme: 'light',
-                    minHeight: '44px',
-                    backgroundColor: 'white'
-                  }}
-                />
-              </div>
+              <input
+                type="date"
+                value={endDate.toISOString().split('T')[0]}
+                onChange={(e) => {
+                  const newDate = new Date(e.target.value + 'T00:00:00');
+                  if (!isNaN(newDate.getTime())) {
+                    setEndDate(newDate);
+                  }
+                }}
+                className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-800 bg-white"
+                style={{ 
+                  colorScheme: 'light',
+                  minHeight: '48px'
+                }}
+              />
             </div>
           </div>
         </CardContent>
