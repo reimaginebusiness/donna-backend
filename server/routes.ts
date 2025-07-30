@@ -703,21 +703,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Enhanced Agent Route - Date range filtering: ${dateRange.start.toISOString()} to ${dateRange.end.toISOString()}`);
       console.log(`Enhanced Agent Route - REAL-TIME REQUEST for user: ${userId} at ${new Date().toISOString()}`);
 
-      // Use new Four Agents System with parental communication style
-      const { fourAgentsAnalyzer } = await import('./four-agents-system');
+      // Use Enhanced Agent Data Integration System for comprehensive data collection
+      // NO CACHING: Fresh data fetched from database every single request
+      const { enhancedAgentDataIntegrator } = await import('./enhanced-agent-data-integration');
       
-      // Prepare data for the new agent system - FRESH DATA from database every request
-      const businessData = {
-        cashEntries: await storage.getCashEntries(userId),
-        creditEntries: await storage.getCreditEntries(userId),
-        inventoryItems: await storage.getInventoryItems(userId),
-        transactions: await storage.getTransactions(userId),
-        businessDrivers: await storage.getBusinessDrivers(userId),
-        dateRange
-      };
-
-      // Generate insights with parental communication style matching your specifications
-      const insights = await fourAgentsAnalyzer.generateInsights(businessData);
+      // Generate insights with explicit module data mapping:
+      // Cash Flow Guardian → IDENTICAL Cash Pulse calculations
+      // Profit Maximizer → IDENTICAL Profit Lens calculations  
+      // Sales Coach → IDENTICAL Business Drivers calculations
+      // Efficiency Orchestrator → IDENTICAL Stock Tracker calculations
+      const insights = await enhancedAgentDataIntegrator.generateAgentInsights(userId, dateRange);
       
       console.log(`Enhanced Agent Route - Generated ${insights.length} fresh insights with live database data integration`);
       
