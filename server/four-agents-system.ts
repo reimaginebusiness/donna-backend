@@ -73,6 +73,13 @@ class FourAgentsAnalyzer {
 
     console.log(`Four Agents Analysis - Period: ${periodDescription}`);
     console.log(`Four Agents Analysis - Data received: ${cashEntries.length} cash entries, ${creditEntries.length} credit entries, ${transactions.length} transactions`);
+    
+    // Debug: Log latest sales entries to verify data freshness
+    const latestSales = cashEntries
+      .filter(entry => parseFloat(entry.amount?.toString() || '0') > 0 && entry.category === "Sales")
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 3);
+    console.log(`Four Agents Analysis - Latest sales entries:`, latestSales.map(e => `₹${e.amount} on ${e.date}`));
 
     // Cash Flow Analysis (for Cash Flow Guardian) - Using ONLY filtered data
     const totalInflow = cashEntries
@@ -454,16 +461,20 @@ Write a warm, parent-like message about their business situation:`;
     try {
       if (!process.env.OPENAI_API_KEY) return null;
 
+      // Add timestamp to ensure fresh responses and prevent caching
+      const timestamp = new Date().toISOString();
+      const enhancedPrompt = `${prompt}\n\nTIMESTAMP: ${timestamp} - Generate a unique response that incorporates the LATEST business data. This is NOT a repeat request.`;
+
       const response = await openai.chat.completions.create({
         model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
-            content: 'You are a warm, caring AI business advisor who speaks like a proud parent. Use terms like "sweetheart", "dear", "my precious". Be specific with numbers and provide encouraging, actionable advice.'
+            content: 'You are a warm, caring AI business advisor who speaks like a proud parent. Use terms like "sweetheart", "dear", "my precious". Be specific with numbers and provide encouraging, actionable advice. Always generate unique, fresh responses that reflect the current business data.'
           },
           {
             role: 'user',
-            content: prompt
+            content: enhancedPrompt
           }
         ],
         max_tokens: 200,
