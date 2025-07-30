@@ -219,7 +219,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     // Calculate Cash Withdrawn (outflow entries with Cash payment + Cash→Bank transfers)
     const cashOutflowFromFinancial = financialEntries
       .filter(entry => entry.type === "outflow" && entry.paymentMethod === "Cash")
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     const cashOutflowFromTransfers = transfers
       .filter(transfer => transfer.transferFrom === "Cash" && transfer.transferTo === "Bank")
@@ -255,7 +255,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
          entry.paymentMethod === "UPI/Bank" || 
          entry.paymentMethod === "Credit Card")
       )
-      .reduce((sum, entry) => sum + parseFloat(entry.amount.toString()), 0);
+      .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
     
     const bankOutflowFromTransfers = transfers
       .filter(transfer => transfer.transferFrom === "Bank" && transfer.transferTo === "Cash")
