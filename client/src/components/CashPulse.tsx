@@ -40,6 +40,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     return { start, end };
   });
 
+  // Separate date range for Settlement History
+  const [settlementDateRange, setSettlementDateRange] = useState<DateRange>(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { start, end };
+  });
+
   // Notify parent component when date range changes
   useEffect(() => {
     onDateRangeChange?.(dateRange);
@@ -74,6 +82,14 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
     if (!entry.date) return false;
     const entryDate = new Date(entry.date);
     return entryDate >= dateRange.start && entryDate <= dateRange.end;
+  });
+
+  // Filter settlement entries by separate settlement date range
+  const filteredSettlementEntries = cashEntries.filter(entry => {
+    if (!entry.date) return false;
+    const entryDate = new Date(entry.date);
+    const isSettlement = entry.tag === 'credit-settlement' || entry.tag === 'advance-settlement';
+    return isSettlement && entryDate >= settlementDateRange.start && entryDate <= settlementDateRange.end;
   });
 
   // Mutation for settling credit entries
@@ -704,16 +720,18 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             <h3 className="text-lg font-semibold text-slate-900">Settlement History</h3>
             <p className="text-sm text-slate-600 mt-1">Recent settlement transactions from pending collections, bills, and advances</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <DateRangeSelector
+              value={settlementDateRange}
+              onChange={setSettlementDateRange}
+              className="w-full sm:w-auto"
+            />
             <Button
               variant="outline"
               size="sm"
               onClick={() => {
-                // Export settlement data as CSV
-                const settlementData = [
-                  ...filteredCashEntries.filter(entry => entry.tag === 'credit-settlement'),
-                  ...filteredCashEntries.filter(entry => entry.tag === 'advance-settlement')
-                ]
+                // Export settlement data as CSV using filtered settlement entries
+                const settlementData = filteredSettlementEntries
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .map(entry => ({
                   Date: format(new Date(entry.date), "yyyy-MM-dd"),
@@ -761,7 +779,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
             </thead>
             <tbody>
               {/* Credit Settlements */}
-              {filteredCashEntries
+              {filteredSettlementEntries
                 .filter(entry => entry.tag === 'credit-settlement')
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .slice(0, 10) // Show last 10 settlements
@@ -808,7 +826,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                 ))}
               
               {/* Advance Settlements */}
-              {filteredCashEntries
+              {filteredSettlementEntries
                 .filter(entry => entry.tag === 'advance-settlement')
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .slice(0, 10) // Show last 10 settlements
@@ -855,10 +873,7 @@ export function CashPulse({ onDateRangeChange }: CashPulseProps) {
                 ))}
               
               {/* All Settlement Entries - Combined and Sorted */}
-              {[
-                ...filteredCashEntries.filter(entry => entry.tag === 'credit-settlement'),
-                ...filteredCashEntries.filter(entry => entry.tag === 'advance-settlement')
-              ]
+              {filteredSettlementEntries
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .slice(0, 20) // Show last 20 settlements total
                 .length === 0 && (
