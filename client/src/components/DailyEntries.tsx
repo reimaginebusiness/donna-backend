@@ -1133,23 +1133,29 @@ export function DailyEntries({ onDateRangeChange }: DailyEntriesProps) {
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     From Date
                   </label>
-                  <input
-                    type="date"
-                    value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
-                    onChange={(e) => e.target.value ? setFilterStartDate(new Date(e.target.value)) : setFilterStartDate(undefined)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
+                  <div className="relative">
+                    <input
+                      type="date"
+                      value={filterStartDate ? format(filterStartDate, "yyyy-MM-dd") : ""}
+                      onChange={(e) => e.target.value ? setFilterStartDate(new Date(e.target.value)) : setFilterStartDate(undefined)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-300 transition-colors"
+                      style={{ colorScheme: 'light' }}
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     To Date
                   </label>
-                  <input
-                    type="date"
-                    value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
-                    onChange={(e) => e.target.value ? setFilterEndDate(new Date(e.target.value)) : setFilterEndDate(undefined)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
+                  <div className="relative">
+                    <input
+                      type="date"
+                      value={filterEndDate ? format(filterEndDate, "yyyy-MM-dd") : ""}
+                      onChange={(e) => e.target.value ? setFilterEndDate(new Date(e.target.value)) : setFilterEndDate(undefined)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer hover:border-blue-300 transition-colors"
+                      style={{ colorScheme: 'light' }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
