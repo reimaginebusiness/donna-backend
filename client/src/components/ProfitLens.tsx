@@ -74,8 +74,11 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
       const amount = parseFloat(entry.amount.toString());
       const isCogsCategory = entry.category === "COGS" || entry.category === "COGS/COS" || entry.category === "Cost of Goods Sold";
       const isSettlement = entry.tag === "credit-settlement";
+      const isOutflow = entry.type === "outflow" || amount < 0;
+      const isProfitImpactOnly = entry.type === "profit-impact-only";
+      
       // Include regular outflow COGS but EXCLUDE settlement entries, include profit-impact-only advance settlements
-      return ((amount < 0 && isCogsCategory && !isSettlement) || (entry.type === "profit-impact-only" && isCogsCategory));
+      return ((isOutflow && isCogsCategory && !isSettlement) || (isProfitImpactOnly && isCogsCategory));
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
@@ -94,9 +97,12 @@ export function ProfitLens({ onDateRangeChange }: ProfitLensProps) {
       const isOperatingExpenseCategory = ["Operating Expenses", "Assets", "Others"].includes(entry.category);
       const isGeneralExpenseCategory = !["COGS", "COGS/COS", "Cost of Goods Sold", "Revenue", "Sales", "Settlement"].includes(entry.category);
       const isSettlement = entry.tag === "credit-settlement";
+      const isOutflow = entry.type === "outflow" || amount < 0;
+      const isProfitImpactOnly = entry.type === "profit-impact-only";
+      
       // Include regular outflow expenses but EXCLUDE settlement entries, include profit-impact-only advance settlements
-      return ((amount < 0 && (isOperatingExpenseCategory || isGeneralExpenseCategory) && !isSettlement) || 
-             (entry.type === "profit-impact-only" && (isOperatingExpenseCategory || isGeneralExpenseCategory)));
+      return ((isOutflow && (isOperatingExpenseCategory || isGeneralExpenseCategory) && !isSettlement) || 
+             (isProfitImpactOnly && (isOperatingExpenseCategory || isGeneralExpenseCategory)));
     })
     .reduce((sum, entry) => sum + Math.abs(parseFloat(entry.amount.toString())), 0);
 
